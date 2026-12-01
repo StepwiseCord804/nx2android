@@ -107,9 +107,42 @@ int main(int argc, char **argv) {
         self.assertIn('d >> 22, d >> 12 & 0x3ff, d & 0xfff', core)
         line = next(l for l in present.splitlines() if l.startswith('#define OV_FPS_CHARS'))
         chars = line.split('"')[1]
-        for name in ('TURNIP', 'QCOM', 'ARM', 'IMG', 'NVIDIA', 'AMD', 'INTEL', 'ID 0123456789ABCDEF.'):
+        for name in ('TURNIP', 'QCOM', 'ARM', 'IMG', 'NVIDIA', 'AMD', 'INTEL', 'ID 0123456789ABCDEF.', 'SOC MAX', 'BAT'):
             for ch in name:
                 self.assertIn(ch, chars, f'{ch!r} of {name} is not a counter character')
+
+    def test_soc_row_mean_and_hottest(self):
+        # the chip's row: the mean of its sensors, the hottest beside it when more than 2 C above; red from a mean of 80 or a hottest of 100
+        cc = shutil.which('cc') or shutil.which('clang')
+        if not cc:
+            self.skipTest('a C compiler is required')
+        present = (DM / 'android/gfx_vk_present.c').read_text(encoding='utf-8')
+        start = present.index('static int ov_soc_row(')
+        fn = present[start:present.index('\n}\n', start) + 3]
+        src = r'''
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+''' + fn + r'''
+int main(void) {
+    char r[32];
+    assert(ov_soc_row(r, sizeof r, 74, 101) == 1 && !strcmp(r, "SOC 74C MAX 101C"));   /* the Odin 3: a prime core at its limit */
+    assert(ov_soc_row(r, sizeof r, 74, 90) == 0 && !strcmp(r, "SOC 74C MAX 90C"));
+    assert(ov_soc_row(r, sizeof r, 52, 54) == 0 && !strcmp(r, "SOC 52C"));            /* within 2 C: the mean alone */
+    assert(ov_soc_row(r, sizeof r, 81, 84) == 1 && !strcmp(r, "SOC 81C MAX 84C"));    /* a hot chip all over */
+    assert(ov_soc_row(r, sizeof r, -1000, 61) == 0 && !strcmp(r, "SOC 61C"));         /* no mean: the hottest */
+    assert(ov_soc_row(r, sizeof r, -1000, -1000) == -1);                               /* nothing known: no row */
+    char big[32]; assert(ov_soc_row(big, sizeof big, 199, 199) == 1 && strlen(big) < sizeof big);
+    puts("ok"); return 0;
+}
+'''
+        with tempfile.TemporaryDirectory(prefix='nx2a-soc-row-') as tmp:
+            c, exe = Path(tmp) / 'soc.c', Path(tmp) / 'soc'
+            c.write_text(src, encoding='utf-8')
+            r = subprocess.run([cc, '-std=c11', '-Wall', '-Wextra', '-Werror', str(c), '-o', str(exe)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            r = subprocess.run([str(exe)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_profile_settings(self):
         for k, v in (('fps_rows', '31'), ('fps_pos', '3'), ('fps_colour', '4'), ('fps_outline', '0'), ('fps_size', '2')):

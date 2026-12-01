@@ -607,11 +607,12 @@ static void *pad_watch(void *a) {
 }
 
 // ---- temperatures for the frame rate counter (gfx_vk_present.c ov_fps): read every 2 s while the counter is shown ----
-// Battery: the sticky ACTION_BATTERY_CHANGED intent's "temperature" (tenths of a degree), which any app may read. Chip: the hottest of the kernel's
-// thermal zones whose type starts with "cpu" or "gpu" and whose temp file the app may read (SELinux keeps them from apps on some phones: then none).
-static _Atomic int g_temp_soc = -1000, g_temp_bat = -1000;   // whole degrees C; -1000 = not known
+// Battery: the sticky ACTION_BATTERY_CHANGED intent's "temperature" (tenths of a degree), which any app may read. Chip: the mean and the hottest of the kernel's
+// thermal zones whose type starts with "cpu" or "gpu" and whose temp file the app may read (SELinux keeps them from apps on some phones: then none). The hottest alone
+// read as the device's temperature: an AYN Odin 3 with the replay thread on a prime core showed 98-101 C there while its own readout said 74-75 C and Pulse 65-67
+static _Atomic int g_temp_soc = -1000, g_temp_soc_avg = -1000, g_temp_bat = -1000;   // whole degrees C; -1000 = not known
 static _Atomic int64_t g_temp_want;                           // when the counter last asked (CLOCK_MONOTONIC ns)
-void dm_android_temps(int *soc, int *bat) { atomic_store(&g_temp_want, mono_ns()); *soc = atomic_load(&g_temp_soc); *bat = atomic_load(&g_temp_bat); }
+void dm_android_temps(int *soc_avg, int *soc_max, int *bat) { atomic_store(&g_temp_want, mono_ns()); *soc_avg = atomic_load(&g_temp_soc_avg); *soc_max = atomic_load(&g_temp_soc); *bat = atomic_load(&g_temp_bat); }
 static void *temp_watch(void *a) {
     JavaVM *vm = a; JNIEnv *E = NULL; pthread_setname_np(pthread_self(), "tempwatch");
     char zones[64][64]; int nz = 0;
@@ -640,9 +641,9 @@ static void *temp_watch(void *a) {
     for (;;) {
         struct timespec d = {2, 0}; nanosleep(&d, NULL);
         if (mono_ns() - atomic_load(&g_temp_want) > 5000000000ll) continue;   // the counter is off
-        long hi = -1000000;
-        for (int i = 0; i < nz; i++) { FILE *f = fopen(zones[i], "r"); long v; if (f) { if (fscanf(f, "%ld", &v) == 1) { if (v > 1000) v /= 1000; if (v > hi && v < 200) hi = v; } fclose(f); } }   // millidegrees on most kernels
-        if (nz) atomic_store(&g_temp_soc, hi > -1000000 ? (int)hi : -1000);
+        long hi = -1000000, sum = 0; int nv = 0;
+        for (int i = 0; i < nz; i++) { FILE *f = fopen(zones[i], "r"); long v; if (f) { if (fscanf(f, "%ld", &v) == 1) { if (v > 1000) v /= 1000; if (v > 0 && v < 200) { if (v > hi) hi = v; sum += v; nv++; } } fclose(f); } }   // millidegrees on most kernels
+        if (nz) { atomic_store(&g_temp_soc, hi > -1000000 ? (int)hi : -1000); atomic_store(&g_temp_soc_avg, nv ? (int)((sum + nv / 2) / nv) : -1000); }
         if (filter && mReg && mInt) {
             jobject in = (*E)->CallObjectMethod(E, g_act->clazz, mReg, NULL, filter); jstring k = (*E)->NewStringUTF(E, "temperature");
             jint t = in && k && !jx(E) ? (*E)->CallIntMethod(E, in, mInt, k, -10000) : -10000; if (jx(E)) t = -10000;
