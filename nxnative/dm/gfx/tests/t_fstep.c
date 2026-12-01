@@ -130,6 +130,24 @@ int main(void) {
         snprintf(b, sizeof b, "  hold 1 lasts 10 s after the next probe: the hold-off returns to 1 s (failed %llu, hold-off %.0f → %.0f vsyncs)", (unsigned long long)m.s.failed, hold0, m.s.hold);
         check(m.s.k == 2 && m.s.failed == failed && hold0 == 120 && m.s.hold == FSTEP_HOLD0, b);
     }
+    {   // the AYN Odin 3's heavy spot (BotW): hold 1 lasts 10 s after each probe, then 3 late frames. By default each run passes as held (over 8 s), so the hold-off goes back
+        // to 1 s and the hold flips every 11 s; with hold_max 30 s each run counts as failed, the hold-off climbs to 30 s and the hold flips about once every 40 s
+        double frac2[2]; uint64_t ups[2], failed[2];
+        for (int t = 0; t < 2; t++) {
+            sim m = {0}; m.s.hold_max = t ? 1800 : 0; run(&m, 60, 0.5, 1, 3, 0); m.slow = 1;
+            int at1 = 0; uint64_t u0 = 0, f0 = 0; double r0 = 0, at2 = 0;
+            while (m.real < 7200 + 36000) {   // 10 minutes, after the first 2 (the hold-off's climb)
+                if (!r0 && m.real >= 7200) { r0 = m.real; u0 = m.s.ups; f0 = m.s.failed; at2 = 0; }
+                double r = m.real;
+                if (m.s.k == 1) { run(&m, 1, ++at1 > 600 ? 1.5 : 0.6, 1, 3, 0); if (m.s.k != 1) at1 = 0; } else { run(&m, 1, 1.2, 1, 3, 0); at2 += m.real - r; }
+            }
+            frac2[t] = at2 / (m.real - r0); ups[t] = m.s.ups - u0; failed[t] = m.s.failed - f0;
+        }
+        snprintf(b, sizeof b, "hold 1 lasts 10 s, then a spike (Odin 3): %llu steps up, %llu failed, %.0f%% of the time at hold 2 (10 min)", (unsigned long long)ups[0], (unsigned long long)failed[0], frac2[0] * 100);
+        check(ups[0] >= 45 && failed[0] == 0 && frac2[0] < 0.15, b);
+        snprintf(b, sizeof b, "  hold_max 30 s: %llu steps up, %llu failed, %.0f%% of the time at hold 2", (unsigned long long)ups[1], (unsigned long long)failed[1], frac2[1] * 100);
+        check(ups[1] * 3 <= ups[0] && failed[1] + 1 >= ups[1] && frac2[1] > 0.6 && frac2[1] < 0.85, b);
+    }
     {   sim m = {0}; m.slow = 1; run(&m, 600, 0.5, 1, 3, 0);
         check(m.s.k == 1 && m.s.probes == 0 && m.s.downs == 0 && m.game == m.real, "slowed at hold 1 already: nothing to probe");
         sim c = {0}; c.slow = 1; run(&c, 300, 0.5, 2, 2, 0);

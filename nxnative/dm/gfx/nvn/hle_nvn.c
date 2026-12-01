@@ -1935,6 +1935,9 @@ static void fstep_tick(const win_t *o) {
     int link = mtl_link_active();
     double rpl = atomic_exchange(&g_fs_replay_ns, 0) / v;
     double cpu_raw = shown - pw / v, cpu_nopq = shown - (pw + pq) / v, cpu = link ? cpu_raw : (cpu_nopq > rpl ? cpu_nopq : rpl), cost = cpu > gpu ? cpu : gpu;
+    static int hm_read;   // DM_FSTEP_HOLD_MAX=<seconds, 2-120> (start-up): the longest hold-off and the run at kmin a probe must last (nvn_fstep.h hold_max; 8 s by default)
+    if (!hm_read) { hm_read = 1; const char *e = getenv("DM_FSTEP_HOLD_MAX"); if (e && *e) { double sec = atof(e); sec = sec < 2 ? 2 : sec > 120 ? 120 : sec; g_fs.hold_max = sec * 60;
+        LOG("[nvn] frame step: DM_FSTEP_HOLD_MAX: hold-off up to %.0f s, and a probe's run at the cap must last %.0f s", sec, sec); } }
     int c = fps_step_cap(), kmin = 60 / c, kmax = !fstep_hold() ? kmin : kmin >= 2 ? 2 : FSTEP_MAX, k0 = g_fs.k, kmin0 = g_fs.kmin, probe0 = g_fs.probe, pphase = nvn_fstep_probe_phase(&g_fs);
     int fixed = (int)__atomic_load_n((uint32_t *)(dm_fps_state + 0x24), __ATOMIC_RELAXED);
     uint64_t probes0 = g_fs.probes, failed0 = g_fs.failed;
@@ -1960,7 +1963,7 @@ static void fstep_tick(const win_t *o) {
     if (probe0 == 1 && g_fs.probe != 1 && !fixed && nlog < 40)   // whether the controller raised the clock for the shorter deadline
         LOG("[nvn] frame step: the probe %s at present %llu (CPU %d%% on performance cores)%s", g_fs.probe == 2 ? "held" : "failed", (unsigned long long)o->presents, g_fs_pshare, ++nlog == 40 ? "; further changes only counted below" : "");
     else if (probe0 == 2 && !g_fs.probe && g_fs.failed != failed0 && nlog < 40)
-        LOG("[nvn] frame step: the run at hold %d after the probe lasted under %.0f s, counted as a failed probe (CPU %d%% on performance cores)%s", kmin, FSTEP_HOLD_MAX / 60, g_fs_pshare, ++nlog == 40 ? "; further changes only counted below" : "");
+        LOG("[nvn] frame step: the run at hold %d after the probe lasted under %.0f s, counted as a failed probe (CPU %d%% on performance cores)%s", kmin, (g_fs.hold_max > FSTEP_HOLD0 ? g_fs.hold_max : FSTEP_HOLD_MAX) / 60, g_fs_pshare, ++nlog == 40 ? "; further changes only counted below" : "");
     if (o->presents % 1800 == 0) {   // game time against real time (1.000 = normal speed; lower when a device cannot hold 20 fps or after long stalls)
         uint64_t vs = __atomic_load_n((uint64_t *)(dm_fps_state + 0x30), __ATOMIC_RELAXED) + fixed_sum, t = now_ns();
         if (t0) LOG("[nvn] frame step: game time %.2f s in %.2f s (%.3f of real time); held 1 / 2 / 3 vsyncs %llu / %llu / %llu frames, %llu late, %llu vsyncs paid back, %.0f dropped, %llu up / %llu down (%llu probes, %llu failed trials)",

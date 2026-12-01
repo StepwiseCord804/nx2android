@@ -39,6 +39,7 @@ DM_FPS_TARGET	int		profile	?	hle_fpslock.c loader.c	the frame rate the game is h
 DM_FS	str		debug	?	main.c	
 DM_FSLOG	str		debug	?	hle_fs.c	line-buffered: runs end at the time-limit alarm or a crash, which never flush stdio
 DM_FSLOG_HASH	str		debug	?	hle_fs.c	DM_FSLOG_HASH=1: append a column with the FNV-1a 64 of the content read (to compare whether the bytes read from two resource packs match)
+DM_FSTEP_HOLD_MAX	float	8	profile	start	hle_nvn.c	seconds, 2 to 120: the frame step's longest hold-off after failed tries back to the cap, and how long a probe's run at the cap must last to count as held (nvn_fstep.h hold_max). Higher settles a scene that holds 60 fps for only 8-13 s at a time at 30 fps, with a try back every hold-off, instead of flipping between 60 and 30 every few seconds (t_fstep.c, the Odin 3 case: at 30, 15 flips in 10 minutes instead of 55, and 75% of the time at 30 fps instead of 9%)
 DM_FULLSCREEN	str		debug,ios	?	front_mac.m	start in fullscreen
 DM_GAME_ARGS_ADD	str		debug	start	main.c	more arguments after the profile's `game_args`, split at spaces: an engine's own options tried without a new port. A shipping Unreal build ignores `-dpcvars=` and `-ini:` (Final Fantasy Resonance: `r.ScreenPercentage=25` changed nothing)
 DM_GAME_ENV	str		debug	?	hle_os.c	
@@ -269,6 +270,7 @@ DM_VK_CUBE_WIDEN	bool	0	profile	start	gfx_vk_tex.c	1 = a cube read through fewer
 DM_VK_DBG_DRAW	int		debug	live	gfx_vk_exec.c	bisection aids: skip command kinds; 1 no draw calls, 2 no vertex buffers, 4 no descriptor sets
 DM_VK_DEFER_CLEAR	bool	0	profile	live	gfx_vk_exec.c	opt-in (default 0): on 0-draw deferred clear passes, drop unmodified attachments (loadOp != CLEAR) and forward full-image cleared depth copies as vkCmdClearDepthStencilImage (saves two 1080p attachment load/store round trips per frame on The Great Ace Attorney Chronicles)
 DM_VK_DQ_SPIN	bool		debug	start	gfx_vk_dq.c	the two-stage replay's threads wait for each other in sched_yield loops, as before they spun briefly and then slept (A/B)
+DM_VK_DQ_SPIN_US	int	50	debug	start	gfx_vk_dq.c	the two-stage replay's spin window in microseconds, 0 to 2000: how long the replay thread at a drain and the recorder spin on the queue before they sleep (A/B for CPU time and heat)
 DM_VK_DRIVER	str		porter	start	gfx_vk_core.c	the Vulkan driver library in the APK (porter --vulkan-driver, e.g. Turnip)
 DM_VK_DYN_UBO	bool		debug	start	gfx_vk_shader.c	no dynamic uniform-buffer offsets (descriptor reuse drops)
 DM_VK_FDZ	bool	1	profile	live	gfx_vk_exec.c	no fragment-depth variants: draws that test a depth buffer a fragment shader wrote through `gl_FragDepth` (in the last two presents) normally get a variant of their fragment shader that writes `gl_FragDepth = gl_FragCoord.z`, the same depth tested after the shader, out of Adreno's early culling, whi

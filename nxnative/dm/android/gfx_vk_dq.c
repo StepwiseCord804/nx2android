@@ -50,8 +50,9 @@ static void wake(void) { if (atomic_load(&g_sleeping)) { pthread_mutex_lock(&g_m
 // Waiting for the other side. The two sides used to wait in sched_yield loops: the replay thread at a drain for up to 2,000 calls, the recorder for up to 200
 // before it slept; with nothing else to run each call returns at once, so a wait on a fast device kept a core busy in and out of the kernel. On an AYN Odin 3
 // (Breath of the Wild at 60 fps, replay 4-6 ms a frame) "nvn replay" and "vk record" used 42-54% of a core each, with 35-65% of the app's CPU time in the
-// kernel. Now each side spins on the position itself for up to SPIN_NS without leaving user space, and then sleeps. DM_VK_DQ_SPIN=1 (start-up): the old loops
-#define SPIN_NS 50000ull
+// kernel. Now each side spins on the position itself for up to g_spin_ns without leaving user space, and then sleeps. DM_VK_DQ_SPIN=1 (start-up): the old loops.
+// DM_VK_DQ_SPIN_US=<0-2000> (start-up): the spin window in microseconds (50 by default; the Odin 3's recorder still spun 0.25-1.10 ms a frame at 50, A/B for heat)
+static uint64_t g_spin_ns = 50000;
 static int g_spin;
 static _Atomic uint64_t g_ns_drain, g_drain_sleeps, g_ns_rec_spin, g_rec_sleeps, g_ns_rec_sleep;   // vk_dq_report
 static inline void dq_relax(void) {
@@ -62,16 +63,16 @@ static inline void dq_relax(void) {
 #endif
 }
 static uint64_t dq_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000ull + (uint64_t)t.tv_nsec; }
-static int spin_rd(uint64_t w) {   // until the recorder has read up to w (1), or SPIN_NS passed (0)
+static int spin_rd(uint64_t w) {   // until the recorder has read up to w (1), or g_spin_ns passed (0)
     for (uint64_t t0 = 0;;) {
         for (int i = 0; i < 64; i++) { if (atomic_load_explicit(&g_rd, memory_order_acquire) >= w) return 1; dq_relax(); }
-        uint64_t t = dq_ns(); if (!t0) t0 = t; else if (t - t0 > SPIN_NS) return 0;
+        uint64_t t = dq_ns(); if (!t0) t0 = t; else if (t - t0 > g_spin_ns) return 0;
     }
 }
-static uint64_t spin_pub(uint64_t r) {   // until the published end moves past r (its new value), or SPIN_NS passed (r)
+static uint64_t spin_pub(uint64_t r) {   // until the published end moves past r (its new value), or g_spin_ns passed (r)
     for (uint64_t t0 = 0;;) {
         for (int i = 0; i < 64; i++) { uint64_t pub = atomic_load(&g_pub); if (pub != r) return pub; dq_relax(); }
-        uint64_t t = dq_ns(); if (!t0) t0 = t; else if (t - t0 > SPIN_NS) return r;
+        uint64_t t = dq_ns(); if (!t0) t0 = t; else if (t - t0 > g_spin_ns) return r;
     }
 }
 void vk_dq_drain(void) {
@@ -372,6 +373,7 @@ void vk_dq_init(void) {   // vk_init, after the device's entry points are loaded
 #define DQ_SWAP(f) r_##f = f; if (r_##f) f = w_##f;
     DQ_CMDS(DQ_SWAP) DQ_SYNC(DQ_SWAP)
     { const char *sp = getenv("DM_VK_DQ_SPIN"); g_spin = sp && atoi(sp) > 0; if (g_spin) VKLOG("DM_VK_DQ_SPIN=1: the replay queue waits in sched_yield loops (as before)"); }
+    { const char *us = getenv("DM_VK_DQ_SPIN_US"); if (us && *us) { long v = atol(us); g_spin_ns = (uint64_t)(v < 0 ? 0 : v > 2000 ? 2000 : v) * 1000; VKLOG("DM_VK_DQ_SPIN_US: the replay queue spins up to %llu µs before it sleeps", (unsigned long long)(g_spin_ns / 1000)); } }
     g_on = 1;
     pthread_t t; pthread_attr_t at; pthread_attr_init(&at); pthread_attr_setdetachstate(&at, PTHREAD_CREATE_DETACHED);
     if (pthread_create(&t, &at, recorder_main, NULL)) die("[vk] recorder thread");

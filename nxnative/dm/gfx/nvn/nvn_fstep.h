@@ -9,6 +9,10 @@
 // FSTEP_GRACE frames may be late without failing it, the time the controller needs to raise the clock for the shorter deadline; after them it is judged like a trial.
 // A probe that holds leaves the hold-off as it is, and the run at kmin it starts must last FSTEP_HOLD_MAX (8 s) before the hold-off returns to 1 s: a shorter one counts as
 // a failed probe, so a CPU that really cannot hold kmin is not probed every second.
+// hold_max (set by the caller; 0 = FSTEP_HOLD_MAX) raises both, the longest hold-off and the run a probe must start: a scene that holds kmin for 8-13 s at a time and then
+// drops (Breath of the Wild on an AYN Odin 3, the heavy spot docked: 60 steps up in 855 s, 42 failed probes) otherwise counts each such run as held, so the hold-off goes back
+// to 1 s and the hold flips between 60 and 30 fps every few seconds; with 30 s it settles at the longer hold and tries kmin once every 30 s: fewer flips, more time at
+// the longer hold (t_fstep.c, the Odin 3 case: 15 steps up in 10 minutes instead of 55, 75% of the time at hold 2 instead of 9%).
 // A step up after a run at kmin of FSTEP_HOLD_MAX keeps the cost that held there, and a cost at the longer hold of at most FSTEP_SAME times it starts a probe too: the scene
 // costs what it did, so the step up came from a hitch (Breath of the Wild on an iPhone: pipeline compiles after a cutscene). The fit trial alone does not bring such a game
 // back: an iPhone lowers its GPU clock until the work fills most of the frame, so a GPU-bound game's cost sits near FSTEP_FIT at either hold (BotW: GPU 12.8–15.2 ms at hold
@@ -38,6 +42,7 @@ typedef struct {
     double run, crun, cref;   // vsyncs at kmin in a row; the cost of its frames on time (running mean; not during a probe's trial, whose frames run while the clock rises);
                               // crun when the last run of FSTEP_HOLD_MAX or more ended in a step up (0 = none yet)
     double ccur; int ck, cn;  // the cost of the frames on time at the longer hold ck (running mean) and their count
+    double hold_max;          // the longest hold-off, and the run at kmin a probe must start to count as held, in vsyncs (set by the caller; 0 = FSTEP_HOLD_MAX)
     int ckmin;                // the kmin run, crun and cref belong to
     uint64_t late, paid, ups, downs, failed, probes; double dropped;   // statistics for the log
 } nvn_fstep;
@@ -84,7 +89,8 @@ static inline int nvn_fstep_next(nvn_fstep *s, double shown, double cost, int km
         int want = (int)ceil(cost - 0.05);
         if (want < s->k + 1) want = s->k + 1;
         if (want > kmax) want = kmax;
-        if (s->trial || (s->probe == 2 && s->since < FSTEP_HOLD_MAX)) { s->failed++; s->trial = 0; s->hold = s->hold * 2 < FSTEP_HOLD_MAX ? s->hold * 2 : FSTEP_HOLD_MAX; }
+        double hm = s->hold_max > FSTEP_HOLD0 ? s->hold_max : FSTEP_HOLD_MAX;
+        if (s->trial || (s->probe == 2 && s->since < hm)) { s->failed++; s->trial = 0; s->hold = s->hold * 2 < hm ? s->hold * 2 : hm; }
         else if (s->probe == 2) s->hold = FSTEP_HOLD0;   // the probe's run at kmin lasted
         if (held == kmin && s->run >= FSTEP_HOLD_MAX) s->cref = s->crun;   // kmin held 8 s at this cost
         s->k = want; s->ups++; s->late_run = s->fit_run = 0; s->since = 0; s->probe = 0;

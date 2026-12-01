@@ -129,7 +129,7 @@ int main(int argc, char **argv) {
         if r.returncode: raise AssertionError(r.stderr)
 
     def run_mode(self, env):
-        e = dict(os.environ); e.pop('DM_VK_DQ_SPIN', None); e.update(env)
+        e = dict(os.environ); e.pop('DM_VK_DQ_SPIN', None); e.pop('DM_VK_DQ_SPIN_US', None); e.update(env)
         r = subprocess.run([str(self.exe), '3000000'], capture_output=True, text=True, timeout=120, env=e)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-4000:])
         self.assertIn('made ', r.stdout)
@@ -138,6 +138,12 @@ int main(int argc, char **argv) {
 
     def test_every_call_made_in_order_sleeping(self):
         self.run_mode({})
+
+    def test_every_call_made_in_order_no_spin_window(self):
+        self.run_mode({'DM_VK_DQ_SPIN_US': '0'})   # two short tries, then sleep: nearly every wait goes through the condition variables
+
+    def test_every_call_made_in_order_long_spin_window(self):
+        self.run_mode({'DM_VK_DQ_SPIN_US': '2000'})
 
     def test_every_call_made_in_order_spinning(self):
         self.run_mode({'DM_VK_DQ_SPIN': '1'})
