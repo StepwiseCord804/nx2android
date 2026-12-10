@@ -158,8 +158,9 @@ class R:
         if n < 0: return self.raw(-2 * n).decode('utf-16-le')[:-1]
         return self.raw(n)[:-1].decode('utf-8', 'replace') if n else ''
 
-LEGACY = (4, 7, 8)   # legacy pak versions read (the per-file index); 11 has the encoded one. Version 7 (UE 4.20: Refunct) is version 8's entry layout with the footer's 16-byte
-                     # encryption key GUID in front and the compression method a flag number (LEGACY_METHODS) instead of a name index; its shaders are inline in the cooked packages as in 4
+LEGACY = (4, 5, 7, 8)   # legacy pak versions read (the per-file index); 11 has the encoded one. Version 5 (Piczle Colors) is version 4 with each compressed block's offsets
+                        # relative to its entry (RelativeChunkOffsets, read below as for 7 and 8). Version 7 (UE 4.20: Refunct) is version 8's entry layout with the footer's 16-byte
+                        # encryption key GUID in front and the compression method a flag number (LEGACY_METHODS) instead of a name index; its shaders are inline in the cooked packages as in 4
 V8_METHOD_COUNTS = {0xac: 4, 0xcc: 5}   # footer magic offset from the end distinguishes UE4.22's v8A from v8B
 LEGACY_METHODS = {1: 'Zlib', 2: 'Gzip', 3: 'LZ5', 4: 'Custom'}   # compression flags of a legacy pak (3: DRAGON QUEST XI S's engine, see the header)
 ZLIB = {'Zlib': lambda b, n: zlib.decompress(b), 'Gzip': lambda b, n: zlib.decompress(b, 31)}   # the methods Pak.read decodes without the game
@@ -183,7 +184,7 @@ def pak_version(f):
 def footer(f):
     """(encrypted index, index offset, index size, compression method names by number from 1, version)"""
     back, ver = magic_back(f)
-    if ver == 4:
+    if ver in (4, 5):   # the same footer: encrypted index flag, magic, version, offset, size, SHA-1
         f.seek(-0x2d, 2); ft = f.read(0x2d); ioff, isz = struct.unpack_from('<QQ', ft, 9)
         return ft[0], ioff, isz, [LEGACY_METHODS.get(i, f'flags {i}') for i in range(1, 8)], ver
     if ver == 7:   # encryption key GUID (16), encrypted index flag, magic, version, offset, size, SHA-1; no method names
@@ -231,6 +232,30 @@ def find_key(img, lo, hi, pak):
         w = img[a:a + 32]
         if len(set(w)) >= 20 and opens(w): return w
     return None
+
+UASSET_MAGIC = bytes.fromhex('c1832a9e')   # an Unreal package's first 4 bytes (PACKAGE_FILE_TAG)
+_FILE_KEYS = {}
+def file_key(pak):
+    """The AES key of a pak whose index is open but whose files are encrypted (Five Nights at Freddy's: Security Breach: all 102,744 cooked packages and the global shader cache of
+    fnaf9-Switch.pak): the key that decrypts an encrypted, uncompressed .uasset to the package magic, from the version's own main (<version dir>/ExeFS/main beside the RomFS the pak is
+    in): one main's code stores (code_keys, Security Breach 1.04: found there), else one of its 32-byte windows. None: no encrypted file, an encrypted index (find_key), or no main"""
+    if pak in _FILE_KEYS: return _FILE_KEYS[pak]
+    key = None; ap = os.path.abspath(pak).replace('\\', '/')
+    main = ap.rsplit('/RomFS/', 1)[0] + '/ExeFS/main' if '/RomFS/' in ap else ''
+    with open(pak, 'rb') as f: enc = footer(f)[0]
+    if not enc and os.path.isfile(main):
+        pk = Pak(pak)
+        with pk.f:
+            tgt = next((e for n, e in pk.legacy_shader_entries() if n.endswith('.uasset') and e['encrypted'] and not e['method']), None) if pk.version == 11 else None
+            if tgt: pk.f.seek(tgt['off'] + pk.entry_header); blk = pk.f.read(16)
+        if tgt:
+            img, lo, hi = nso_image(main)[:3]
+            def opens(k): return aes_decrypt(k, blk)[:4] == UASSET_MAGIC
+            key = next((k for k in code_keys(img, lo) if opens(k)), None)
+            if key is None: key = next((img[a:a + 32] for a in range(lo, hi - 32, 4) if len(set(img[a:a + 32])) >= 20 and opens(img[a:a + 32])), None)
+            if key is None: raise ValueError(f'{pak}: its files are encrypted and no key in {main} decrypts them')
+    _FILE_KEYS[pak] = key
+    return key
 
 class Pak:
     def __init__(self, path, key=None):
@@ -480,11 +505,13 @@ def paks(romfs):
 # Uncompressed or Zlib, it needs no game decoder: the split reads it like a legacy pak (ue_legacy_jobs), and it takes no Unreal decode step
 INLINE_SUFFIXES = ('.uexp', '.uasset', '.bin')
 def _inline_candidate(path):
-    """Whether one version 11 pak could keep its shaders inline: index not encrypted, no compression but Zlib / Gzip, no IoStore beside it and no shader code archive in it"""
+    """Whether one version 11 pak could keep its shaders inline: index not encrypted, no IoStore beside it and no shader code archive in it. Its files may be Oodle-compressed
+    (Five Nights at Freddy's: Security Breach, fnaf9-Switch.pak 7.3 GB / 133,634 files, Oodle + Zlib, GlobalShaderCache-SF_GLSL_SWITCH.bin and no .ushaderbytecode): such a pak is
+    then one of legacy_decoder_paks, whose files the game's own decoder decodes on the device (profile key ue_legacy_decode device)"""
     try:
         with open(path, 'rb') as f: enc, _, _, methods, ver = footer(f)
     except (OSError, ValueError, struct.error): return False
-    if ver != 11 or enc or any(m and m not in ZLIB for m in methods): return False
+    if ver != 11 or enc: return False
     # IoStore beside it (FINAL FANTASY RESONANCE: FFRS-Switch.pak holds configs only, the shaders are in FFRS-Switch.utoc / .ucas): the decode step's
     if any(f.lower().endswith(('.utoc', '.ucas')) for f in os.listdir(os.path.dirname(path) or '.')): return False
     try: pk = Pak(path)

@@ -62,6 +62,7 @@ void vk_shader_c1(vkshader_t *s, VkBuffer *b, VkDeviceSize *o, VkDeviceSize *n) 
 VkBuffer vk_support_buffer(void) { abort(); }
 VkBuffer vk_zero_buffer(void) { abort(); }
 static void vk_cross(int k, uint64_t a, uint64_t n, const vkpool_t *p) { abort(); }
+int vk_cross_buf(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off) { abort(); }
 static int tex_desc_for(int st, const dmsv_bind *b, uint64_t h, VkDescriptorImageInfo *i, int storage) { abort(); }
 VkSampler vk_samp_by_id(int id) { abort(); }
 VkSampler vk_dummy_sampler(void) { abort(); }
@@ -72,6 +73,7 @@ VkBufferView vk_dummy_tbuf(int storage) { abort(); }
 VkImageView vk_dummy_view(int a, int b, int c, int d, int e) { abort(); }
 void vk_end_pass(void) { S.pass_open = 0; }
 int vk_sub_open(void) { return 1; }
+void vk_tbuf_land(VkCommandBuffer cb) { (void)cb; }   // gfx_vk_core.c (#707): no buffer textures read from a copy here
 VkCommandBuffer vk_cmd(void) { return (VkCommandBuffer)2; }
 static void wait_fence(uint64_t fence);
 void img_sub_free_(void *p) { abort(); }
@@ -141,6 +143,7 @@ const void *nvn_sparse_address_pool(uint64_t a, uint64_t n) { return NULL; }
 uint64_t nvn_sparse_gen(void) { return 0; }
 int nvn_sparse_address_translate(uint64_t a, uint64_t n, uint64_t *physical) { return 0; }
 uint64_t nvn_sparse_address_copy(uint64_t a, void *dst, uint64_t n) { return n; }
+static int sparse_window_gap(const vkpool_t *p, uint64_t addr, uint64_t len) { return 0; }
 /* CORE */
 /* REPLAY */
 static int shader_wmem(vkshader_t *s) { return 0; }

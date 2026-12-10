@@ -21,6 +21,8 @@ def _parser():
     po.add_argument('--device', default='', help='adb serial of the device to install on')
     po.add_argument('--replace-signer', action='store_true', help='uninstall an app of the same package signed with another key first (deletes its saves)')
     po.add_argument('--debug', action='store_true', help='a development build: debug information, debuggable, DM_CTL key presses')
+    po.add_argument('--program', type=int, default=0, metavar='N', help='port program N of a multi-program application (a bundle whose launcher, program 0, starts its games): '
+                    'its own app, title ID + N, which starts without the launcher')
     po.add_argument('--experimental', action='store_true', help='try a game not ported to Android yet (a profile guessed from a survey of its files; it may not start)')
     po.add_argument('--package', default='', help="the app's package instead of the profile's (a test install beside another build of the game)")
     po.add_argument('--native-keyboard', action='store_true', help='use the Android Unicode keyboard (requires JDK and Android SDK platform/build-tools)')
@@ -59,6 +61,9 @@ def _parser():
     po.add_argument('--vercode-offset', type=int, default=None, metavar='N',
                     help='add N (0-65535) to the APK\'s versionCode, so a rebuild of the same game version installs over a build with a higher one and keeps its saves '
                          '(default: $NX2A_VERCODE_OFFSET, else 0)')
+    po.add_argument('--stack-headroom', type=int, default=None, metavar='GB',
+                    help='GB (0-8) added to the profile\'s thread stack region (256 MB in most profiles) for a game that aborts a second or so in, in the SDK, after making a few dozen threads: '
+                         'the SDK maps each thread stack at a free address of the stack region and aborts when none is left (Dungeon Village 2 needs 1); it uses no memory')
     po.add_argument('--alias-headroom', type=int, default=None, metavar='GB',
                     help='GB (0-48) of extra guest address space (the alias region) for a game with virtual address memory, for a game whose log shows '
                          '"AllocateAddressRegion refused (0x1803)" before it crashes; it uses no memory (default: 8 for a game version the profile was not '

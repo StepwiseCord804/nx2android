@@ -2369,8 +2369,16 @@ static uint8_t *vpool_reserve(pool_t *o) {   // → the reserved range, or NULL 
     if (o->vmode == 2) LOG("[nvn] virtual pool %p (%#llx bytes, flags %#x): sparse, own address range %p+%#llx, physical pages are remapped into it", (const void *)o, (unsigned long long)o->size, o->flags, a, (unsigned long long)len);
     return a;
 }
+#ifdef __ANDROID__   // android/gfx_vk_core.c "Sparse pools": physical pools homed in the low part of a big sparse pool (weak: a backend without it keeps the page table only)
+int vk_sparse_home(uint64_t vbase, uint64_t voff, uint64_t phys, uint64_t n) __attribute__((weak));
+void vk_sparse_unmap(uint64_t vbase, uint64_t voff, uint64_t n) __attribute__((weak));
+void vk_sparse_drop(uint64_t vbase) __attribute__((weak));
+#endif
 static void vpool_drop(pool_t *o) {   // caller holds the replay lock and g_vp_mu
     struct vpool *v = o->vp; if (!v) return;
+#ifdef __ANDROID__
+    if (vk_sparse_drop) vk_sparse_drop((uint64_t)(uintptr_t)v->base);
+#endif
     for (int k = 0; k < v->nrun; k++) mtl_pool_del(v->base + v->run[k].lo);
     munmap(v->base, v->len);
     for (uint64_t l = 0; l < (v->size + (2u << 20) - 1) >> 21; l++) free(v->pt[l]);
@@ -2420,6 +2428,9 @@ static int vpool_map(struct vpool *v, const map_req *r) {   // caller holds g_vp
         return 1;
     }
     if (!r->phys) {   // unmap: inaccessible pages again
+#ifdef __ANDROID__
+        if (vk_sparse_unmap) vk_sparse_unmap((uint64_t)(uintptr_t)v->base, (uint64_t)r->voff, r->size);   // (the pools homed there get their own pages back first)
+#endif
         if (mmap((void *)to, r->size, PROT_NONE, MAP_ANON | MAP_PRIVATE | MAP_FIXED, -1, 0) == MAP_FAILED) { LOG("[RED] virtual pool unmap %#lx+%#llx failed (errno %d)", (unsigned long)to, (unsigned long long)r->size, errno); return 0; }
         vrun_set(v, (uint64_t)r->voff, (uint64_t)r->voff + r->size, 0); return 1;
     }
@@ -2427,6 +2438,13 @@ static int vpool_map(struct vpool *v, const map_req *r) {   // caller holds g_vp
     vm_prot_t cur, max;
     kern_return_t kr = vm_remap(mach_task_self(), &to, r->size, 0, VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE, mach_task_self(), (vm_address_t)from, FALSE, &cur, &max, VM_INHERIT_NONE);
     if (kr == KERN_NOT_SUPPORTED) {   // Android: private memory cannot be aliased (darwin_compat.c vm_remap), so the page table alone, as for an unaligned request above
+#ifdef __ANDROID__
+        // but a whole physical pool mapped into the low part of a big pool (not OCTOPATH TRAVELER's per-texture pools) is homed there: its pages become the window's,
+        // seen at both addresses and by the GPU as one buffer (android/gfx_vk_core.c "Sparse pools")
+        if (vk_sparse_home && v->size > DM_GAME_APP_POOL && vk_sparse_home((uint64_t)(uintptr_t)v->base, (uint64_t)r->voff, (uint64_t)from, r->size)) {
+            uint64_t end = (uint64_t)r->voff + r->size; if (end > v->top) v->top = end; return 1;
+        }
+#endif
         static _Atomic uint64_t n; if (!atomic_fetch_add(&n, 1)) LOG("[nvn] virtual pool %p: the host cannot alias physical pages here: mappings are kept in the page table only (textures read it, the GPU cannot address the pool)", (const void *)v->pool);
         return 1;
     }
@@ -2916,6 +2934,16 @@ static int write_region_bl(const tex_t *t, unsigned level, unsigned layer, const
         }
     return 0;
 }
+// Only the level and layers the region writes are made writable and stamped as written, not the whole storage: Vulkan's upload of a written texture takes only
+// the levels and layers whose pages were written since (gfx_vk_tex.c pkg_upload_). NieR:Automata writes regions of 512x512 arrays of 16 and 32 MB about 70
+// times a frame, and every call marked the whole array written: the replay deswizzled and uploaded all of it again, 8 to 33 MB a frame (2.8 to 12.8 ms)
+static void prepare_region(const tex_t *t, unsigned level, unsigned layer0, int nz) {
+    for (int z = 0; z < nz; z++) {
+        uint64_t off, len;
+        if (!nvn_tex_level_slice(&t->d, &t->L, level, layer0 + (unsigned)z, &off, &len)) { dm_guest_write_prepare(t->mem, t->L.size); return; }
+        dm_guest_write_prepare(t->mem + off, len);
+    }
+}
 static void write_texels(const tex_t *t, const view_t *v, const NVNcopyRegion *r, const uint8_t *src, size_t row, size_t img) {
     if (!t->mem) { LOG("[RED] WriteTexels: texture has no storage"); return; }
     int bw, bh, bpb = nvn_fmt_bpb(t->d.format, &bw, &bh);
@@ -2924,7 +2952,7 @@ static void write_texels(const tex_t *t, const view_t *v, const NVNcopyRegion *r
     int is3d = t->d.target == NVN_TEXTURE_TARGET_3D, nz = r->depth ? r->depth : 1;
     if (!is3d) {
         size_t wb0 = (size_t)((r->width + bw - 1) / bw) * bpb, row0 = row ? row : wb0, img0 = img ? img : row0 * (size_t)((r->height + bh - 1) / bh);
-        dm_guest_write_prepare(t->mem, t->L.size);
+        prepare_region(t, level, layer0 + (unsigned)r->zoffset, nz);
         int ok = 1;
         for (int z = 0; z < nz && ok; z++) ok = !write_region_bl(t, level, layer0 + (unsigned)(r->zoffset + z), r, src + (size_t)z * img0, row0, bw, bh, bpb);
         if (ok) { mtl_tex_cpu_written(t); return; }
