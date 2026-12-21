@@ -45,6 +45,20 @@ static struct { _Alignas(DQ_LINE) _Atomic int sleeping, draining; } g_flags;
 static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_cv = PTHREAD_COND_INITIALIZER, g_dcv = PTHREAD_COND_INITIALIZER;
 static int g_on;
 uint64_t g_dq_recs, g_dq_drains, g_dq_direct;   // records queued, drains, calls made directly (unknown arguments)
+// Calls that only set state (binds, dynamic state, push constants) are not published one by one: they do nothing until a draw, dispatch or other call after them, whose
+// record publishes them with it. A draw is up to about six records, and each publication stored to the line the idle recorder spins on, waited for that store (seq_cst,
+// before the look at the sleep flag) and let the recorder read record lines the producer was still filling. Whoever waits for the recorder (vk_dq_drain, ring_room)
+// publishes everything first, so a held record never stands between a waiter and the recorder. DM_VK_DQ_BATCH=0 (start-up): every record published at once, as before
+static int g_batch = 1;
+static inline int state_op(uint32_t op) {
+    switch (op) {
+    case OP_vkCmdBindPipeline: case OP_vkCmdBindDescriptorSets: case OP_vkCmdBindVertexBuffers: case OP_vkCmdBindIndexBuffer: case OP_vkCmdSetViewport: case OP_vkCmdSetScissor:
+    case OP_vkCmdSetBlendConstants: case OP_vkCmdSetStencilReference: case OP_vkCmdSetStencilCompareMask: case OP_vkCmdSetStencilWriteMask: case OP_vkCmdSetDepthBias:
+    case OP_vkCmdSetLineWidth: case OP_vkCmdPushConstants: return 1;
+    default: return 0;
+    }
+}
+static void publish(void) { if (atomic_load_explicit(&g_pub, memory_order_relaxed) != g_w) atomic_store(&g_pub, g_w); }   // under g_pl; the caller wakes the recorder after it
 
 static void wake(void) { if (atomic_load(&g_sleeping)) { pthread_mutex_lock(&g_mu); pthread_cond_signal(&g_cv); pthread_mutex_unlock(&g_mu); } }
 // Waiting for the other side. The two sides used to wait in sched_yield loops: the replay thread at a drain for up to 2,000 calls, the recorder for up to 200
@@ -76,7 +90,7 @@ static uint64_t spin_pub(uint64_t r) {   // until the published end moves past r
 }
 void vk_dq_drain(void) {
     if (!g_on) return;
-    pthread_spin_lock(&g_pl); uint64_t w = g_w; pthread_spin_unlock(&g_pl);   // the records queued so far (another producer may add more meanwhile)
+    pthread_spin_lock(&g_pl); uint64_t w = g_w; publish(); pthread_spin_unlock(&g_pl);   // the records queued so far, held ones too (another producer may add more meanwhile)
     if (atomic_load_explicit(&g_rd, memory_order_acquire) >= w) return;
     g_dq_drains++; wake();
     uint64_t t0 = dq_ns(); int done;
@@ -99,7 +113,7 @@ static void ring_room(uint64_t n) {   // under g_pl: until n more bytes fit; the
     while (g_w + n - g_p.rd_seen > RING) {
         g_p.rd_seen = atomic_load_explicit(&g_rd, memory_order_acquire);
         if (g_w + n - g_p.rd_seen <= RING) break;
-        wake(); sched_yield();
+        publish(); wake(); sched_yield();
     }
 }
 static void *rec_begin(uint32_t op, VkCommandBuffer cb, size_t n) {   // room for a record with n bytes after its header
@@ -117,6 +131,7 @@ static void *rec_begin(uint32_t op, VkCommandBuffer cb, size_t n) {   // room fo
 }
 static void rec_end(void *payload) {
     rec_hdr *h = (rec_hdr *)payload - 1; g_w += h->size; g_dq_recs++;
+    if (g_batch && state_op(h->op)) { pthread_spin_unlock(&g_pl); return; }   // held until the next call that is not state (see g_batch)
     atomic_store(&g_pub, g_w);   // (seq_cst, against the recorder's sleep flag: either it sees this record or this sees it asleep)
     pthread_spin_unlock(&g_pl);
     wake();
@@ -381,6 +396,7 @@ void vk_dq_init(void) {   // vk_init, after the device's entry points are loaded
 #define DQ_SWAP(f) r_##f = f; if (r_##f) f = w_##f;
     DQ_CMDS(DQ_SWAP) DQ_SYNC(DQ_SWAP)
     { const char *sp = getenv("DM_VK_DQ_SPIN"); g_spin = sp && atoi(sp) > 0; if (g_spin) VKLOG("DM_VK_DQ_SPIN=1: the replay queue waits in sched_yield loops (as before)"); }
+    { const char *b = getenv("DM_VK_DQ_BATCH"); g_batch = !(b && *b && !atoi(b)); if (!g_batch) VKLOG("DM_VK_DQ_BATCH=0: every queued call is published to the recorder at once (as before)"); }
     g_on = 1;
     pthread_t t; pthread_attr_t at; pthread_attr_init(&at); pthread_attr_setdetachstate(&at, PTHREAD_CREATE_DETACHED);
     if (pthread_create(&t, &at, recorder_main, NULL)) die("[vk] recorder thread");
