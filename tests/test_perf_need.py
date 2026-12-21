@@ -108,6 +108,52 @@ int main(void) {
             r = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    def test_no_turbo_while_the_game_is_held(self):
+        """dm_perf_gpu_hold: the pause menu, a text entry and the background give the clock control back, and the turbo returns with the game"""
+        src = csrc.read('nxnative/dm/android/perf_android.c')
+        state = csrc.between(src, 'static pthread_mutex_t g_turbo_mu', 'static int turbo_set(int want) {', 'perf_android.c')
+        code = ''.join(csrc.function(src, h, 'perf_android.c') for h in ('static void gpu_turbo(void) {', 'void dm_perf_gpu_release(void) {', 'void dm_perf_gpu_hold(int on) {'))
+        harness = r'''
+#include <assert.h>
+#include <errno.h>
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define LOG(...) do { if (0) printf(__VA_ARGS__); } while (0)
+static int mode = 1, need, hw = -1, refuse; static int dm_pacing_turbo(void) { return mode; }
+static int turbo_auto(int on) { (void)on; return need; } static int turbo_need(int on) { (void)on; return need; }
+''' + state + r'''
+static int turbo_set(int want) { if (refuse) { errno = EPERM; return -1; } hw = want; return 0; }
+''' + code + r'''
+int main(void) {
+    gpu_turbo(); assert(hw == 1);
+    dm_perf_gpu_hold(1); assert(hw == 0);                       /* the pause menu opens */
+    gpu_turbo(); assert(hw == 0 && !g_turbo_on);                /* a present still in progress does not set it again */
+    dm_perf_gpu_release(); dm_perf_gpu_hold(1); assert(hw == 0);   /* the app goes to the background with the menu open */
+    dm_perf_gpu_hold(0); assert(hw == 1 && g_turbo_on);         /* the game runs on: at once */
+    gpu_turbo(); assert(hw == 1);
+    mode = 3; need = 0; gpu_turbo(); assert(hw == 0);           /* a game that did not have it when held does not get it back */
+    dm_perf_gpu_hold(1); dm_perf_gpu_hold(0); assert(hw == 0);
+    need = 1; gpu_turbo(); assert(hw == 1);
+    dm_perf_gpu_hold(1); mode = 0; dm_perf_gpu_hold(0); assert(hw == 0);   /* DM_GPU_TURBO=0 while held (live) */
+    mode = 1; gpu_turbo(); assert(hw == 1);
+    refuse = 1; dm_perf_gpu_hold(1); assert(g_turbo_on);        /* refused: it is still on, and known to be */
+    refuse = 0; dm_perf_gpu_hold(0); dm_perf_gpu_release(); assert(hw == 0);
+    puts("ok"); return 0;
+}
+'''
+        with tempfile.TemporaryDirectory(prefix='nx2a-turbo-hold-') as tmp:
+            c, exe = Path(tmp) / 'test.c', Path(tmp) / 'test'
+            c.write_text(harness, encoding='utf-8')
+            cc = shutil.which('cc') or shutil.which('clang')
+            r = subprocess.run([cc, '-std=gnu11', '-O1', '-Wall', '-Wextra', '-Werror', str(c), '-o', str(exe), '-pthread'], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            r = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        front = csrc.read('nxnative/dm/android/front_android.c')
+        self.assertIn('dm_perf_gpu_hold(want)', csrc.function(front, 'static void hold_sync(void) {', 'front_android.c'))
+
     def test_pin_set_picks_the_cores(self):
         """pin_set itself on this machine: every core always works; prime and big say when the clocks are unknown or alike"""
         src = csrc.read('nxnative/dm/android/perf_android.c')
