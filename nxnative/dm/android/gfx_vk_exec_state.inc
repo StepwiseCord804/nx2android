@@ -163,6 +163,17 @@ static int g_fb_redirect;   // a draw's sets made again with its sampled attachm
 // only matters for memory a shader wrote, which the same next-draw check ends the pass for (shader_wmem). Stacklands (Unity 2022) puts a 0x20 barrier after every
 // sprite draw of its 8x MSAA 1080p scene: 41 of its 52 passes a frame were begun again on the multisampled targets, 26 ms of GPU time a frame on an Adreno 830
 static int g_order_keep, g_order_pending, g_order_check, g_pass_wmem; uint64_t g_order_kept, g_order_ended;   // (kept / ended: gfx_vk_present.c reports them)
+// Narrow pass barriers (DM_VK_PASS_BARRIER=1, live, off by default). The barrier before every pass and at every NVN barrier made the next pass's vertex work wait for
+// all earlier fragment work (ALL_COMMANDS on both sides); a tiled GPU bins a pass's vertices apart from its fragments, so it can bin the next pass meanwhile when only
+// fragment work must wait. Breath of the Wild records 200-210 passes a frame. On, that barrier's second side is the fragment stages (tests, shader, colour output); its
+// first side stays ALL_COMMANDS, so attachments, sampling in fragment shaders and a later full barrier hold as before. What a vertex or geometry shader could then meet too
+// early gets the full barrier: memory a pass's shader or a capture wrote (vk_end_pass), a shader before the rasterizer that writes or captures itself
+// (pb_vertex_write), an attachment such a shader samples (pb_vertex_read). Copies, fills, dispatches and uploads bring full barriers of their own
+typedef struct { const vkimg_t *im; uint64_t pool; int64_t off, size; } pbimg_t;   // (im: only compared, it may be gone)
+enum { PB_MAX = 64, PB_VREAD = 16 };
+static int g_pass_bar, g_pb_need = 1, g_pb_since;   // the switch; the next pass barrier must be a full one; a pass ended after the last full one
+static pbimg_t g_pb_att[PB_MAX], g_pb_vread[PB_VREAD]; static int g_pb_natt; static unsigned g_pb_nvread;   // attachments of the passes since; ones a vertex or geometry shader sampled (a ring)
+uint64_t g_pb_narrow, g_pb_fulls, g_pb_splits, g_pb_touches;   // (gfx_vk_present.c reports them; touches: narrow ones an LRZ touch made full, DM_VK_LRZ_TOUCH, on by default on Adreno)
 static void list_reads(const char *what) {
     if (!g_lst_nrd) return;
     char t[1024]; int k = 0; for (int i = 0; i < g_lst_nrd && k < (int)sizeof t - 24; i++) k += snprintf(t + k, sizeof t - k, " %llx", (unsigned long long)g_lst_rd[i]);
@@ -212,4 +223,4 @@ static void x_read(void) { cpu_ready_config(); prune_color_config(); { const cha
     g_x_nskipvs = 0; for (const char *q = getenv("DM_VK_X_SKIPVS"); q && *q && g_x_nskipvs < 8;) { char *n; uint64_t v = strtoull(q, &n, 16); if (n == q) break; if (v) g_x_skipvs[g_x_nskipvs++] = v; q = *n ? n + 1 : n;  }
     g_x_nskipfs = 0; for (const char *q = getenv("DM_VK_X_SKIPFS"); q && *q && g_x_nskipfs < 16;) { char *n; uint64_t v = strtoull(q, &n, 16); if (n == q) break; if (v) g_x_skipfs[g_x_nskipfs++] = v; q = *n ? n + 1 : n; }
     g_x_cutfs = (e = getenv("DM_VK_X_CUTFS")) ? strtoull(e, NULL, 16) : 0;
-    g_defer_clear = (e = getenv("DM_VK_DEFER_CLEAR")) && atoi(e); }
+    g_defer_clear = (e = getenv("DM_VK_DEFER_CLEAR")) && atoi(e); g_pass_bar = (e = getenv("DM_VK_PASS_BARRIER")) && atoi(e); }
