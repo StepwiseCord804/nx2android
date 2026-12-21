@@ -74,10 +74,45 @@ static int busy_wait(range_t *r, uintptr_t p) {
     return 1;
 }
 static int live_at(int i) { return atomic_load_explicit(&rg(i)->live, memory_order_acquire); }
+// The live ranges by base (max: the highest end up to and with this one), so a lookup need not visit every slot: Breath of the Wild keeps over 4,000 pools live, a scan reads each
+// one's slot (a cache line or two), and every write fault, host pre-write and nvn_dirty_protect made one. Changed under g_slot_mu, between an odd and an even g_ix_seq; readers (the
+// fault handler too) take no lock and never wait: a lookup that meets a change, also the interrupted one of its own thread, or finds more than IX_MAX ranges asks the slots as before.
+// A range is in here from before nvn_dirty_add_range returns until after live=0, so any range that can have a protected page is found. The callers check live and the bounds in
+// the slot again, as in a scan. DM_NVN_DIRTY_INDEX=0: the slots alone, for A/B runs
+enum { IX_MAX = 32 };
+typedef struct { _Atomic uintptr_t base, end, max; _Atomic int slot; } ix_t;
+static ix_t g_ix[MAX_RANGE]; static _Atomic int g_ix_n; static _Atomic unsigned g_ix_seq; static int g_ix_on;
+#define IXL(f) atomic_load_explicit(&(f), memory_order_relaxed)
+#define IXS(f, v) atomic_store_explicit(&(f), (v), memory_order_relaxed)
+static int ix_below(uintptr_t a, int n) { int lo = 0, hi = n; while (lo < hi) { int m = (lo + hi) / 2; if (IXL(g_ix[m].base) < a) lo = m + 1; else hi = m; } return lo; }   // the entries with base < a
+// The slots of the ranges with base < e and end > a into out, in slot order (the order of a scan) → their number; -1: ask every slot
+static int ix_find(uintptr_t a, uintptr_t e, int *out) {
+    unsigned s = atomic_load_explicit(&g_ix_seq, memory_order_acquire); int k = 0;
+    if (!g_ix_on || s & 1) return -1;
+    for (int i = ix_below(e, IXL(g_ix_n)); i-- > 0 && IXL(g_ix[i].max) > a; ) {
+        if (IXL(g_ix[i].end) <= a) continue;
+        if (k == IX_MAX) return -1;
+        int v = IXL(g_ix[i].slot), j = k++; while (j > 0 && out[j - 1] > v) { out[j] = out[j - 1]; j--; } out[j] = v;
+    }
+    atomic_thread_fence(memory_order_acquire);
+    return IXL(g_ix_seq) == s ? k : -1;
+}
+static void ix_edit(int slot, int add) {   // under g_slot_mu: a range that is live now goes in, or one that no longer is comes out (its slot still holds its bounds)
+    const range_t *r = rg(slot); int n = IXL(g_ix_n), at = ix_below(r->base, n);
+    if (!add) { while (at < n && IXL(g_ix[at].slot) != slot) at++; if (at == n) return; }
+    unsigned s = IXL(g_ix_seq); IXS(g_ix_seq, s + 1); atomic_thread_fence(memory_order_release);
+#define IX_MOVE(d, f) do { IXS(g_ix[d].base, IXL(g_ix[f].base)); IXS(g_ix[d].end, IXL(g_ix[f].end)); IXS(g_ix[d].slot, IXL(g_ix[f].slot)); } while (0)
+    if (add) { for (int i = n++; i > at; i--) IX_MOVE(i, i - 1); IXS(g_ix[at].base, r->base); IXS(g_ix[at].end, r->end); IXS(g_ix[at].slot, slot); }
+    else { n--; for (int i = at; i < n; i++) IX_MOVE(i, i + 1); }
+#undef IX_MOVE
+    uintptr_t m = at ? IXL(g_ix[at - 1].max) : 0;
+    for (int i = at; i < n; i++) { uintptr_t e = IXL(g_ix[i].end); if (e > m) m = e; IXS(g_ix[i].max, m); }
+    IXS(g_ix_n, n); atomic_store_explicit(&g_ix_seq, s + 2, memory_order_release);
+}
 // The registered range that holds all of [a, a+len) (used for a texture's tracking / protection / dirty check)
 static range_t *find_span(uintptr_t a, size_t len) {
-    int n = atomic_load(&g_nr);
-    for (int i = 0; i < n; i++) { range_t *r = rg(i); if (live_at(i) && a >= r->base && a + len <= r->end) return r; }
+    int ix[IX_MAX], k = len ? ix_find(a, a + 1, ix) : -1, n = k < 0 ? atomic_load(&g_nr) : k;   // (an empty span may lie at a range's end, which holds no byte of it)
+    for (int j = 0; j < n; j++) { int i = k < 0 ? j : ix[j]; range_t *r = rg(i); if (live_at(i) && a >= r->base && a + len <= r->end) return r; }
     return NULL;
 }
 static int unprotect_page(range_t *r, uintptr_t p) {   // The caller has already changed the state from PROT to BUSY. 0 = unprotected; else it stays protected
@@ -102,9 +137,9 @@ static void release_pages(range_t *r, uintptr_t p, uintptr_t q, _Atomic uint64_t
 static int on_fault(void *addr, int is_write, void *uc) {
     (void)uc;
     if (!is_write) return 0;
-    uintptr_t a = (uintptr_t)addr; int ours = 0, n = atomic_load(&g_nr);
-    for (int i = 0; i < n; i++) {   // Every range sharing the page must be released: releasing only one leaves the other range's state at "protected", and later writes no longer fault and are missed
-        range_t *r = rg(i); if (!live_at(i) || a < r->base || a >= r->end) continue;
+    uintptr_t a = (uintptr_t)addr; int ours = 0, ix[IX_MAX], k = ix_find(a, a + 1, ix), n = k < 0 ? atomic_load(&g_nr) : k;
+    for (int j = 0; j < n; j++) {   // Every range sharing the page must be released: releasing only one leaves the other range's state at "protected", and later writes no longer fault and are missed
+        int i = k < 0 ? j : ix[j]; range_t *r = rg(i); if (!live_at(i) || a < r->base || a >= r->end) continue;
         uintptr_t pg = (a - r->base) >> g_shift; uint32_t sp = atomic_load(&r->span[pg]);
         ours |= release_page(r, pg, &g_faults);
         // The rest of the storage the same protect call covered goes with it: the texture is uploaded again after any write into it, so this costs no upload, and the
@@ -137,10 +172,11 @@ static void release_pages(range_t *r, uintptr_t p, uintptr_t q, _Atomic uint64_t
     }
 }
 static void release_range(const void *addr, size_t len, _Atomic uint64_t *count) {
-    uintptr_t a = (uintptr_t)addr, e = a + len; int n = atomic_load(&g_nr);
+    uintptr_t a = (uintptr_t)addr, e = a + len;
     if (!len) return;
-    for (int i = 0; i < n; i++) {
-        range_t *r = rg(i);
+    int ix[IX_MAX], c = ix_find(a, e, ix), n = c < 0 ? atomic_load(&g_nr) : c;
+    for (int j = 0; j < n; j++) {
+        int i = c < 0 ? j : ix[j]; range_t *r = rg(i);
         if (!live_at(i) || e <= r->base || a >= r->end) continue;
         uintptr_t lo = a > r->base ? a : r->base, hi = e < r->end ? e : r->end;
         if (count == &g_preps) atomic_store(&r->prep, mach_absolute_time());
@@ -307,14 +343,15 @@ int nvn_dirty_runs(void) {
     return runs;
 }
 
+static int g_free_from;   // every slot below it is live (under g_slot_mu)
 void nvn_dirty_add_range(const void *mem, size_t size) {
     static int inited;
-    if (!inited) { inited = 1; g_pg = (uintptr_t)getpagesize(); g_shift = __builtin_ctzl(g_pg); mach_timebase_info(&g_tb); dm_fault_hook_register(on_fault); dm_guest_write_prep_register(prep_write); }
+    if (!inited) { inited = 1; const char *e = getenv("DM_NVN_DIRTY_INDEX"); g_ix_on = !(e && !atoi(e)); g_pg = (uintptr_t)getpagesize(); g_shift = __builtin_ctzl(g_pg); mach_timebase_info(&g_tb); dm_fault_hook_register(on_fault); dm_guest_write_prep_register(prep_write); }
     uint64_t id = atomic_fetch_add(&g_adds_total, 1) + 1;
     pthread_mutex_lock(&g_slot_mu);
     int n = atomic_load(&g_nr);
     int slot = -1;
-    for (int i = 0; i < n; i++) if (!live_at(i)) { slot = i; break; }
+    for (int i = g_free_from; i < n; i++) if (!live_at(i)) { slot = i; break; }
     if (slot < 0) {
         if (n >= MAX_RANGE) {
             int expected = 0;
@@ -328,6 +365,7 @@ void nvn_dirty_add_range(const void *mem, size_t size) {
         }
     }
     { int lv = atomic_fetch_add(&g_live, 1) + 1, pk = atomic_load(&g_live_peak); while (lv > pk && !atomic_compare_exchange_weak(&g_live_peak, &pk, lv)) {} }
+    g_free_from = slot + 1;
     range_t *r = rg(slot);
     uintptr_t base = (uintptr_t)mem & ~(g_pg - 1), end = ((uintptr_t)mem + size + g_pg - 1) & ~(g_pg - 1);
     size_t np = (end - base) >> g_shift;
@@ -345,14 +383,17 @@ void nvn_dirty_add_range(const void *mem, size_t size) {
     r->id = id;
     if (slot == n) atomic_store(&g_nr, n + 1);
     atomic_store_explicit(&r->live, 1, memory_order_release);
+    if (g_ix_on) ix_edit(slot, 1);
     pthread_mutex_unlock(&g_slot_mu);
 }
 // Pool destruction: first restore still-protected pages to writable (the pool memory may be reused for something else once returned to the game), then mark invalid
 void nvn_dirty_remove_range(const void *mem) {
     pthread_mutex_lock(&g_slot_mu);
-    range_t *r = NULL; int n = atomic_load(&g_nr);
-    for (int i = 0; i < n && !r; i++) if (live_at(i) && rg(i)->mem == (uintptr_t)mem) r = rg(i);   // Match by the pool's exact start: an adjacent pool sharing a page may have the same rounded base
-    if (r) { prep_write((void *)r->base, r->end - r->base); atomic_store_explicit(&r->live, 0, memory_order_release); atomic_fetch_sub(&g_live, 1); }
+    range_t *r = NULL; int s = -1, ix[IX_MAX], k = ix_find((uintptr_t)mem, (uintptr_t)mem + 1, ix), n = k < 0 ? 0 : k;
+    for (int j = 0; j < n && !r; j++) if (rg(ix[j])->mem == (uintptr_t)mem) r = rg(s = ix[j]);
+    n = r ? 0 : atomic_load(&g_nr);   // (a pool of no bytes holds no address: only the slots know it)
+    for (int i = 0; i < n && !r; i++) if (live_at(i) && rg(i)->mem == (uintptr_t)mem) r = rg(s = i);   // Match by the pool's exact start: an adjacent pool sharing a page may have the same rounded base
+    if (r) { prep_write((void *)r->base, r->end - r->base); atomic_store_explicit(&r->live, 0, memory_order_release); atomic_fetch_sub(&g_live, 1); if (g_ix_on) ix_edit(s, 0); if (s < g_free_from) g_free_from = s; }
     pthread_mutex_unlock(&g_slot_mu);
 }
 int nvn_dirty_tracked(const void *addr, size_t len) {

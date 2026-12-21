@@ -126,6 +126,7 @@ DM_NVN_DEFER	str		debug,ios	?	nvn_mtl.m
 DM_NVN_DEFER_AB	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_DEPTHOVR	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_DIRTYCHECK	str		debug,ios	?	nvn_mtl.m	
+DM_NVN_DIRTY_INDEX	bool	1	debug	start	nvn_dirty.c	0 = the dirty-page tracker looks at every pool's slot at each write fault, host write and protect, as before its index by address, for A/B runs (the answers are the same; Breath of the Wild keeps over 4,000 pools live)
 DM_NVN_DISPATCH_OWN	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_ENC_LABEL	bool		debug,ios	?	nvn_mtl.m	
 DM_NVN_ENC_THREAD	bool		debug	?	nvn_rec.h	
