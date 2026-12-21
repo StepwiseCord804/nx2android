@@ -1,7 +1,8 @@
 """The two-stage replay's queue (nxnative/dm/android/gfx_vk_dq.c, DM_VK_MT_REPLAY): the real source compiled on the host with stand-in Vulkan entry points
 and driven by two producer threads (as the replay thread and the present thread), against a recorder made slow at times. Every queued call must be made once,
 in each producer's order, and every call that needs a drain (vkEndCommandBuffer, vkQueuePresentKHR) must find all the calls queued before it made. Long
-phases with the recorder held fill the 32 MB ring, so the wrap and the full-ring wait run too. Each waiting mode of the queue runs once."""
+phases with the recorder held fill the 32 MB ring, so the wrap and the full-ring wait run too. Each waiting mode of the queue runs once.
+Calls that only set state are held until the next draw or other call: the recorder must not see them before it, a drain and a full ring must hand them over."""
 from pathlib import Path
 import os
 import re
@@ -85,7 +86,26 @@ static void put_call(uint32_t prod, uint64_t seq) {   // the next call of a prod
         vkCmdBindVertexBuffers(cb, prod << 24, n, b, o);
     } else { atomic_fetch_add(&queued[prod], 1); vkCmdDraw(cb, prod, (uint32_t)(seq >> 32), (uint32_t)seq, 0); }
 }
+static _Atomic uint64_t lines, lines_bad;       // vkCmdSetLineWidth, a call that only sets state: its width is its number
+static VKAPI_ATTR void VKAPI_CALL s_line(VkCommandBuffer cb, float w) { (void)cb; if (w != (float)(atomic_fetch_add(&lines, 1) & 0xffff)) lines_bad++; }
+static void put_lines(uint64_t n) { static uint64_t i; while (n--) vkCmdSetLineWidth((VkCommandBuffer)0, (float)(i++ & 0xffff)); }
 static uint64_t N0, N1;
+static int state_held(int batch) {   // (before the producers start) 0 when right
+    VkCommandBuffer cb = (VkCommandBuffer)0; uint64_t seen;
+    put_lines(3); usleep(50000); seen = atomic_load(&lines);
+    if (seen != (batch ? 0u : 3u)) { fprintf(stderr, "3 state calls queued alone: %llu made\n", (unsigned long long)seen); return 1; }
+    vkEndCommandBuffer(cb);   // a drain hands the held ones over, with nothing queued after them
+    if (atomic_load(&lines) != 3) { fprintf(stderr, "a drain left held state calls\n"); return 1; }
+    put_lines(2); vkCmdPushConstants(cb, VK_NULL_HANDLE, 0, 0, 0, NULL); vkCmdEndRenderPass(cb);   // published by the next call that is not state, with no drain
+    for (int i = 0; i < 2000 && atomic_load(&lines) != 5; i++) usleep(1000);
+    if (atomic_load(&lines) != 5) { fprintf(stderr, "the call after held state calls did not publish them\n"); return 1; }
+    put_lines(1500000);   // 48 MB of state calls in a 32 MB ring, no other call: the full-ring wait must hand them over
+    vkEndCommandBuffer(cb);
+    if (atomic_load(&lines) != 1500005 || atomic_load(&lines_bad)) { fprintf(stderr, "state calls lost or out of order\n"); return 1; }
+    return 0;
+}
+static VKAPI_ATTR void VKAPI_CALL s_push(VkCommandBuffer cb, VkPipelineLayout l, VkShaderStageFlags st, uint32_t off, uint32_t size, const void *v) { (void)cb; (void)l; (void)st; (void)off; (void)size; (void)v; }
+static VKAPI_ATTR void VKAPI_CALL s_endrp(VkCommandBuffer cb) { (void)cb; }
 static void *release_main(void *a) { (void)a; usleep(200000); atomic_store(&hold, 0); return NULL; }
 static void *present_main(void *a) {   // the present thread: a few calls and a present every so often
     (void)a;
@@ -97,9 +117,11 @@ int main(int argc, char **argv) {
     (void)argc; N0 = strtoull(argv[1], NULL, 10); N1 = N0 / 20;
     setenv("DM_VK_MT_REPLAY", "1", 1);
     vkCmdDraw = s_draw; vkCmdBindVertexBuffers = s_vb; vkEndCommandBuffer = s_end; vkQueuePresentKHR = s_present;
+    vkCmdSetLineWidth = s_line; vkCmdPushConstants = s_push; vkCmdEndRenderPass = s_endrp;
     vk_dq_init();
     vk_dq_report();   /* the first call only notes the time */
     assert(vkCmdDraw != s_draw && vkEndCommandBuffer != s_end);   /* the wrappers are in */
+    { const char *b = getenv("DM_VK_DQ_BATCH"); if (state_held(!(b && !atoi(b)))) return 3; }
     pthread_t pt; pthread_create(&pt, NULL, present_main, NULL);
     struct timespec t0, t1; clock_gettime(CLOCK_MONOTONIC, &t0);
     for (uint64_t i = 0; i < N0; i++) {
@@ -129,7 +151,7 @@ int main(int argc, char **argv) {
         if r.returncode: raise AssertionError(r.stderr)
 
     def run_mode(self, env):
-        e = dict(os.environ); e.pop('DM_VK_DQ_SPIN', None); e.update(env)
+        e = dict(os.environ); e.pop('DM_VK_DQ_SPIN', None); e.pop('DM_VK_DQ_BATCH', None); e.update(env)
         r = subprocess.run([str(self.exe), '3000000'], capture_output=True, text=True, timeout=120, env=e)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-4000:])
         self.assertIn('made ', r.stdout)
@@ -141,6 +163,9 @@ int main(int argc, char **argv) {
 
     def test_every_call_made_in_order_spinning(self):
         self.run_mode({'DM_VK_DQ_SPIN': '1'})
+
+    def test_every_call_made_in_order_published_one_by_one(self):   # DM_VK_DQ_BATCH=0
+        self.run_mode({'DM_VK_DQ_BATCH': '0'})
 
 
 if __name__ == '__main__':
