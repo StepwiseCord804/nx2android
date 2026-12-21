@@ -76,17 +76,22 @@ static int turbo_auto(int on) {
 // of the same S25 Ultra dropped the clock as soon as it was let go at 11.3 and 9.6 ms, and the frames went back to 30 within 1.3 s both times
 #define NEED_OFF_NS 11700000ll
 #define NEED_OFF_MIN_NS 6000000ll
+// While the frame step is settled (DM_FSTEP_STEADY: held one vsync longer on purpose, no return to the cap tried soon) being held is no reason for the turbo: it goes off
+// under twice the limit (frames twice as long have twice the room), and comes back for late frames, for a step further down, or for being held once the settle ends
+// (3 s before the first return). Without this a phone too warm for 60 fps sat at 30 with the turbo on for good. The settle's end says nothing about the limit, so it
+// does not lower it; the other two do
 static int frame_held(void);   // (below dm_perf_frame: the adaptive rate's state)
+static int frame_settled(void);   // 1 settled, 2 settled but held longer still, 0 not
 static int turbo_need(int on) {
-    static int64_t since, off_at, hold = 10000000000ll, lim = NEED_OFF_NS; int64_t now = perf_now(); int late = shown_late(), held = frame_held();
+    static int64_t since, off_at, hold = 10000000000ll, lim = NEED_OFF_NS; static int off_settled; int64_t now = perf_now(); int late = shown_late(), fs = frame_settled(), settled = fs == 1, held = frame_held() && !settled;
     if (!on) {
         if (!held && late < 4) return 0;
-        if (off_at && now - off_at < 30000000000ll) { hold = hold * 2 > 300000000000ll ? 300000000000ll : hold * 2; lim = lim * 4 / 5 < NEED_OFF_MIN_NS ? NEED_OFF_MIN_NS : lim * 4 / 5; }
+        if (off_at && now - off_at < 30000000000ll && !(off_settled && held && !fs)) { hold = hold * 2 > 300000000000ll ? 300000000000ll : hold * 2; lim = lim * 4 / 5 < NEED_OFF_MIN_NS ? NEED_OFF_MIN_NS : lim * 4 / 5; }
         since = now; LOG("[perf] DM_GPU_TURBO=need: on (%s, GPU %.1f ms; held at least %.0f s, off under %.1f ms)", held ? "frames held below the target" : "frames late on screen", g_gpu_mean / 1e6, hold / 1e9, lim / 1e6);
         return 1;
     }
-    if (now - since < hold || held || late > 0 || g_gpu_mean <= 0 || g_gpu_mean >= lim) return 1;
-    off_at = now; LOG("[perf] DM_GPU_TURBO=need: off (at the target, GPU %.1f ms at the highest clock)", g_gpu_mean / 1e6); return 0;
+    if (now - since < hold || held || late > 0 || g_gpu_mean <= 0 || g_gpu_mean >= (settled ? 2 * lim : lim)) return 1;
+    off_at = now; off_settled = settled; LOG("[perf] DM_GPU_TURBO=need: off (%s, GPU %.1f ms at the highest clock)", settled ? "settled below the target" : "at the target", g_gpu_mean / 1e6); return 0;
 }
 // The KGSL property is device-wide and outlives the app, so the power control goes back to the governor when the app pauses or ends (front_android.c
 // on_pause, on_destroy, host_thread when the game ends itself); the next presents set it again. A device without KGSL (Mali, Xclipse) or one that refuses the ioctl is tried once and then left alone.
@@ -495,7 +500,26 @@ void dm_perf_frame(double period) {
 
 // Whether the game is held below its target: the frame step holds frames longer than its cap (hle_nvn.c), or the adaptive rate stepped down (DM_GPU_TURBO=need)
 __attribute__((weak)) int dm_nvn_frame_held(void) { return 0; }
+__attribute__((weak)) int dm_nvn_frame_settled(void) { return 0; }   // hle_nvn.c: the frame step's steady mode
+static int frame_settled(void) { return dm_nvn_frame_settled(); }
 static int frame_held(void) { return dm_nvn_frame_held() || (adaptive_enabled() && g_step > fps_cap_step()); }
+
+// Android's thermal status (AThermal, Android 11), for the frame step's steady mode (hle_nvn.c fstep_steady, which starts it): 0 none, 1 light, 2 moderate, 3 severe and
+// up; the frame step calls 2 and up hot, as the iOS host's thermal state. -1: not started, or not there. A listener, not a poll: the system calls it (on a binder thread)
+// when the status changes. The status is read before the listener is registered, so that an older reading cannot overwrite its first call
+static _Atomic int g_thermal = -1;
+int dm_thermal_now(void) { return atomic_load(&g_thermal); }
+static void thermal_changed(void *data, int st) { (void)data; if (st >= 0 && atomic_exchange(&g_thermal, st) != st) LOG("[perf] Android's thermal status: %d", st); }
+void dm_thermal_start(void) {
+    static atomic_flag once = ATOMIC_FLAG_INIT; if (atomic_flag_test_and_set(&once)) return;
+    void *lib = dlopen("libandroid.so", RTLD_NOW); if (!lib) return;
+    void *(*acquire)(void) = dlsym(lib, "AThermal_acquireManager"); int (*status)(void *) = dlsym(lib, "AThermal_getCurrentThermalStatus");
+    int (*listen)(void *, void (*)(void *, int), void *) = dlsym(lib, "AThermal_registerThermalStatusListener");
+    void *m = acquire && status && listen ? acquire() : NULL;   // never released: the listener lives as long as the app
+    if (!m) { LOG("[perf] no thermal status on this Android: the frame step's steady mode goes by failed returns alone"); return; }
+    thermal_changed(NULL, status(m)); int r = listen(m, thermal_changed, NULL);
+    if (r) LOG("[perf] the thermal status listener was refused (%d): the status stays as read at the start", r);
+}
 
 // The window's frame rate: the game's rate, so the display can pick a mode it divides (60 / 120 Hz rather than 144 Hz for a 60 fps game).
 void dm_perf_window(ANativeWindow *w, double fps) {
