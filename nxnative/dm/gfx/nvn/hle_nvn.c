@@ -2000,9 +2000,11 @@ static int fstep_on(void) { return fps_step_cap() != 0; }   // the host decides 
 static nvn_fstep g_fs;   // present thread only
 static nvn_fgpu g_fg;   // the GPU time at kmin and at the current hold (nvn_fstep_gpu_slowed)
 static _Atomic int g_fs_k;   // the hold presentation follows (0 = not decided yet)
+static _Atomic int g_fs_settled;   // steady mode (fstep_steady): 1 settled one vsync above the cap's hold, 2 settled but held longer than that (the frames do not fit there either), 0 not settled
 // The display link runs at 30 Hz at a 30 cap, except while the game fixes its own step at 1 (BotW's VFR override)
 int nvn_game_fps(void) { int c = fps_step_cap(); if (c) return c == 30 && atomic_load(&g_fs_k) == 1 && fstep_on() ? 60 : c; uint64_t s = atomic_load(&g_itv2_since); return g_hz > 0 && !g_display_mode && s && now_ns() - s >= 1000000000ull ? 30 : 60; }
 int dm_nvn_frame_held(void) { int c = fps_step_cap(); return fstep_on() && atomic_load(&g_fs_k) > 60 / (c ? c : 60); }   // frames held longer than the cap's vsyncs (perf_android.c, DM_GPU_TURBO=need)
+int dm_nvn_frame_settled(void) { return fstep_on() ? atomic_load(&g_fs_settled) : 0; }   // (perf_android.c, DM_GPU_TURBO=need: frames held longer on purpose, with no return tried soon)
 static void present_cfg(const win_t *o) {
     if (g_hz >= 0) return;
     // The interval mode comes from the game profile (present_interval, default game): whether frames follow the present interval the game sets depends on whether the game's logic counts frames, which differs per game. Environment variables override it, and can override the fixed 60 Hz.
@@ -2067,6 +2069,18 @@ static int fstep_hold(void) {
     }
     return h;
 }
+// DM_FSTEP_STEADY=<seconds, 20 to 600> (start-up; 0 or unset = off): the frame step's steady mode (nvn_fstep.h): after failed returns to the cap's rate, sooner while the
+// system reports thermal pressure, it settles at the longer hold for that long. Returns the time in vsyncs. The thermal state is asked for only with it: on Android
+// dm_thermal_now stays -1 otherwise, as before, so heat stops the probes of a slowed GPU there (fstep_tick's gslow) only with this mode on
+__attribute__((weak)) void dm_thermal_start(void) {}   // Android (perf_android.c)
+static double fstep_steady(void) {
+    static double st = -1;
+    if (st < 0) {
+        const char *e = getenv("DM_FSTEP_STEADY"); double v = e ? atof(e) : 0; st = v > 0 ? (v < 20 ? 20 : v > 600 ? 600 : v) * 60 : 0;
+        if (st > 0) { dm_thermal_start(); LOG("[nvn] frame step: steady mode (DM_FSTEP_STEADY=%s): after %d failed returns to the cap, or one while hot, %.0f s at the longer hold", e, FSTEP_STEADY_N, st / 60); }
+    }
+    return st;
+}
 // Once per present, before this frame's period is taken: the time since the previous frame's start (shown) and the frame's cost decide this frame's hold and the next frame's step.
 // Cost = max(CPU: the time between the frames' starts without the pacing wait, GPU: the latest finished frame's GPU time), in vsyncs
 static void fstep_tick(const win_t *o) {
@@ -2083,13 +2097,17 @@ static void fstep_tick(const win_t *o) {
     int c = fps_step_cap(), kmin = 60 / c, kmax = !fstep_hold() ? kmin : kmin >= 2 ? 2 : FSTEP_MAX, k0 = g_fs.k, kmin0 = g_fs.kmin, probe0 = g_fs.probe, pphase = nvn_fstep_probe_phase(&g_fs);
     int fixed = (int)__atomic_load_n((uint32_t *)(dm_fps_state + 0x24), __ATOMIC_RELAXED);
     uint64_t probes0 = g_fs.probes, failed0 = g_fs.failed;
+    g_fs.steady = fstep_steady(); g_fs.hot = g_fs.steady > 0 && dm_thermal_now() >= 2; int settled0 = g_fs.settled;
     // A screen whose rate is not a multiple of 60 (144, 165 Hz) shows the link's 1/60 s ticks on their nearest refreshes (nvn_mtl.m link_range), so a frame on time can show for one
     // refresh more than its hold: a cheap 50 ms frame shows 54.5 ms at 165 Hz, which counted as late kept the hold at 20 fps for good
     int hz = front_screen_max_fps(); g_fs.shown_slack = link ? (hz > 60 && hz % 60 ? 60.0 / hz : 0) : (k0 > kmin ? 0.45 : 0);
     int cslow = fstep_cpu_slowed(o->presents), gslow = nvn_fstep_gpu_slowed(&g_fg, gpu, k0 ? k0 : kmin, kmin, pphase) && dm_thermal_now() <= 1 && !dm_low_power_now();   // same gates as the CPU's
     int n = nvn_fstep_next(&g_fs, shown, cost, kmin, kmax, fixed, cslow || gslow);
-    __atomic_store_n((uint32_t *)(dm_fps_state + 0x20), (uint32_t)n, __ATOMIC_RELAXED); atomic_store(&g_fs_k, g_fs.k);
+    __atomic_store_n((uint32_t *)(dm_fps_state + 0x20), (uint32_t)n, __ATOMIC_RELAXED); atomic_store(&g_fs_k, g_fs.k); atomic_store(&g_fs_settled, !g_fs.settled ? 0 : g_fs.k == kmin + 1 ? 1 : 2);
     held[g_fs.k]++; if (fixed) fixed_sum += (uint64_t)n;   // the stubs count only the host's steps
+    static int nset;
+    if (g_fs.settled != settled0 && nset < 40) LOG("[nvn] frame step: %s hold %d at present %llu (thermal %d, %d failed returns in a row, cost %.2f vsyncs, GPU %.2f)%s", g_fs.settled ? "settled at" : "no longer settled,", g_fs.k,
+        (unsigned long long)o->presents, dm_thermal_now(), g_fs.bad, cost, gpu, ++nset == 40 ? "; further changes only counted below" : "");
     static int fixed_was, nfix;
     if (fixed != fixed_was && nfix < 40) { nfix++; if (fixed) LOG("[nvn] frame step: the game fixes its own step at %d vsyncs at present %llu", fixed, (unsigned long long)o->presents); else LOG("[nvn] frame step: the game hands the step back to the host at present %llu", (unsigned long long)o->presents); }
     fixed_was = fixed;
@@ -2108,9 +2126,9 @@ static void fstep_tick(const win_t *o) {
         LOG("[nvn] frame step: the run at hold %d after the probe lasted under %.0f s, counted as a failed probe (CPU %d%% on performance cores)%s", kmin, FSTEP_HOLD_MAX / 60, g_fs_pshare, ++nlog == 40 ? "; further changes only counted below" : "");
     if (o->presents % 1800 == 0) {   // game time against real time (1.000 = normal speed; lower when a device cannot hold 20 fps or after long stalls)
         uint64_t vs = __atomic_load_n((uint64_t *)(dm_fps_state + 0x30), __ATOMIC_RELAXED) + fixed_sum, t = now_ns();
-        if (t0) LOG("[nvn] frame step: game time %.2f s in %.2f s (%.3f of real time); held 1 / 2 / 3 vsyncs %llu / %llu / %llu frames, %llu late, %llu vsyncs paid back, %.0f dropped, %llu up / %llu down (%llu probes, %llu failed trials)",
+        if (t0) LOG("[nvn] frame step: game time %.2f s in %.2f s (%.3f of real time); held 1 / 2 / 3 vsyncs %llu / %llu / %llu frames, %llu late, %llu vsyncs paid back, %.0f dropped, %llu up / %llu down (%llu probes, %llu failed trials, settled %llu times)",
                     (vs - v0) / 60.0, (t - t0) / 1e9, (vs - v0) / 60.0 / ((t - t0) / 1e9), (unsigned long long)held[1], (unsigned long long)held[2], (unsigned long long)held[3],
-                    (unsigned long long)g_fs.late, (unsigned long long)g_fs.paid, g_fs.dropped, (unsigned long long)g_fs.ups, (unsigned long long)g_fs.downs, (unsigned long long)g_fs.probes, (unsigned long long)g_fs.failed);
+                    (unsigned long long)g_fs.late, (unsigned long long)g_fs.paid, g_fs.dropped, (unsigned long long)g_fs.ups, (unsigned long long)g_fs.downs, (unsigned long long)g_fs.probes, (unsigned long long)g_fs.failed, (unsigned long long)g_fs.settles);
         t0 = t; v0 = vs; memset(held, 0, sizeof held);
     }
 }

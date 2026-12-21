@@ -33,6 +33,7 @@ static int nlog;
 #include <stdlib.h>
 static int64_t t_now; static int64_t perf_now(void) { return t_now; }
 static int late_n, held_n; static int shown_late(void) { return late_n; } static int frame_held(void) { return held_n; }
+static int settled_n; static int frame_settled(void) { return settled_n; }
 static int64_t g_gpu_mean;
 ''' + need_off + '\n' + turbo + r'''
 static int64_t g_replay_mean;
@@ -70,6 +71,15 @@ int main(void) {
     held_n = 0; g_gpu_mean = 8000000; t_now = 1000 * S; assert(turbo_need(1) == 1);
     for (int i = 0; i < 6; i++) { g_gpu_mean = 5900000; t_now += 400 * S; assert(turbo_need(1) == 0); held_n = 1; t_now += 1 * S; assert(turbo_need(0) == 1); held_n = 0; }
     g_gpu_mean = 6100000; t_now += 400 * S; assert(turbo_need(1) == 1);
+    /* settled below the target (DM_FSTEP_STEADY): held is no reason; off under twice the limit (the limit is at its 6 ms floor here), though never while frames are late */
+    held_n = settled_n = 1; g_gpu_mean = 12100000; t_now += 400 * S; assert(turbo_need(1) == 1);
+    g_gpu_mean = 11900000; late_n = 1; assert(turbo_need(1) == 1);
+    late_n = 0; assert(turbo_need(1) == 0); assert(turbo_need(0) == 0);
+    /* held further down than settled, or late frames: on */
+    settled_n = 2; assert(turbo_need(0) == 1); settled_n = 1; t_now += 400 * S; assert(turbo_need(1) == 0);
+    late_n = 4; t_now += 100 * S; assert(turbo_need(0) == 1); late_n = 0; t_now += 400 * S; assert(turbo_need(1) == 0);
+    /* the settle ends: on for the next return */
+    settled_n = 0; t_now += 1 * S; assert(turbo_need(0) == 1);
 
     /* pinning: looked at every 60 calls; nothing while the replay time is not known */
     t_now = 300 * S; calls(60); assert(npins == 0);

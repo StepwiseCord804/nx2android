@@ -13,6 +13,14 @@
 // costs what it did, so the step up came from a hitch (Breath of the Wild on an iPhone: pipeline compiles after a cutscene). The fit trial alone does not bring such a game
 // back: an iPhone lowers its GPU clock until the work fills most of the frame, so a GPU-bound game's cost sits near FSTEP_FIT at either hold (BotW: GPU 12.8–15.2 ms at hold
 // 2, p50, where hold 1 had held for minutes; the same 4,900 draws took 5.8 ms after a trip to the background and 13.5 ms half a minute later).
+// Steady mode (steady, set by the caller, in vsyncs; 0 = off, and nothing below changes a step): a scene or a phone at the edge of kmin holds it for a second or ten, drops, and
+// comes back a second later, for as long as it is there: a trial that holds 30 frames returns the hold-off to 1 s, and so does a probe whose run lasts 8 s. 60 and 30 in turn look
+// worse than 30, and the turbo that serves every return keeps the phone hot. So a return to kmin whose run ends within FSTEP_STEADY_RUN counts as failed, and after
+// FSTEP_STEADY_N of them in a row (one while hot: the caller's report of thermal pressure) the step settles: no trial or probe to kmin for steady vsyncs, or for up to
+// FSTEP_STEADY_HOT times that while it stays hot (coming back as soon as it is cool). A run at kmin of FSTEP_STEADY_RUN clears the count. The Android host lets the turbo go
+// while settled (perf_android.c turbo_need), and what the frames then cost says nothing about kmin; so after a settle the first FSTEP_STEADY_WARM vsyncs bring the turbo
+// back, and then the rules above decide for FSTEP_STEADY_OPEN. No return by then settles again: the step waits at the longer hold with the turbo off, not on. A scene that never
+// fits kmin settles the same way, after steady vsyncs. Hold 2 to 3 and back follows the rules above in every state
 #pragma once
 #include <math.h>
 #include <stdint.h>
@@ -26,6 +34,11 @@
 #define FSTEP_HOLD_MAX 480.0
 #define FSTEP_GRACE 30        // a probe's first frames, whose lateness neither fails it nor counts toward a step up (the controller lowered the clock within 10 frames of a step to 30)
 #define FSTEP_SAME 1.1        // the cost at the longer hold against the cost that held kmin: at most this much is the same scene (BotW at hold 2: 1.0–1.07 times its hold-1 GPU time)
+#define FSTEP_STEADY_RUN 1800.0   // steady mode: a return to kmin must last this many vsyncs (30 s) not to count as failed
+#define FSTEP_STEADY_N 3          // failed returns in a row before it settles; one while hot
+#define FSTEP_STEADY_HOT 4        // while hot it stays settled up to this many times as long
+#define FSTEP_STEADY_WARM 180.0   // 3 s at hold 2 = 90 presents: DM_GPU_TURBO=need looks every 60
+#define FSTEP_STEADY_OPEN 600.0   // 10 s for the ordinary rules (their longest hold-off is 8 s) after that, or after a failed return
 
 typedef struct {
     int k, step;              // vsyncs each frame stays on screen; the step handed to the game for the next frame (k, or k + 1 while paying back)
@@ -39,11 +52,29 @@ typedef struct {
                               // crun when the last run of FSTEP_HOLD_MAX or more ended in a step up (0 = none yet)
     double ccur; int ck, cn;  // the cost of the frames on time at the longer hold ck (running mean) and their count
     int ckmin;                // the kmin run, crun and cref belong to
-    uint64_t late, paid, ups, downs, failed, probes; double dropped;   // statistics for the log
+    double steady; int hot;   // steady mode, set by the caller: how long it stays settled, in vsyncs (0 = off); thermal pressure
+    int settled, ret, bad;    // no return to kmin is tried; the run at kmin began with a trial or a probe; returns in a row that failed
+    double st, warm;          // vsyncs settled, or since the last step up or settle; what is left of the turbo's return after a settle
+    uint64_t late, paid, ups, downs, failed, probes, settles; double dropped;   // statistics for the log
 } nvn_fstep;
 
 // Whether the cost at the longer hold is the cost that held kmin (a probe without a slowed report)
 static inline int nvn_fstep_same(const nvn_fstep *s) { return s->cref > 0 && s->cn >= FSTEP_RUN && s->ccur <= FSTEP_SAME * s->cref; }
+
+// Steady mode, once a frame after the step up's check: whether a trial or a probe to kmin has to wait. up: this frame stepped up from kmin
+static inline int nvn_fstep_steady(nvn_fstep *s, double shown, int kmin, int up) {
+    if (s->steady <= 0) { s->settled = 0; return 0; }
+    if (s->k <= kmin) { s->settled = 0; s->st = s->warm = 0; if (s->run >= FSTEP_STEADY_RUN) s->ret = s->bad = 0; return 0; }
+    int was = s->settled;
+    if (up) { s->bad = s->ret ? s->bad + 1 : 0; s->ret = 0; s->st = s->warm = 0; s->settled = s->bad >= (s->hot ? 1 : FSTEP_STEADY_N); }   // (a run of FSTEP_STEADY_RUN has cleared ret)
+    else {
+        s->st += shown; s->warm = s->warm > shown ? s->warm - shown : 0;
+        if (s->settled) { if (s->st >= s->steady * (s->hot ? FSTEP_STEADY_HOT : 1)) { s->settled = 0; s->st = 0; s->warm = FSTEP_STEADY_WARM; if (!s->bad) s->bad = 1; } }
+        else if (s->st >= (s->bad || s->hot ? FSTEP_STEADY_WARM + FSTEP_STEADY_OPEN : s->steady)) { s->settled = 1; s->st = s->warm = 0; }
+    }
+    s->settles += s->settled && !was;
+    return s->settled || s->warm > 0;
+}
 
 // Once per frame. shown: real time since the previous frame's start, in vsyncs; cost: the frame's work, max(CPU, GPU), in vsyncs (a GPU that cannot keep up makes frames late too); kmin: 1 at a 60 fps cap, 2 at 30;
 // kmax: the longest hold (FSTEP_MAX; 2 at a 30 fps cap, where the display link runs at 30 Hz and holds only even counts); fixed: a step the game has set itself (BotW's
@@ -56,7 +87,7 @@ static inline int nvn_fstep_next(nvn_fstep *s, double shown, double cost, int km
     if (!s->hold) s->hold = FSTEP_HOLD0;
     if (fixed > 0) {   // the game's own step: speed is right by construction, nothing to pay back
         s->k = s->step = fixed < FSTEP_MAX ? fixed : FSTEP_MAX;
-        s->debt = 0; s->late_run = s->fit_run = s->trial = s->probe = s->grace = 0; s->run = 0;
+        s->debt = 0; s->late_run = s->fit_run = s->trial = s->probe = s->grace = 0; s->run = 0; s->settled = s->ret = 0; s->st = s->warm = 0;
         s->kmin = FSTEP_MAX + 1;   // when it ends, k starts again from kmin
         return s->step;
     }
@@ -73,13 +104,14 @@ static inline int nvn_fstep_next(nvn_fstep *s, double shown, double cost, int km
     if (grace) s->grace--;
     if (late) { s->late++; s->late_run = grace ? 0 : s->late_run + 1; s->fit_run = 0; } else s->late_run = 0;
     // The cost of the frames on time (a hitch is not what the scene costs): at kmin, and at the longer hold
-    if (kmin != s->ckmin) { s->ckmin = kmin; s->run = s->crun = s->cref = 0; }
+    if (kmin != s->ckmin) { s->ckmin = kmin; s->run = s->crun = s->cref = 0; s->ret = 0; }
     if (held <= kmin) { s->run += shown; s->cn = 0; if (!late && s->probe != 1) s->crun = s->crun > 0 ? s->crun + (cost - s->crun) / 32 : cost; }
     else {
         s->run = 0;
         if (held != s->ck) { s->ck = held; s->cn = 0; }
         if (!late) { s->ccur = s->cn ? s->ccur + (cost - s->ccur) / 8 : cost; s->cn++; }
     }
+    int up = 0;
     if (s->late_run >= 3 && s->k < kmax) {   // step up to the cost, at least one vsync
         int want = (int)ceil(cost - 0.05);
         if (want < s->k + 1) want = s->k + 1;
@@ -87,12 +119,13 @@ static inline int nvn_fstep_next(nvn_fstep *s, double shown, double cost, int km
         if (s->trial || (s->probe == 2 && s->since < FSTEP_HOLD_MAX)) { s->failed++; s->trial = 0; s->hold = s->hold * 2 < FSTEP_HOLD_MAX ? s->hold * 2 : FSTEP_HOLD_MAX; }
         else if (s->probe == 2) s->hold = FSTEP_HOLD0;   // the probe's run at kmin lasted
         if (held == kmin && s->run >= FSTEP_HOLD_MAX) s->cref = s->crun;   // kmin held 8 s at this cost
-        s->k = want; s->ups++; s->late_run = s->fit_run = 0; s->since = 0; s->probe = 0;
+        up = s->k <= kmin; s->k = want; s->ups++; s->late_run = s->fit_run = 0; s->since = 0; s->probe = 0;
     } else if (s->trial && !grace && !--s->trial) { if (s->probe) { s->probe = 2; s->since = 0; } else s->hold = FSTEP_HOLD0; }   // the trial held (a probe's run at kmin is judged at the next step up)
     if (!late) s->fit_run = s->k > kmin && cost <= FSTEP_FIT * (s->k - 1) ? s->fit_run + 1 : 0;
-    if (s->fit_run >= FSTEP_RUN && s->since >= s->hold && !s->trial) { s->k--; s->downs++; s->trial = FSTEP_RUN; s->fit_run = 0; }
-    else if ((slow || nvn_fstep_same(s)) && s->k > kmin && s->since >= s->hold && !s->trial) {   // probe: straight to kmin, so the controller sees the whole deadline
-        s->k = kmin; s->downs++; s->probes++; s->trial = FSTEP_RUN; s->probe = 1; s->grace = FSTEP_GRACE; s->fit_run = s->late_run = 0;
+    int wait = nvn_fstep_steady(s, shown, kmin, up);
+    if (s->fit_run >= FSTEP_RUN && s->since >= s->hold && !s->trial && !(wait && s->k - 1 <= kmin)) { s->k--; s->downs++; s->trial = FSTEP_RUN; s->fit_run = 0; s->ret = s->k <= kmin; }
+    else if (!wait && (slow || nvn_fstep_same(s)) && s->k > kmin && s->since >= s->hold && !s->trial) {   // probe: straight to kmin, so the controller sees the whole deadline
+        s->k = kmin; s->downs++; s->probes++; s->trial = FSTEP_RUN; s->probe = 1; s->grace = FSTEP_GRACE; s->fit_run = s->late_run = 0; s->ret = 1;
     }
     s->step = s->k + (s->debt >= 1 && s->k < FSTEP_MAX);
     s->paid += s->step > s->k;

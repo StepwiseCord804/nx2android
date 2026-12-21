@@ -47,8 +47,10 @@ static int fps_step_cap(void) { return g_cap; }
 static int fstep_hold(void) { return g_hold; }
 static int front_screen_max_fps(void) { return g_screen_hz; }
 static int fstep_cpu_slowed(uint64_t presents) { (void)presents; return 0; }
-static int dm_thermal_now(void) { return 0; }
+static int g_thermal; static int dm_thermal_now(void) { return g_thermal; }
 static int dm_low_power_now(void) { return 0; }
+static _Atomic int g_fs_settled;
+static double g_steady; static double fstep_steady(void) { return g_steady; }
 '''
 
 HARNESS_TAIL = r'''
@@ -152,6 +154,32 @@ int main(int argc, char **argv) {
         // On a display link, pq is NOT subtracted from cpu_raw (pw=0 => cost stays high).
         for (int i = 0; i < 4; i++) step_frame(&w, 1.60, 0.0, 1.20, 0.20, 6.0);
         assert(g_fs.k == 2);
+    } else if (strcmp(mode, "steady_settles_when_hot") == 0) {
+        // One failed return while Android reports thermal status 2, and the hold stays at 2 although the cost would fit 1; off, it tries again within seconds
+        for (int on = 0; on < 2; on++) {
+            memset(&g_fs, 0, sizeof g_fs); memset(&g_fg, 0, sizeof g_fg); atomic_store(&g_fs_k, 0);
+            init_state(0, 120); g_steady = on ? 3600 : 0; g_thermal = 2;
+            for (int i = 0; i < 40; i++) step_frame(&w, 1.0, 0.0, 0.25, 0.30, 10.0);
+            for (int i = 0; i < 4; i++) step_frame(&w, 1.60, 0.0, 0.0, 1.50, 24.0);
+            assert(g_fs.k == 2 && atomic_load(&g_fs_settled) == 0);   // the first drop is no failed return
+            for (int i = 0; i < 300 && g_fs.k > 1; i++) step_frame(&w, 2.0, 0.0, 1.40, 0.25, 6.5);
+            assert(g_fs.k == 1);
+            for (int i = 0; i < 4; i++) step_frame(&w, 1.60, 0.0, 0.0, 1.50, 24.0);
+            assert(g_fs.k == 2 && atomic_load(&g_fs_settled) == on);
+            int back = 0; for (int i = 0; i < 1700 && !back; i++) { step_frame(&w, 2.0, 0.0, 1.40, 0.25, 6.5); back = g_fs.k == 1; }   // 57 s
+            assert(back == !on);
+            if (on) {   // a heavier moment steps further down, and back to 2, as ever; the state says so
+                for (int i = 0; i < 4; i++) step_frame(&w, 2.65, 0.0, 0.0, 2.30, 38.0);
+                assert(g_fs.k == 3 && atomic_load(&g_fs_settled) == 2);
+                for (int i = 0; i < 300 && g_fs.k > 2; i++) step_frame(&w, 3.0, 0.0, 2.10, 0.25, 6.5);
+                assert(g_fs.k == 2 && atomic_load(&g_fs_settled) == 1);
+                g_thermal = 0;   // cool, and past the 60 s: free again at once, 60 after the 3 s the turbo gets
+                step_frame(&w, 2.0, 0.0, 1.40, 0.25, 6.5); step_frame(&w, 2.0, 0.0, 1.40, 0.25, 6.5);
+                for (int i = 0; i < 200 && atomic_load(&g_fs_settled); i++) step_frame(&w, 2.0, 0.0, 1.40, 0.25, 6.5);
+                int n = 0; for (; n < 300 && g_fs.k > 1; n++) step_frame(&w, 2.0, 0.0, 1.40, 0.25, 6.5);
+                assert(n >= 85 && n < 130);
+            }
+        }
     } else {
         return 2;
     }
@@ -193,6 +221,7 @@ class FstepAndroidTests(unittest.TestCase):
             'android_no_gpu_ts_steps_up_at_kmin',
             'android_real_overrun_at_30_steps_to_20_then_recovers',
             'display_link_unchanged',
+            'steady_settles_when_hot',
         )
         for case in cases:
             with self.subTest(case=case):
