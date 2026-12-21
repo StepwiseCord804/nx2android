@@ -359,6 +359,26 @@ class Misc(unittest.TestCase):
         for bad in (-1, pipeline.STACK_HEADROOM_MAX + 1):
             with self.assertRaises(pipeline.BuildError): pipeline.stack_headroom_gb(bad)
 
+    def test_fps30_option(self):   # --fps30: the profile's 60 fps cap at 30; without it (and without --fps60) the env rows say nothing and the host keeps the profile's cap
+        import contextlib, io
+        from porter import cli
+        parse = cli._parser().parse_args
+        self.assertTrue(pipeline.Options.from_args(parse(['port', 'x', '--fps30'])).fps30); self.assertFalse(pipeline.Options(Path('.')).fps30)
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit): parse(['port', 'x', '--fps30', '--fps60'])
+
+        def rows(g, env=(), **o):
+            port = pipeline.Port.__new__(pipeline.Port); port.o = pipeline.Options(Path('.'), **o); port.g, port.env = g, {}
+            port.ap = mock.Mock(env=list(env))
+            with contextlib.redirect_stdout(io.StringIO()): port.fps_unlock()
+            return port.fps_env
+        self.assertEqual(rows({'fps_target': '60'}, fps30=True), ['DM_FPS_TARGET=30'])
+        self.assertEqual(rows({'fps_target': '60'}, fps60=True), ['DM_FPS_TARGET=60'])
+        self.assertEqual(rows({'fps_target': '60'}), [])
+        self.assertEqual(rows({}, ['DM_FPS_TARGET=60', 'DM_ADAPTIVE_FPS=0'], fps30=True), ['DM_FPS_TARGET=30'])   # android.tsv's fixed60
+        for g, env in (({'fps_target': '30'}, ()), ({'fps_target': '60'}, ['DM_FPS_TARGET=30']), ({'fps_ceiling': '30'}, ()), ({}, ()), ({'fps_target': '60'}, ['DM_FPS_TARGET=0'])):
+            self.assertEqual(rows(g, env, fps30=True), [], (g, env))
+        self.assertEqual(game.load('01007EF00011E000').get('fps_target'), '60')   # Breath of the Wild, the game the option was asked for
+
     def test_mt_replay_option(self):   # --mt-replay: off unless given; the port's env rows then end with DM_VK_MT_REPLAY=1 (gfx_vk_dq.c)
         from porter import cli
         self.assertTrue(cli._parser().parse_args(['port', 'x', '--mt-replay']).mt_replay); self.assertFalse(cli._parser().parse_args(['port', 'x']).mt_replay)
