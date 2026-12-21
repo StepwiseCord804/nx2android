@@ -213,11 +213,26 @@ static void replay_lock(void); static void replay_unlock(void);   // the replay'
 static void nvn_drain(void); static int job_wait(uint64_t id, uint64_t timeout_ns); static int nvn_async(void); static int nvn_jobs_wait_queued(uint64_t timeout_ns);   // asynchronous replay (see below)
 __attribute__((weak)) void vk_pool_set_flags(const void *mem, int flags) { (void)mem; (void)flags; }
 __attribute__((weak)) void dm_perf_replay_thread(void) {}   // Android (perf_android.c): the replay thread's CPU placement   // Android's Vulkan host (gfx_vk_core.c): copied pools by their flags
+// The host's side of a new pool. Under asynchronous replay the maker waits for the replay lock, which the replay thread holds for a whole submission (~10 ms of a busy Breath of the
+// Wild frame) and may take again for the next one first, so a game thread that streams pools in can stand still for a frame or more; the pool's own making (~0.2-1 ms, gfx_vk_core.c)
+// holds the replay in turn. DM_NVN_POOL_NOLOCK=1 (off by default, not tried on a device): made beside the replay, as without DM_NVN_ASYNC, where pool_add_one is already built for it: the
+// entry goes into the table under g_pool_mu once whole, moves no other, and pools over each other are ordered by g_lazy_mu and g_nest_mu. The game names the pool in no submission before
+// this returns. A pool that goes still drains the replay and takes the lock (nvnMemoryPoolFinalize): it moves table entries and frees what a job may read
+static void pool_make(const pool_t *o) {
+    static int nolock = -1; if (nolock < 0) { const char *e = getenv("DM_NVN_POOL_NOLOCK"); nolock = e && atoi(e); }
+    if (nolock || !nvn_async()) { mtl_pool_add(o->mem, o->size); vk_pool_set_flags(o->mem, o->flags); return; }
+    static uint64_t since, n, ns; uint64_t t0 = now_ns(), t, k = 0, w = 0;   // (under the replay lock)
+    replay_lock(); t = now_ns(); n++; ns += t - t0;
+    mtl_pool_add(o->mem, o->size); vk_pool_set_flags(o->mem, o->flags);
+    if (t - since >= 1000000000ull) { k = n; w = ns; since = t; n = ns = 0; }
+    replay_unlock();
+    if (w >= 20000000ull) LOG("[nvn] the last %llu memory pools made waited %.1f ms in all for the replay thread (DM_NVN_POOL_NOLOCK=1: no wait)", (unsigned long long)k, w / 1e6);
+}
 NVN(nvnMemoryPoolInitialize, NVNboolean, NVNmemoryPool *p, const NVNmemoryPoolBuilder *b) {
     const pool_builder_t *s = (const pool_builder_t *)b; pool_t *o = (pool_t *)p;
     o->magic = MAGIC('P', 'O', 'O', 'L'); o->flags = s->flags; o->mem = s->mem; o->size = s->size; o->vp = NULL; o->vmode = 0;
     if (!o->mem && (o->flags & 0x200)) { uint8_t *vr = vpool_reserve(o); if (vr) o->mem = vr; }   // a virtual pool's own address range until its first mapping decides (see MapVirtual)
-    else if (o->mem) { nvn_dirty_add_range(o->mem, o->size); replay_lock(); mtl_pool_add(o->mem, o->size); vk_pool_set_flags(o->mem, o->flags); replay_unlock(); }   // tracked first: Android's lazy pools (gfx_vk_core.c) are only those the tracker holds
+    else if (o->mem) { nvn_dirty_add_range(o->mem, o->size); pool_make(o); }   // tracked first: Android's lazy pools (gfx_vk_core.c) are only those the tracker holds
     if (!o->mem && !(o->flags & 0x200)) LOG("[RED] MemoryPoolInitialize: non-virtual pool has no storage flags=%#x size=%#llx", o->flags, o->size);
     if (getenv("DM_NVN_VLOG")) { LOG("[nvn] MemoryPool %p mem=%p size=%#llx flags=%#x", (void *)p, (void *)o->mem, (unsigned long long)o->size, o->flags); void dm_backtrace(uint64_t fp); dm_backtrace((uint64_t)__builtin_frame_address(0)); }
     OLOG("MemoryPool %p mem=%p size=%#llx flags=%#x", (void *)p, (void *)o->mem, o->size, o->flags);
