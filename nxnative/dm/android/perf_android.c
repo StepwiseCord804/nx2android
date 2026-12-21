@@ -92,6 +92,7 @@ static int turbo_need(int on) {
 // on_pause, on_destroy, host_thread when the game ends itself); the next presents set it again. A device without KGSL (Mali, Xclipse) or one that refuses the ioctl is tried once and then left alone.
 static pthread_mutex_t g_turbo_mu = PTHREAD_MUTEX_INITIALIZER;
 static int g_turbo_on, g_turbo_dead;   // what was last set; the property could not be set
+static int g_turbo_held, g_turbo_back;   // the game is held (dm_perf_gpu_hold); it had the turbo when it was
 static int turbo_set(int want) {
     struct { unsigned type; void *value; size_t size; } prop; uint32_t enable = !want;   // (kgsl.h kgsl_device_getproperty; KGSL_PROP_PWRCTRL 0xE: 0 = power control off)
     prop.type = 0xE; prop.value = &enable; prop.size = sizeof enable;
@@ -102,7 +103,7 @@ static int turbo_set(int want) {
 }
 static void gpu_turbo(void) {
     pthread_mutex_lock(&g_turbo_mu);
-    if (g_turbo_dead) { pthread_mutex_unlock(&g_turbo_mu); return; }
+    if (g_turbo_dead || g_turbo_held) { pthread_mutex_unlock(&g_turbo_mu); return; }   // (held: a present still in progress must not set it again)
     const char *e = getenv("DM_GPU_TURBO"); int tm = dm_pacing_turbo(), want = tm == 2 ? turbo_auto(g_turbo_on) : tm == 3 ? turbo_need(g_turbo_on) : tm;   // dm_pacing.c; e names it in the log
     // A run that ends without on_pause / on_destroy (force-stopped, killed, crashed) leaves the power control off for the whole device: on the Y700 the next
     // runs of the app, built without the turbo, drew Link's Awakening's docked frames in 6.2 ms of GPU instead of 8.3-8.7 until DM_GPU_TURBO=0 gave it back.
@@ -121,6 +122,17 @@ static void gpu_turbo(void) {
 void dm_perf_gpu_release(void) {
     pthread_mutex_lock(&g_turbo_mu);
     if (g_turbo_on && !turbo_set(0)) { g_turbo_on = 0; LOG("[perf] DM_GPU_TURBO: the GPU's own clock control again (the app paused or ended)"); }
+    pthread_mutex_unlock(&g_turbo_mu);
+}
+
+// The game is held (front_android.c hold_sync: the pause menu, a text entry, the background) or runs again. A held game presents nothing, so nothing looked at the turbo
+// (gpu_turbo runs every 60 presents) and the GPU stayed at its highest clock, its power control off, for as long as the pause menu was open. The turbo it had comes back
+// with the game at once: a second at the governor's clock is enough late frames for the frame step to leave 60
+void dm_perf_gpu_hold(int on) {
+    pthread_mutex_lock(&g_turbo_mu);
+    if (on && !g_turbo_held) { g_turbo_back = g_turbo_on; if (g_turbo_on && !turbo_set(0)) { g_turbo_on = 0; LOG("[perf] DM_GPU_TURBO: the GPU's own clock control while the game is held"); } }
+    else if (!on && g_turbo_held && g_turbo_back && !g_turbo_on && !g_turbo_dead && dm_pacing_turbo() && !turbo_set(1)) { g_turbo_on = 1; LOG("[perf] DM_GPU_TURBO: the GPU at its highest clock again (the game runs on)"); }
+    g_turbo_held = on; if (!on) g_turbo_back = 0;
     pthread_mutex_unlock(&g_turbo_mu);
 }
 
