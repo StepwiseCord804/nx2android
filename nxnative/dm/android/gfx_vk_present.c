@@ -1643,6 +1643,9 @@ uint64_t mtl_present(const tex_t *t, double period, const int crop[4]) {
         { extern uint64_t g_order_kept, g_order_ended; static uint64_t pk, pn;   // gfx_vk_exec.c g_order_keep
           if (g_order_kept + g_order_ended > pk + pn) VKLOG("order-only barriers per frame (last 600): %.1f kept inside their pass, %.1f ended it", (g_order_kept - pk) / 600.0, (g_order_ended - pn) / 600.0);
           pk = g_order_kept; pn = g_order_ended; }
+        { extern uint64_t g_pb_narrow, g_pb_fulls, g_pb_splits, g_pb_touches; static uint64_t pn, pf, ps, pt;   // gfx_vk_exec_passes.inc pass_barrier
+          if (g_pb_narrow > pn) VKLOG("pass barriers per frame (last 600): %.1f before the fragment stages only (%.1f of them made full by an LRZ touch), %.1f full, %.1f passes split for a vertex or geometry shader (DM_VK_PASS_BARRIER)", (g_pb_narrow - pn) / 600.0, (g_pb_touches - pt) / 600.0, (g_pb_fulls - pf) / 600.0, (g_pb_splits - ps) / 600.0);
+          pn = g_pb_narrow; pf = g_pb_fulls; ps = g_pb_splits; pt = g_pb_touches; }
         { extern uint64_t g_fb_draws, g_fb_copies; static uint64_t pd, pc;   // gfx_vk_exec_draws.inc fb_copy
           if (g_fb_draws > pd) VKLOG("feedback draws per frame (last 600): %.1f sampled a copy of their pass's attachment, %.1f copies (each ended the pass)", (g_fb_draws - pd) / 600.0, (g_fb_copies - pc) / 600.0);
           pd = g_fb_draws; pc = g_fb_copies; }

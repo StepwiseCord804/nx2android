@@ -132,7 +132,7 @@ static VkSampler samp_for(int st, const dmsv_bind *b, uint64_t texh, int nearest
 enum { TVC = 4096 };
 static struct { uint64_t epoch, gen; int tid, dim, arr, num, sc; VkImageView v; vkimg_t *im; uint32_t lv0, nlv, ly0, nly; } g_tvc[TVC];
 static void fb_note(vkimg_t *im, uint32_t lv0, uint32_t nlv, uint32_t ly0, uint32_t nly, int storage) {   // (g_fbimg) while a stage's set is collected
-    if (g_coll_st < 0 || !im || !fb_copy_on()) return;
+    if (g_coll_st < 0 || !im || !(fb_copy_on() || (g_pass_bar && g_coll_st != 1))) return;   // (pb_vertex_read: the vertex and geometry stages')
     int *n = &g_fbn[g_coll_st]; if (*n < FB_MAX) g_fbimg[g_coll_st][(*n)++] = (fbimg_t){im, lv0, nlv, ly0, nly, storage}; else *n = FB_MAX + 1;
 }
 uint64_t g_tvc_hit, g_tvc_miss, g_tvc_cold;   // lookups the cache answered, ones it did not, and of those the ones only an older submission's entry would have answered

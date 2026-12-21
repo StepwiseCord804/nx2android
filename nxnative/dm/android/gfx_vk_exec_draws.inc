@@ -96,6 +96,7 @@ static int spv_wmem(const uint32_t *w, uint32_t n) {
     free(mp); return wr;
 }
 static int shader_wmem(vkshader_t *s) { if (!s) return 0; if (!s->wmem) s->wmem = spv_wmem(s->spv, s->nspv) ? 1 : 2; return s->wmem == 1; }
+static int pb_vertex_write(void) { return g_tf_on || shader_wmem(S.sh[0]) || shader_wmem(S.sh[2]); }   // (g_pass_bar)
 static int order_feedback(int nst) {   // a stage of the draw samples one of the open pass's attachments (its images by their storage)
     for (int st = 0; st < nst; st++) {
         if (!S.sh[st]) continue;
@@ -264,6 +265,8 @@ static int prepare_draw(int prim, int indexed) {
           if (vp && vp->hi < vp->end && S.vbuf[b].size > vp->hi - S.vbuf[b].address)
               vk_cross_buf(S.vbuf[b].address, S.vbuf[b].size, &xvb[b], &xvo[b]);
       } }
+    // a vertex or geometry shader that writes memory, or whose output is captured: all earlier work first, not only before the fragment stages (g_pass_bar)
+    if (g_pass_bar && g_pb_since && pb_vertex_write()) { if (S.pass_open == 1) { g_pb_splits++; vk_end_pass(); } if (S.pass_open) pb_full(vk_cmd()); else g_pb_need = 1; }
     if (g_order_pending) { g_order_pending = 0; g_order_check = S.pass_open == 1; }   // an order-only barrier kept the pass open: decided below, once the draw's images are known
     if (S.ms.a2c) pruned_color_end(&g_prune_split_a2c);
     if (!begin_pass()) { g_vkst.skip_rt++; return 0; }
@@ -389,12 +392,19 @@ static int prepare_draw(int prim, int indexed) {
     if (g_order_check) {   // the order-only barrier before this draw (see g_order_keep): kept, or the pass ends here with it
         g_order_check = 0; vkshader_t *fs = k.raster_discard ? NULL : S.sh[1];
         if (g_pass_wmem || shader_wmem(S.sh[0]) || shader_wmem(fs) || shader_wmem(S.sh[2]) || order_feedback(3)) {
-            g_order_ended++; vk_end_pass(); vk_img_barrier_all(vk_cmd());
+            g_order_ended++; vk_end_pass(); pb_full(vk_cmd());
             if (!begin_pass()) { g_vkst.skip_rt++; return 0; }
             if (pruned_for_draw) prune_masked_color();   // retain this draw's attachment compatibility
             if (!pass_commit()) { g_vkst.skip_rt++; return 0; }
             cb = vk_cmd();
         } else g_order_kept++;
+    }
+    if (pb_vertex_read()) {   // (narrow pass barriers): a full barrier before this draw's pass; from now on after any pass that draws into that image (pb_pass_end)
+        g_pb_splits++; vk_end_pass(); pb_full(vk_cmd());
+        if (!begin_pass()) { g_vkst.skip_rt++; return 0; }
+        if (pruned_for_draw) prune_masked_color();
+        if (!pass_commit()) { g_vkst.skip_rt++; return 0; }
+        cb = vk_cmd();
     }
     unsigned fb_wm = 0;
     if (fb_copy_on() && !k.raster_discard) { for (int i = 0; i < S.ncol; i++) if (k.wmask[i]) fb_wm |= 1u << i;

@@ -87,6 +87,33 @@ static VkFramebuffer fb_get(const fbkey *k) {
 // the attachments begin_pass found, for the render pass begin: each colour slot's (and the depth's) image, view, view format and layers, size at the view's level
 static struct { vkimg_t *im; VkImageView v; uint32_t fmt, layers, w, h, bc_lv, bc_ly, bc_nly, lv, ly; VkImageUsageFlags usage; } P_att[9];   // (bc_*: a block-compressed image's stand-in, the level and layers this pass draws)
 
+// Narrow pass barriers (g_pass_bar, gfx_vk_exec_state.inc)
+static void pb_full(VkCommandBuffer cb) { vk_img_barrier_all(cb); g_pb_need = g_pb_since = g_pb_natt = 0; }
+static void pass_barrier(VkCommandBuffer cb) {   // before a pass, and at an NVN barrier
+    if (!g_pass_bar || g_pb_need) { pb_full(cb); g_pb_fulls++; return; }
+    VkMemoryBarrier b = {VK_STRUCTURE_TYPE_MEMORY_BARRIER, NULL, VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT, VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT};
+    vkCmdPipelineBarrier(cb, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT |
+                         VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, 0, 1, &b, 0, NULL, 0, NULL); g_pb_narrow++;
+}
+static int pb_same(const pbimg_t *a, const vkimg_t *im) { return a->im == im || (a->pool == im->pool && a->off < im->off + im->size && im->off < a->off + a->size); }   // the image, or another over its memory
+static void pb_pass_end(int wrote) {   // the pass that ends, for the barriers after it (wrote: a shader of it wrote memory, or it captured)
+    if (!g_pass_bar) { g_pb_need = 1; return; }   // (nothing noted while off: the first barrier after switching on is a full one)
+    g_pb_since = 1; if (wrote) g_pb_need = 1;
+    for (int a = 0; a < 9; a++) { const vkimg_t *im = P_att[a].im; if (!im) continue;
+        for (unsigned i = 0; i < PB_VREAD && i < g_pb_nvread; i++) if (pb_same(&g_pb_vread[i], im)) g_pb_need = 1;   // sampled before the rasterizer once: no pass is split for it again
+        int i = 0; while (i < g_pb_natt && g_pb_att[i].im != im) i++;
+        if (i == PB_MAX) { g_pb_need = 1; break; }
+        g_pb_att[i] = (pbimg_t){im, im->pool, im->off, im->size}; if (i == g_pb_natt) g_pb_natt++; }
+}
+static int pb_vertex_read(void) {   // the draw's vertex or geometry shader samples an attachment of a pass since the last full barrier (g_fbimg: the lists its sets were made with)
+    int hit = 0; if (!g_pass_bar || !g_pb_natt) return 0;
+    for (int st = 0; st < 3; st += 2) { if (!S.sh[st]) continue;
+        if (g_fbn[st] > FB_MAX) hit = 1;   // too many to know
+        for (int j = 0; j < fb_list_len(g_fbn[st]); j++) { const vkimg_t *im = g_fbimg[st][j].im;
+            for (int i = 0; i < g_pb_natt; i++) if (pb_same(&g_pb_att[i], im)) { g_pb_vread[g_pb_nvread++ % PB_VREAD] = g_pb_att[i]; hit = 1; break; } } }
+    return hit;
+}
+
 // Before a pass that goes on with a depth buffer (loads it), one texel of its depth is copied out: a transfer read makes Adreno's driver drop the buffer's
 // low-resolution depth (LRZ), which it otherwise kept from earlier passes even within one command buffer. NEO's menu → field wipe drew whole 32x32 squares of
 // its old frame brown for two frames (the overlay's tiles rejected); with the read, never. Copying the colour target out instead, or a barrier alone, did not help.
@@ -102,6 +129,7 @@ static void lrz_touch(vkimg_t *im, int write) {
         VKCHK(vkAllocateMemory(V.dev, &ai, NULL, &m)); VKCHK(vkBindBufferMemory(V.dev, b, m, 0)); }
     VkCommandBuffer cb = vk_cmd();
     VkBufferImageCopy c = {0, 0, 0, {VK_IMAGE_ASPECT_DEPTH_BIT, 0, 0, 1}, {0, 0, 0}, {1, 1, 1}};
+    if (g_pb_since) { pb_full(cb); g_pb_touches++; }   // (a narrow pass barrier does not order a copy)
     if ((g_lrz_touch & LRZ_CORNER) && im->w && im->h) c.imageOffset = (VkOffset3D){(int32_t)im->w - 1, (int32_t)im->h - 1, 0};
     vkCmdCopyImageToBuffer(cb, im->img, VK_IMAGE_LAYOUT_GENERAL, b, 1, &c); vk_img_barrier_all(cb);   // (begin_pass's barrier already ordered it after the writes)
     if (write) { vkCmdCopyBufferToImage(cb, b, im->img, VK_IMAGE_LAYOUT_GENERAL, 1, &c); vk_img_barrier_all(cb); }
@@ -528,7 +556,7 @@ void vk_end_pass(void) {
     if (S.pass_open == 2 && P_cleared) (void)pass_commit();   // only clears: the pass still runs, for its load ops
     if (S.pass_open == 1) { vk_oq_end_pass(); if (S.rp_pass) vkCmdEndRenderPass(vk_cmd()); else vkCmdEndRendering(vk_cmd()); bc_draw_back(); void vk_pass_ts(int end, uint32_t w, uint32_t h, uint32_t fmt, uint32_t draws); vk_pass_ts(1, S.pass_w, S.pass_h, (uint32_t)S.cfmt[0], (uint32_t)g_pass_draws | (g_pass_draws ? (uint32_t)((g_pass_bb[2] - g_pass_bb[0]) & 0xffff) << 16 : 0));  pass_dump(); if (g_x_tracepass >= 0 && g_sub_pass - 1 == g_x_tracepass) { setenv("DM_VK_TRACE_PASS", "-1", 1); g_x_tracepass = -1; } }
     if (S.pass_open == 1 && g_lin_back && g_pass_draws) lin_back();
-    if (S.pass_open == 1) crumb_mark(0);
+    if (S.pass_open == 1) { crumb_mark(0); pb_pass_end(g_pass_wmem || g_tf_in_pass || g_gs_fx_pass); }
     S.pass_open = 0; g_pruned_color = 0; S.bound_pipe = VK_NULL_HANDLE; g_tf_in_pass = 0;
     if (g_gs_qn && !g_gs_flushing) gs_batch_flush();
 }
@@ -761,7 +789,7 @@ static int begin_pass(void) {
       for (int i = 0; i < ncol; i++) if (ca[i].imageView && P_att[i].im != &g_s0_image) { vkimg_t *im2; vk_tex_view(&S.rt_col[i], S.rt_has_cview[i] ? &S.rt_cview[i] : NULL, 0xff, 0, 1, &im2); cs[i] = im2 ? im2->samples : 0; if (cs[i] > 1) any = 1; if (!s0) s0 = cs[i]; else if (cs[i] != s0) mis = 1; }
       if (da.imageView) { vkimg_t *im2; vk_tex_view(&S.rt_dep, S.rt_has_dview ? &S.rt_dview : NULL, 0xff, 0, 1, &im2); cs[8] = im2 ? im2->samples : 0; if (cs[8] > 1) any = 1; if (s0 && cs[8] != s0) mis = 1; }
       if ((any || mis) && n < 10) { n++; VKLOG("pass %ux%u samples: colour %u %u %u %u, depth %u%s", w, h, cs[0], cs[1], cs[2], cs[3], cs[8], mis ? " MISMATCH" : ""); } }
-    if (!g_x_nobar) vk_img_barrier_all(cb);
+    if (!g_x_nobar) pass_barrier(cb);
     if (cut_touch) lrz_touch(dim, (g_lrz_touch & LRZ_CUT) != 0);   // (after the barrier: the earlier command buffer's depth writes come first)
     if (g_x_depth) { da.loadOp = sa.loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE; da.storeOp = sa.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE; }
     if (g_x_color) for (int i = 0; i < ncol; i++) ca[i].loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
