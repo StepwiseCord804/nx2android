@@ -17,6 +17,17 @@ static void bc_index(VkCommandBuffer cb, VkBuffer b, VkDeviceSize o, VkIndexType
     int fresh = bc_fresh(); if (!fresh && !(g_x_nobcm & BCM_IB) && g_bc.ib == b && g_bc.io == o && g_bc.it == t) return;
     vkCmdBindIndexBuffer(cb, b, o, t); g_bc.ib = b; g_bc.io = o; g_bc.it = t;
 }
+// The vertex buffers a draw changed (chg: a bit a binding; b, o: by binding), one call for each run of neighbouring bindings instead of one a binding. Turnip writes the
+// addresses of every buffer bound so far again at each call and a draw reads only the last of them, and with the two-stage replay each call is also a record in its queue.
+// What is bound after it is the same. DM_VK_VB_MERGE=0 (live): one call a binding, as before
+static void bind_vbufs(VkCommandBuffer cb, uint32_t chg, const VkBuffer b[17], const VkDeviceSize o[17]) {
+    while (chg) {
+        uint32_t f = (uint32_t)__builtin_ctz(chg), n = g_vb_merge ? (uint32_t)__builtin_ctz(~(chg >> f)) : 1;   // (17 bindings: the inverse always has a set bit)
+        vkCmdBindVertexBuffers(cb, f, n, b + f, o + f);
+        memcpy(g_bc.vb + f, b + f, n * sizeof *b); memcpy(g_bc.vo + f, o + f, n * sizeof *o);
+        chg &= ~(((1u << n) - 1) << f);
+    }
+}
 static void set_dynamic(VkCommandBuffer cb) {
     int fresh = bc_fresh();
     float x = S.vp[0][0], y = S.vp[0][1], w = S.vp[0][2], h = S.vp[0][3];
@@ -447,6 +458,7 @@ static int prepare_draw(int prim, int indexed) {
             vkCmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, layout, 0, (uint32_t)nsets, sets, ndofs, dall);
             g_bc.lay = layout; g_bc.nsets = (uint32_t)nsets; g_bc.ndofs = ndofs; memcpy(g_bc.sets, sets, sizeof *sets * (size_t)nsets); memcpy(g_bc.dofs, dall, sizeof *dall * ndofs); } }
     // vertex buffers
+    VkBuffer nvb[17]; VkDeviceSize nvo[17]; uint32_t vchg = 0; int vfresh = bc_fresh();
     for (uint32_t i = 0; i < k.nbind; i++) {
         uint32_t b = k.bind[i].binding; VkBuffer buf; VkDeviceSize off;
         uint64_t vlookup = b < 16 && S.vbuf[b].size && nvn_sparse_address_pool(S.vbuf[b].address, 1) ? S.vbuf[b].size : 1;
@@ -455,9 +467,9 @@ static int prepare_draw(int prim, int indexed) {
         else if (!vk_buf_at(S.vbuf[b].address, vlookup, &buf, &off)) { buf = vk_zero_buffer(); off = 0; VKRED_ONCE(51, "vertex buffer outside the memory pools"); }
         else if (S.vbuf[b].size) { vkpool_t *vp = vk_pool_of(S.vbuf[b].address, 1); if (vp && S.vbuf[b].address + S.vbuf[b].size > vp->hi && vp->hi < vp->end) vk_cross(2, S.vbuf[b].address, S.vbuf[b].size, vp); }
         if (g_var_now == 5) { buf = vk_zero_buffer(); off = 0; }
-        if (!(dbg_draw() & 2) && b < 17) { int fresh = bc_fresh(); if (fresh || (g_x_nobcm & BCM_VB) || vk_quirk(VQ_VB_REBIND) || g_bc.vb[b] != buf || g_bc.vo[b] != off) {
-            vkCmdBindVertexBuffers(cb, b, 1, &buf, &off); g_bc.vb[b] = buf; g_bc.vo[b] = off; } }
+        if (!(dbg_draw() & 2) && b < 17 && (vfresh || (g_x_nobcm & BCM_VB) || vk_quirk(VQ_VB_REBIND) || g_bc.vb[b] != buf || g_bc.vo[b] != off)) { nvb[b] = buf; nvo[b] = off; vchg |= 1u << b; }
     }
+    bind_vbufs(cb, vchg, nvb, nvo);
     (void)indexed;
     return 1;
 }
