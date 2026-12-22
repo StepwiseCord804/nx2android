@@ -4,7522 +4,8596 @@
     .p2align 2
     .globl _nvnth_0
 _nvnth_0:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #0
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+0
+    add x16, x16, _nvn_slot@PAGEOFF+0
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_1
 _nvnth_1:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #16
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+16
+    add x16, x16, _nvn_slot@PAGEOFF+16
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_2
 _nvnth_2:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #32
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+32
+    add x16, x16, _nvn_slot@PAGEOFF+32
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_3
 _nvnth_3:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #48
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+48
+    add x16, x16, _nvn_slot@PAGEOFF+48
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_4
 _nvnth_4:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #64
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+64
+    add x16, x16, _nvn_slot@PAGEOFF+64
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_5
 _nvnth_5:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #80
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+80
+    add x16, x16, _nvn_slot@PAGEOFF+80
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_6
 _nvnth_6:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #96
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+96
+    add x16, x16, _nvn_slot@PAGEOFF+96
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_7
 _nvnth_7:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #112
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+112
+    add x16, x16, _nvn_slot@PAGEOFF+112
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_8
 _nvnth_8:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #128
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+128
+    add x16, x16, _nvn_slot@PAGEOFF+128
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_9
 _nvnth_9:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #144
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+144
+    add x16, x16, _nvn_slot@PAGEOFF+144
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_10
 _nvnth_10:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #160
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+160
+    add x16, x16, _nvn_slot@PAGEOFF+160
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_11
 _nvnth_11:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #176
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+176
+    add x16, x16, _nvn_slot@PAGEOFF+176
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_12
 _nvnth_12:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #192
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+192
+    add x16, x16, _nvn_slot@PAGEOFF+192
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_13
 _nvnth_13:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #208
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+208
+    add x16, x16, _nvn_slot@PAGEOFF+208
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_14
 _nvnth_14:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #224
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+224
+    add x16, x16, _nvn_slot@PAGEOFF+224
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_15
 _nvnth_15:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #240
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+240
+    add x16, x16, _nvn_slot@PAGEOFF+240
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_16
 _nvnth_16:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #256
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+256
+    add x16, x16, _nvn_slot@PAGEOFF+256
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_17
 _nvnth_17:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #272
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+272
+    add x16, x16, _nvn_slot@PAGEOFF+272
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_18
 _nvnth_18:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #288
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+288
+    add x16, x16, _nvn_slot@PAGEOFF+288
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_19
 _nvnth_19:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #304
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+304
+    add x16, x16, _nvn_slot@PAGEOFF+304
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_20
 _nvnth_20:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #320
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+320
+    add x16, x16, _nvn_slot@PAGEOFF+320
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_21
 _nvnth_21:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #336
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+336
+    add x16, x16, _nvn_slot@PAGEOFF+336
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_22
 _nvnth_22:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #352
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+352
+    add x16, x16, _nvn_slot@PAGEOFF+352
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_23
 _nvnth_23:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #368
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+368
+    add x16, x16, _nvn_slot@PAGEOFF+368
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_24
 _nvnth_24:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #384
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+384
+    add x16, x16, _nvn_slot@PAGEOFF+384
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_25
 _nvnth_25:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #400
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+400
+    add x16, x16, _nvn_slot@PAGEOFF+400
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_26
 _nvnth_26:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #416
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+416
+    add x16, x16, _nvn_slot@PAGEOFF+416
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_27
 _nvnth_27:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #432
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+432
+    add x16, x16, _nvn_slot@PAGEOFF+432
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_28
 _nvnth_28:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #448
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+448
+    add x16, x16, _nvn_slot@PAGEOFF+448
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_29
 _nvnth_29:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #464
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+464
+    add x16, x16, _nvn_slot@PAGEOFF+464
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_30
 _nvnth_30:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #480
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+480
+    add x16, x16, _nvn_slot@PAGEOFF+480
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_31
 _nvnth_31:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #496
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+496
+    add x16, x16, _nvn_slot@PAGEOFF+496
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_32
 _nvnth_32:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #512
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+512
+    add x16, x16, _nvn_slot@PAGEOFF+512
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_33
 _nvnth_33:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #528
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+528
+    add x16, x16, _nvn_slot@PAGEOFF+528
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_34
 _nvnth_34:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #544
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+544
+    add x16, x16, _nvn_slot@PAGEOFF+544
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_35
 _nvnth_35:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #560
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+560
+    add x16, x16, _nvn_slot@PAGEOFF+560
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_36
 _nvnth_36:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #576
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+576
+    add x16, x16, _nvn_slot@PAGEOFF+576
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_37
 _nvnth_37:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #592
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+592
+    add x16, x16, _nvn_slot@PAGEOFF+592
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_38
 _nvnth_38:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #608
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+608
+    add x16, x16, _nvn_slot@PAGEOFF+608
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_39
 _nvnth_39:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #624
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+624
+    add x16, x16, _nvn_slot@PAGEOFF+624
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_40
 _nvnth_40:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #640
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+640
+    add x16, x16, _nvn_slot@PAGEOFF+640
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_41
 _nvnth_41:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #656
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+656
+    add x16, x16, _nvn_slot@PAGEOFF+656
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_42
 _nvnth_42:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #672
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+672
+    add x16, x16, _nvn_slot@PAGEOFF+672
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_43
 _nvnth_43:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #688
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+688
+    add x16, x16, _nvn_slot@PAGEOFF+688
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_44
 _nvnth_44:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #704
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+704
+    add x16, x16, _nvn_slot@PAGEOFF+704
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_45
 _nvnth_45:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #720
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+720
+    add x16, x16, _nvn_slot@PAGEOFF+720
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_46
 _nvnth_46:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #736
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+736
+    add x16, x16, _nvn_slot@PAGEOFF+736
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_47
 _nvnth_47:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #752
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+752
+    add x16, x16, _nvn_slot@PAGEOFF+752
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_48
 _nvnth_48:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #768
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+768
+    add x16, x16, _nvn_slot@PAGEOFF+768
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_49
 _nvnth_49:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #784
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+784
+    add x16, x16, _nvn_slot@PAGEOFF+784
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_50
 _nvnth_50:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #800
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+800
+    add x16, x16, _nvn_slot@PAGEOFF+800
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_51
 _nvnth_51:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #816
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+816
+    add x16, x16, _nvn_slot@PAGEOFF+816
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_52
 _nvnth_52:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #832
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+832
+    add x16, x16, _nvn_slot@PAGEOFF+832
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_53
 _nvnth_53:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #848
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+848
+    add x16, x16, _nvn_slot@PAGEOFF+848
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_54
 _nvnth_54:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #864
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+864
+    add x16, x16, _nvn_slot@PAGEOFF+864
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_55
 _nvnth_55:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #880
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+880
+    add x16, x16, _nvn_slot@PAGEOFF+880
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_56
 _nvnth_56:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #896
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+896
+    add x16, x16, _nvn_slot@PAGEOFF+896
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_57
 _nvnth_57:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #912
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+912
+    add x16, x16, _nvn_slot@PAGEOFF+912
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_58
 _nvnth_58:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #928
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+928
+    add x16, x16, _nvn_slot@PAGEOFF+928
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_59
 _nvnth_59:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #944
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+944
+    add x16, x16, _nvn_slot@PAGEOFF+944
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_60
 _nvnth_60:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #960
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+960
+    add x16, x16, _nvn_slot@PAGEOFF+960
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_61
 _nvnth_61:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #976
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+976
+    add x16, x16, _nvn_slot@PAGEOFF+976
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_62
 _nvnth_62:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #992
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+992
+    add x16, x16, _nvn_slot@PAGEOFF+992
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_63
 _nvnth_63:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1008
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1008
+    add x16, x16, _nvn_slot@PAGEOFF+1008
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_64
 _nvnth_64:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1024
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1024
+    add x16, x16, _nvn_slot@PAGEOFF+1024
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_65
 _nvnth_65:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1040
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1040
+    add x16, x16, _nvn_slot@PAGEOFF+1040
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_66
 _nvnth_66:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1056
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1056
+    add x16, x16, _nvn_slot@PAGEOFF+1056
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_67
 _nvnth_67:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1072
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1072
+    add x16, x16, _nvn_slot@PAGEOFF+1072
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_68
 _nvnth_68:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1088
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1088
+    add x16, x16, _nvn_slot@PAGEOFF+1088
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_69
 _nvnth_69:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1104
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1104
+    add x16, x16, _nvn_slot@PAGEOFF+1104
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_70
 _nvnth_70:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1120
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1120
+    add x16, x16, _nvn_slot@PAGEOFF+1120
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_71
 _nvnth_71:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1136
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1136
+    add x16, x16, _nvn_slot@PAGEOFF+1136
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_72
 _nvnth_72:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1152
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1152
+    add x16, x16, _nvn_slot@PAGEOFF+1152
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_73
 _nvnth_73:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1168
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1168
+    add x16, x16, _nvn_slot@PAGEOFF+1168
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_74
 _nvnth_74:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1184
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1184
+    add x16, x16, _nvn_slot@PAGEOFF+1184
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_75
 _nvnth_75:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1200
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1200
+    add x16, x16, _nvn_slot@PAGEOFF+1200
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_76
 _nvnth_76:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1216
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1216
+    add x16, x16, _nvn_slot@PAGEOFF+1216
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_77
 _nvnth_77:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1232
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1232
+    add x16, x16, _nvn_slot@PAGEOFF+1232
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_78
 _nvnth_78:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1248
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1248
+    add x16, x16, _nvn_slot@PAGEOFF+1248
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_79
 _nvnth_79:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1264
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1264
+    add x16, x16, _nvn_slot@PAGEOFF+1264
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_80
 _nvnth_80:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1280
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1280
+    add x16, x16, _nvn_slot@PAGEOFF+1280
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_81
 _nvnth_81:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1296
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1296
+    add x16, x16, _nvn_slot@PAGEOFF+1296
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_82
 _nvnth_82:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1312
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1312
+    add x16, x16, _nvn_slot@PAGEOFF+1312
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_83
 _nvnth_83:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1328
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1328
+    add x16, x16, _nvn_slot@PAGEOFF+1328
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_84
 _nvnth_84:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1344
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1344
+    add x16, x16, _nvn_slot@PAGEOFF+1344
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_85
 _nvnth_85:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1360
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1360
+    add x16, x16, _nvn_slot@PAGEOFF+1360
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_86
 _nvnth_86:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1376
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1376
+    add x16, x16, _nvn_slot@PAGEOFF+1376
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_87
 _nvnth_87:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1392
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1392
+    add x16, x16, _nvn_slot@PAGEOFF+1392
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_88
 _nvnth_88:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1408
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1408
+    add x16, x16, _nvn_slot@PAGEOFF+1408
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_89
 _nvnth_89:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1424
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1424
+    add x16, x16, _nvn_slot@PAGEOFF+1424
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_90
 _nvnth_90:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1440
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1440
+    add x16, x16, _nvn_slot@PAGEOFF+1440
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_91
 _nvnth_91:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1456
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1456
+    add x16, x16, _nvn_slot@PAGEOFF+1456
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_92
 _nvnth_92:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1472
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1472
+    add x16, x16, _nvn_slot@PAGEOFF+1472
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_93
 _nvnth_93:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1488
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1488
+    add x16, x16, _nvn_slot@PAGEOFF+1488
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_94
 _nvnth_94:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1504
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1504
+    add x16, x16, _nvn_slot@PAGEOFF+1504
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_95
 _nvnth_95:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1520
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1520
+    add x16, x16, _nvn_slot@PAGEOFF+1520
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_96
 _nvnth_96:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1536
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1536
+    add x16, x16, _nvn_slot@PAGEOFF+1536
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_97
 _nvnth_97:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1552
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1552
+    add x16, x16, _nvn_slot@PAGEOFF+1552
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_98
 _nvnth_98:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1568
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1568
+    add x16, x16, _nvn_slot@PAGEOFF+1568
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_99
 _nvnth_99:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1584
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1584
+    add x16, x16, _nvn_slot@PAGEOFF+1584
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_100
 _nvnth_100:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1600
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1600
+    add x16, x16, _nvn_slot@PAGEOFF+1600
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_101
 _nvnth_101:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1616
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1616
+    add x16, x16, _nvn_slot@PAGEOFF+1616
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_102
 _nvnth_102:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1632
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1632
+    add x16, x16, _nvn_slot@PAGEOFF+1632
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_103
 _nvnth_103:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1648
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1648
+    add x16, x16, _nvn_slot@PAGEOFF+1648
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_104
 _nvnth_104:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1664
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1664
+    add x16, x16, _nvn_slot@PAGEOFF+1664
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_105
 _nvnth_105:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1680
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1680
+    add x16, x16, _nvn_slot@PAGEOFF+1680
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_106
 _nvnth_106:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1696
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1696
+    add x16, x16, _nvn_slot@PAGEOFF+1696
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_107
 _nvnth_107:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1712
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1712
+    add x16, x16, _nvn_slot@PAGEOFF+1712
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_108
 _nvnth_108:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1728
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1728
+    add x16, x16, _nvn_slot@PAGEOFF+1728
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_109
 _nvnth_109:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1744
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1744
+    add x16, x16, _nvn_slot@PAGEOFF+1744
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_110
 _nvnth_110:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1760
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1760
+    add x16, x16, _nvn_slot@PAGEOFF+1760
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_111
 _nvnth_111:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1776
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1776
+    add x16, x16, _nvn_slot@PAGEOFF+1776
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_112
 _nvnth_112:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1792
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1792
+    add x16, x16, _nvn_slot@PAGEOFF+1792
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_113
 _nvnth_113:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1808
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1808
+    add x16, x16, _nvn_slot@PAGEOFF+1808
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_114
 _nvnth_114:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1824
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1824
+    add x16, x16, _nvn_slot@PAGEOFF+1824
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_115
 _nvnth_115:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1840
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1840
+    add x16, x16, _nvn_slot@PAGEOFF+1840
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_116
 _nvnth_116:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1856
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1856
+    add x16, x16, _nvn_slot@PAGEOFF+1856
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_117
 _nvnth_117:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1872
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1872
+    add x16, x16, _nvn_slot@PAGEOFF+1872
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_118
 _nvnth_118:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1888
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1888
+    add x16, x16, _nvn_slot@PAGEOFF+1888
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_119
 _nvnth_119:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1904
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1904
+    add x16, x16, _nvn_slot@PAGEOFF+1904
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_120
 _nvnth_120:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1920
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1920
+    add x16, x16, _nvn_slot@PAGEOFF+1920
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_121
 _nvnth_121:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1936
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1936
+    add x16, x16, _nvn_slot@PAGEOFF+1936
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_122
 _nvnth_122:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1952
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1952
+    add x16, x16, _nvn_slot@PAGEOFF+1952
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_123
 _nvnth_123:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1968
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1968
+    add x16, x16, _nvn_slot@PAGEOFF+1968
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_124
 _nvnth_124:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #1984
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+1984
+    add x16, x16, _nvn_slot@PAGEOFF+1984
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_125
 _nvnth_125:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2000
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2000
+    add x16, x16, _nvn_slot@PAGEOFF+2000
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_126
 _nvnth_126:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2016
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2016
+    add x16, x16, _nvn_slot@PAGEOFF+2016
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_127
 _nvnth_127:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2032
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2032
+    add x16, x16, _nvn_slot@PAGEOFF+2032
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_128
 _nvnth_128:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2048
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2048
+    add x16, x16, _nvn_slot@PAGEOFF+2048
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_129
 _nvnth_129:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2064
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2064
+    add x16, x16, _nvn_slot@PAGEOFF+2064
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_130
 _nvnth_130:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2080
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2080
+    add x16, x16, _nvn_slot@PAGEOFF+2080
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_131
 _nvnth_131:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2096
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2096
+    add x16, x16, _nvn_slot@PAGEOFF+2096
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_132
 _nvnth_132:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2112
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2112
+    add x16, x16, _nvn_slot@PAGEOFF+2112
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_133
 _nvnth_133:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2128
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2128
+    add x16, x16, _nvn_slot@PAGEOFF+2128
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_134
 _nvnth_134:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2144
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2144
+    add x16, x16, _nvn_slot@PAGEOFF+2144
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_135
 _nvnth_135:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2160
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2160
+    add x16, x16, _nvn_slot@PAGEOFF+2160
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_136
 _nvnth_136:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2176
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2176
+    add x16, x16, _nvn_slot@PAGEOFF+2176
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_137
 _nvnth_137:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2192
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2192
+    add x16, x16, _nvn_slot@PAGEOFF+2192
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_138
 _nvnth_138:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2208
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2208
+    add x16, x16, _nvn_slot@PAGEOFF+2208
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_139
 _nvnth_139:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2224
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2224
+    add x16, x16, _nvn_slot@PAGEOFF+2224
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_140
 _nvnth_140:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2240
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2240
+    add x16, x16, _nvn_slot@PAGEOFF+2240
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_141
 _nvnth_141:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2256
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2256
+    add x16, x16, _nvn_slot@PAGEOFF+2256
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_142
 _nvnth_142:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2272
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2272
+    add x16, x16, _nvn_slot@PAGEOFF+2272
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_143
 _nvnth_143:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2288
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2288
+    add x16, x16, _nvn_slot@PAGEOFF+2288
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_144
 _nvnth_144:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2304
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2304
+    add x16, x16, _nvn_slot@PAGEOFF+2304
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_145
 _nvnth_145:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2320
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2320
+    add x16, x16, _nvn_slot@PAGEOFF+2320
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_146
 _nvnth_146:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2336
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2336
+    add x16, x16, _nvn_slot@PAGEOFF+2336
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_147
 _nvnth_147:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2352
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2352
+    add x16, x16, _nvn_slot@PAGEOFF+2352
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_148
 _nvnth_148:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2368
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2368
+    add x16, x16, _nvn_slot@PAGEOFF+2368
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_149
 _nvnth_149:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2384
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2384
+    add x16, x16, _nvn_slot@PAGEOFF+2384
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_150
 _nvnth_150:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2400
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2400
+    add x16, x16, _nvn_slot@PAGEOFF+2400
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_151
 _nvnth_151:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2416
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2416
+    add x16, x16, _nvn_slot@PAGEOFF+2416
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_152
 _nvnth_152:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2432
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2432
+    add x16, x16, _nvn_slot@PAGEOFF+2432
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_153
 _nvnth_153:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2448
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2448
+    add x16, x16, _nvn_slot@PAGEOFF+2448
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_154
 _nvnth_154:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2464
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2464
+    add x16, x16, _nvn_slot@PAGEOFF+2464
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_155
 _nvnth_155:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2480
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2480
+    add x16, x16, _nvn_slot@PAGEOFF+2480
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_156
 _nvnth_156:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2496
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2496
+    add x16, x16, _nvn_slot@PAGEOFF+2496
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_157
 _nvnth_157:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2512
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2512
+    add x16, x16, _nvn_slot@PAGEOFF+2512
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_158
 _nvnth_158:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2528
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2528
+    add x16, x16, _nvn_slot@PAGEOFF+2528
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_159
 _nvnth_159:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2544
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2544
+    add x16, x16, _nvn_slot@PAGEOFF+2544
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_160
 _nvnth_160:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2560
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2560
+    add x16, x16, _nvn_slot@PAGEOFF+2560
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_161
 _nvnth_161:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2576
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2576
+    add x16, x16, _nvn_slot@PAGEOFF+2576
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_162
 _nvnth_162:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2592
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2592
+    add x16, x16, _nvn_slot@PAGEOFF+2592
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_163
 _nvnth_163:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2608
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2608
+    add x16, x16, _nvn_slot@PAGEOFF+2608
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_164
 _nvnth_164:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2624
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2624
+    add x16, x16, _nvn_slot@PAGEOFF+2624
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_165
 _nvnth_165:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2640
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2640
+    add x16, x16, _nvn_slot@PAGEOFF+2640
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_166
 _nvnth_166:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2656
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2656
+    add x16, x16, _nvn_slot@PAGEOFF+2656
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_167
 _nvnth_167:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2672
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2672
+    add x16, x16, _nvn_slot@PAGEOFF+2672
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_168
 _nvnth_168:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2688
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2688
+    add x16, x16, _nvn_slot@PAGEOFF+2688
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_169
 _nvnth_169:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2704
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2704
+    add x16, x16, _nvn_slot@PAGEOFF+2704
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_170
 _nvnth_170:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2720
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2720
+    add x16, x16, _nvn_slot@PAGEOFF+2720
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_171
 _nvnth_171:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2736
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2736
+    add x16, x16, _nvn_slot@PAGEOFF+2736
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_172
 _nvnth_172:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2752
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2752
+    add x16, x16, _nvn_slot@PAGEOFF+2752
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_173
 _nvnth_173:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2768
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2768
+    add x16, x16, _nvn_slot@PAGEOFF+2768
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_174
 _nvnth_174:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2784
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2784
+    add x16, x16, _nvn_slot@PAGEOFF+2784
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_175
 _nvnth_175:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2800
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2800
+    add x16, x16, _nvn_slot@PAGEOFF+2800
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_176
 _nvnth_176:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2816
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2816
+    add x16, x16, _nvn_slot@PAGEOFF+2816
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_177
 _nvnth_177:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2832
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2832
+    add x16, x16, _nvn_slot@PAGEOFF+2832
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_178
 _nvnth_178:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2848
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2848
+    add x16, x16, _nvn_slot@PAGEOFF+2848
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_179
 _nvnth_179:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2864
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2864
+    add x16, x16, _nvn_slot@PAGEOFF+2864
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_180
 _nvnth_180:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2880
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2880
+    add x16, x16, _nvn_slot@PAGEOFF+2880
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_181
 _nvnth_181:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2896
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2896
+    add x16, x16, _nvn_slot@PAGEOFF+2896
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_182
 _nvnth_182:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2912
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2912
+    add x16, x16, _nvn_slot@PAGEOFF+2912
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_183
 _nvnth_183:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2928
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2928
+    add x16, x16, _nvn_slot@PAGEOFF+2928
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_184
 _nvnth_184:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2944
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2944
+    add x16, x16, _nvn_slot@PAGEOFF+2944
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_185
 _nvnth_185:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2960
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2960
+    add x16, x16, _nvn_slot@PAGEOFF+2960
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_186
 _nvnth_186:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2976
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2976
+    add x16, x16, _nvn_slot@PAGEOFF+2976
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_187
 _nvnth_187:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #2992
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+2992
+    add x16, x16, _nvn_slot@PAGEOFF+2992
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_188
 _nvnth_188:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3008
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3008
+    add x16, x16, _nvn_slot@PAGEOFF+3008
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_189
 _nvnth_189:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3024
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3024
+    add x16, x16, _nvn_slot@PAGEOFF+3024
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_190
 _nvnth_190:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3040
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3040
+    add x16, x16, _nvn_slot@PAGEOFF+3040
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_191
 _nvnth_191:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3056
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3056
+    add x16, x16, _nvn_slot@PAGEOFF+3056
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_192
 _nvnth_192:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3072
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3072
+    add x16, x16, _nvn_slot@PAGEOFF+3072
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_193
 _nvnth_193:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3088
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3088
+    add x16, x16, _nvn_slot@PAGEOFF+3088
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_194
 _nvnth_194:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3104
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3104
+    add x16, x16, _nvn_slot@PAGEOFF+3104
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_195
 _nvnth_195:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3120
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3120
+    add x16, x16, _nvn_slot@PAGEOFF+3120
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_196
 _nvnth_196:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3136
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3136
+    add x16, x16, _nvn_slot@PAGEOFF+3136
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_197
 _nvnth_197:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3152
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3152
+    add x16, x16, _nvn_slot@PAGEOFF+3152
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_198
 _nvnth_198:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3168
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3168
+    add x16, x16, _nvn_slot@PAGEOFF+3168
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_199
 _nvnth_199:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3184
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3184
+    add x16, x16, _nvn_slot@PAGEOFF+3184
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_200
 _nvnth_200:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3200
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3200
+    add x16, x16, _nvn_slot@PAGEOFF+3200
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_201
 _nvnth_201:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3216
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3216
+    add x16, x16, _nvn_slot@PAGEOFF+3216
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_202
 _nvnth_202:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3232
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3232
+    add x16, x16, _nvn_slot@PAGEOFF+3232
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_203
 _nvnth_203:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3248
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3248
+    add x16, x16, _nvn_slot@PAGEOFF+3248
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_204
 _nvnth_204:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3264
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3264
+    add x16, x16, _nvn_slot@PAGEOFF+3264
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_205
 _nvnth_205:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3280
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3280
+    add x16, x16, _nvn_slot@PAGEOFF+3280
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_206
 _nvnth_206:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3296
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3296
+    add x16, x16, _nvn_slot@PAGEOFF+3296
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_207
 _nvnth_207:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3312
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3312
+    add x16, x16, _nvn_slot@PAGEOFF+3312
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_208
 _nvnth_208:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3328
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3328
+    add x16, x16, _nvn_slot@PAGEOFF+3328
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_209
 _nvnth_209:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3344
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3344
+    add x16, x16, _nvn_slot@PAGEOFF+3344
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_210
 _nvnth_210:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3360
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3360
+    add x16, x16, _nvn_slot@PAGEOFF+3360
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_211
 _nvnth_211:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3376
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3376
+    add x16, x16, _nvn_slot@PAGEOFF+3376
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_212
 _nvnth_212:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3392
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3392
+    add x16, x16, _nvn_slot@PAGEOFF+3392
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_213
 _nvnth_213:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3408
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3408
+    add x16, x16, _nvn_slot@PAGEOFF+3408
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_214
 _nvnth_214:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3424
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3424
+    add x16, x16, _nvn_slot@PAGEOFF+3424
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_215
 _nvnth_215:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3440
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3440
+    add x16, x16, _nvn_slot@PAGEOFF+3440
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_216
 _nvnth_216:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3456
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3456
+    add x16, x16, _nvn_slot@PAGEOFF+3456
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_217
 _nvnth_217:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3472
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3472
+    add x16, x16, _nvn_slot@PAGEOFF+3472
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_218
 _nvnth_218:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3488
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3488
+    add x16, x16, _nvn_slot@PAGEOFF+3488
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_219
 _nvnth_219:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3504
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3504
+    add x16, x16, _nvn_slot@PAGEOFF+3504
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_220
 _nvnth_220:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3520
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3520
+    add x16, x16, _nvn_slot@PAGEOFF+3520
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_221
 _nvnth_221:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3536
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3536
+    add x16, x16, _nvn_slot@PAGEOFF+3536
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_222
 _nvnth_222:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3552
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3552
+    add x16, x16, _nvn_slot@PAGEOFF+3552
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_223
 _nvnth_223:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3568
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3568
+    add x16, x16, _nvn_slot@PAGEOFF+3568
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_224
 _nvnth_224:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3584
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3584
+    add x16, x16, _nvn_slot@PAGEOFF+3584
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_225
 _nvnth_225:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3600
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3600
+    add x16, x16, _nvn_slot@PAGEOFF+3600
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_226
 _nvnth_226:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3616
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3616
+    add x16, x16, _nvn_slot@PAGEOFF+3616
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_227
 _nvnth_227:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3632
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3632
+    add x16, x16, _nvn_slot@PAGEOFF+3632
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_228
 _nvnth_228:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3648
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3648
+    add x16, x16, _nvn_slot@PAGEOFF+3648
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_229
 _nvnth_229:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3664
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3664
+    add x16, x16, _nvn_slot@PAGEOFF+3664
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_230
 _nvnth_230:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3680
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3680
+    add x16, x16, _nvn_slot@PAGEOFF+3680
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_231
 _nvnth_231:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3696
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3696
+    add x16, x16, _nvn_slot@PAGEOFF+3696
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_232
 _nvnth_232:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3712
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3712
+    add x16, x16, _nvn_slot@PAGEOFF+3712
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_233
 _nvnth_233:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3728
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3728
+    add x16, x16, _nvn_slot@PAGEOFF+3728
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_234
 _nvnth_234:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3744
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3744
+    add x16, x16, _nvn_slot@PAGEOFF+3744
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_235
 _nvnth_235:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3760
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3760
+    add x16, x16, _nvn_slot@PAGEOFF+3760
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_236
 _nvnth_236:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3776
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3776
+    add x16, x16, _nvn_slot@PAGEOFF+3776
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_237
 _nvnth_237:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3792
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3792
+    add x16, x16, _nvn_slot@PAGEOFF+3792
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_238
 _nvnth_238:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3808
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3808
+    add x16, x16, _nvn_slot@PAGEOFF+3808
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_239
 _nvnth_239:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3824
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3824
+    add x16, x16, _nvn_slot@PAGEOFF+3824
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_240
 _nvnth_240:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3840
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3840
+    add x16, x16, _nvn_slot@PAGEOFF+3840
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_241
 _nvnth_241:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3856
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3856
+    add x16, x16, _nvn_slot@PAGEOFF+3856
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_242
 _nvnth_242:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3872
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3872
+    add x16, x16, _nvn_slot@PAGEOFF+3872
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_243
 _nvnth_243:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3888
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3888
+    add x16, x16, _nvn_slot@PAGEOFF+3888
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_244
 _nvnth_244:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3904
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3904
+    add x16, x16, _nvn_slot@PAGEOFF+3904
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_245
 _nvnth_245:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3920
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3920
+    add x16, x16, _nvn_slot@PAGEOFF+3920
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_246
 _nvnth_246:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3936
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3936
+    add x16, x16, _nvn_slot@PAGEOFF+3936
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_247
 _nvnth_247:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3952
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3952
+    add x16, x16, _nvn_slot@PAGEOFF+3952
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_248
 _nvnth_248:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3968
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3968
+    add x16, x16, _nvn_slot@PAGEOFF+3968
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_249
 _nvnth_249:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #3984
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+3984
+    add x16, x16, _nvn_slot@PAGEOFF+3984
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_250
 _nvnth_250:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4000
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4000
+    add x16, x16, _nvn_slot@PAGEOFF+4000
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_251
 _nvnth_251:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4016
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4016
+    add x16, x16, _nvn_slot@PAGEOFF+4016
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_252
 _nvnth_252:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4032
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4032
+    add x16, x16, _nvn_slot@PAGEOFF+4032
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_253
 _nvnth_253:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4048
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4048
+    add x16, x16, _nvn_slot@PAGEOFF+4048
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_254
 _nvnth_254:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4064
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4064
+    add x16, x16, _nvn_slot@PAGEOFF+4064
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_255
 _nvnth_255:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4080
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4080
+    add x16, x16, _nvn_slot@PAGEOFF+4080
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_256
 _nvnth_256:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4096
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4096
+    add x16, x16, _nvn_slot@PAGEOFF+4096
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_257
 _nvnth_257:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4112
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4112
+    add x16, x16, _nvn_slot@PAGEOFF+4112
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_258
 _nvnth_258:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4128
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4128
+    add x16, x16, _nvn_slot@PAGEOFF+4128
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_259
 _nvnth_259:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4144
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4144
+    add x16, x16, _nvn_slot@PAGEOFF+4144
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_260
 _nvnth_260:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4160
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4160
+    add x16, x16, _nvn_slot@PAGEOFF+4160
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_261
 _nvnth_261:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4176
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4176
+    add x16, x16, _nvn_slot@PAGEOFF+4176
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_262
 _nvnth_262:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4192
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4192
+    add x16, x16, _nvn_slot@PAGEOFF+4192
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_263
 _nvnth_263:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4208
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4208
+    add x16, x16, _nvn_slot@PAGEOFF+4208
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_264
 _nvnth_264:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4224
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4224
+    add x16, x16, _nvn_slot@PAGEOFF+4224
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_265
 _nvnth_265:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4240
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4240
+    add x16, x16, _nvn_slot@PAGEOFF+4240
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_266
 _nvnth_266:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4256
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4256
+    add x16, x16, _nvn_slot@PAGEOFF+4256
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_267
 _nvnth_267:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4272
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4272
+    add x16, x16, _nvn_slot@PAGEOFF+4272
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_268
 _nvnth_268:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4288
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4288
+    add x16, x16, _nvn_slot@PAGEOFF+4288
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_269
 _nvnth_269:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4304
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4304
+    add x16, x16, _nvn_slot@PAGEOFF+4304
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_270
 _nvnth_270:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4320
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4320
+    add x16, x16, _nvn_slot@PAGEOFF+4320
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_271
 _nvnth_271:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4336
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4336
+    add x16, x16, _nvn_slot@PAGEOFF+4336
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_272
 _nvnth_272:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4352
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4352
+    add x16, x16, _nvn_slot@PAGEOFF+4352
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_273
 _nvnth_273:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4368
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4368
+    add x16, x16, _nvn_slot@PAGEOFF+4368
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_274
 _nvnth_274:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4384
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4384
+    add x16, x16, _nvn_slot@PAGEOFF+4384
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_275
 _nvnth_275:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4400
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4400
+    add x16, x16, _nvn_slot@PAGEOFF+4400
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_276
 _nvnth_276:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4416
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4416
+    add x16, x16, _nvn_slot@PAGEOFF+4416
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_277
 _nvnth_277:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4432
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4432
+    add x16, x16, _nvn_slot@PAGEOFF+4432
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_278
 _nvnth_278:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4448
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4448
+    add x16, x16, _nvn_slot@PAGEOFF+4448
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_279
 _nvnth_279:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4464
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4464
+    add x16, x16, _nvn_slot@PAGEOFF+4464
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_280
 _nvnth_280:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4480
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4480
+    add x16, x16, _nvn_slot@PAGEOFF+4480
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_281
 _nvnth_281:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4496
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4496
+    add x16, x16, _nvn_slot@PAGEOFF+4496
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_282
 _nvnth_282:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4512
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4512
+    add x16, x16, _nvn_slot@PAGEOFF+4512
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_283
 _nvnth_283:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4528
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4528
+    add x16, x16, _nvn_slot@PAGEOFF+4528
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_284
 _nvnth_284:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4544
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4544
+    add x16, x16, _nvn_slot@PAGEOFF+4544
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_285
 _nvnth_285:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4560
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4560
+    add x16, x16, _nvn_slot@PAGEOFF+4560
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_286
 _nvnth_286:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4576
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4576
+    add x16, x16, _nvn_slot@PAGEOFF+4576
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_287
 _nvnth_287:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4592
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4592
+    add x16, x16, _nvn_slot@PAGEOFF+4592
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_288
 _nvnth_288:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4608
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4608
+    add x16, x16, _nvn_slot@PAGEOFF+4608
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_289
 _nvnth_289:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4624
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4624
+    add x16, x16, _nvn_slot@PAGEOFF+4624
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_290
 _nvnth_290:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4640
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4640
+    add x16, x16, _nvn_slot@PAGEOFF+4640
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_291
 _nvnth_291:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4656
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4656
+    add x16, x16, _nvn_slot@PAGEOFF+4656
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_292
 _nvnth_292:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4672
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4672
+    add x16, x16, _nvn_slot@PAGEOFF+4672
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_293
 _nvnth_293:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4688
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4688
+    add x16, x16, _nvn_slot@PAGEOFF+4688
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_294
 _nvnth_294:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4704
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4704
+    add x16, x16, _nvn_slot@PAGEOFF+4704
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_295
 _nvnth_295:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4720
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4720
+    add x16, x16, _nvn_slot@PAGEOFF+4720
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_296
 _nvnth_296:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4736
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4736
+    add x16, x16, _nvn_slot@PAGEOFF+4736
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_297
 _nvnth_297:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4752
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4752
+    add x16, x16, _nvn_slot@PAGEOFF+4752
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_298
 _nvnth_298:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4768
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4768
+    add x16, x16, _nvn_slot@PAGEOFF+4768
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_299
 _nvnth_299:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4784
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4784
+    add x16, x16, _nvn_slot@PAGEOFF+4784
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_300
 _nvnth_300:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4800
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4800
+    add x16, x16, _nvn_slot@PAGEOFF+4800
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_301
 _nvnth_301:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4816
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4816
+    add x16, x16, _nvn_slot@PAGEOFF+4816
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_302
 _nvnth_302:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4832
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4832
+    add x16, x16, _nvn_slot@PAGEOFF+4832
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_303
 _nvnth_303:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4848
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4848
+    add x16, x16, _nvn_slot@PAGEOFF+4848
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_304
 _nvnth_304:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4864
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4864
+    add x16, x16, _nvn_slot@PAGEOFF+4864
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_305
 _nvnth_305:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4880
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4880
+    add x16, x16, _nvn_slot@PAGEOFF+4880
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_306
 _nvnth_306:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4896
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4896
+    add x16, x16, _nvn_slot@PAGEOFF+4896
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_307
 _nvnth_307:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4912
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4912
+    add x16, x16, _nvn_slot@PAGEOFF+4912
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_308
 _nvnth_308:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4928
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4928
+    add x16, x16, _nvn_slot@PAGEOFF+4928
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_309
 _nvnth_309:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4944
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4944
+    add x16, x16, _nvn_slot@PAGEOFF+4944
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_310
 _nvnth_310:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4960
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4960
+    add x16, x16, _nvn_slot@PAGEOFF+4960
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_311
 _nvnth_311:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4976
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4976
+    add x16, x16, _nvn_slot@PAGEOFF+4976
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_312
 _nvnth_312:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #4992
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+4992
+    add x16, x16, _nvn_slot@PAGEOFF+4992
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_313
 _nvnth_313:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5008
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5008
+    add x16, x16, _nvn_slot@PAGEOFF+5008
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_314
 _nvnth_314:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5024
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5024
+    add x16, x16, _nvn_slot@PAGEOFF+5024
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_315
 _nvnth_315:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5040
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5040
+    add x16, x16, _nvn_slot@PAGEOFF+5040
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_316
 _nvnth_316:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5056
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5056
+    add x16, x16, _nvn_slot@PAGEOFF+5056
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_317
 _nvnth_317:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5072
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5072
+    add x16, x16, _nvn_slot@PAGEOFF+5072
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_318
 _nvnth_318:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5088
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5088
+    add x16, x16, _nvn_slot@PAGEOFF+5088
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_319
 _nvnth_319:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5104
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5104
+    add x16, x16, _nvn_slot@PAGEOFF+5104
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_320
 _nvnth_320:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5120
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5120
+    add x16, x16, _nvn_slot@PAGEOFF+5120
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_321
 _nvnth_321:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5136
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5136
+    add x16, x16, _nvn_slot@PAGEOFF+5136
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_322
 _nvnth_322:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5152
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5152
+    add x16, x16, _nvn_slot@PAGEOFF+5152
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_323
 _nvnth_323:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5168
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5168
+    add x16, x16, _nvn_slot@PAGEOFF+5168
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_324
 _nvnth_324:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5184
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5184
+    add x16, x16, _nvn_slot@PAGEOFF+5184
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_325
 _nvnth_325:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5200
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5200
+    add x16, x16, _nvn_slot@PAGEOFF+5200
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_326
 _nvnth_326:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5216
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5216
+    add x16, x16, _nvn_slot@PAGEOFF+5216
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_327
 _nvnth_327:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5232
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5232
+    add x16, x16, _nvn_slot@PAGEOFF+5232
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_328
 _nvnth_328:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5248
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5248
+    add x16, x16, _nvn_slot@PAGEOFF+5248
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_329
 _nvnth_329:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5264
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5264
+    add x16, x16, _nvn_slot@PAGEOFF+5264
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_330
 _nvnth_330:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5280
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5280
+    add x16, x16, _nvn_slot@PAGEOFF+5280
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_331
 _nvnth_331:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5296
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5296
+    add x16, x16, _nvn_slot@PAGEOFF+5296
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_332
 _nvnth_332:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5312
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5312
+    add x16, x16, _nvn_slot@PAGEOFF+5312
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_333
 _nvnth_333:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5328
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5328
+    add x16, x16, _nvn_slot@PAGEOFF+5328
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_334
 _nvnth_334:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5344
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5344
+    add x16, x16, _nvn_slot@PAGEOFF+5344
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_335
 _nvnth_335:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5360
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5360
+    add x16, x16, _nvn_slot@PAGEOFF+5360
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_336
 _nvnth_336:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5376
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5376
+    add x16, x16, _nvn_slot@PAGEOFF+5376
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_337
 _nvnth_337:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5392
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5392
+    add x16, x16, _nvn_slot@PAGEOFF+5392
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_338
 _nvnth_338:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5408
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5408
+    add x16, x16, _nvn_slot@PAGEOFF+5408
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_339
 _nvnth_339:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5424
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5424
+    add x16, x16, _nvn_slot@PAGEOFF+5424
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_340
 _nvnth_340:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5440
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5440
+    add x16, x16, _nvn_slot@PAGEOFF+5440
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_341
 _nvnth_341:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5456
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5456
+    add x16, x16, _nvn_slot@PAGEOFF+5456
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_342
 _nvnth_342:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5472
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5472
+    add x16, x16, _nvn_slot@PAGEOFF+5472
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_343
 _nvnth_343:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5488
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5488
+    add x16, x16, _nvn_slot@PAGEOFF+5488
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_344
 _nvnth_344:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5504
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5504
+    add x16, x16, _nvn_slot@PAGEOFF+5504
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_345
 _nvnth_345:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5520
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5520
+    add x16, x16, _nvn_slot@PAGEOFF+5520
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_346
 _nvnth_346:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5536
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5536
+    add x16, x16, _nvn_slot@PAGEOFF+5536
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_347
 _nvnth_347:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5552
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5552
+    add x16, x16, _nvn_slot@PAGEOFF+5552
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_348
 _nvnth_348:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5568
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5568
+    add x16, x16, _nvn_slot@PAGEOFF+5568
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_349
 _nvnth_349:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5584
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5584
+    add x16, x16, _nvn_slot@PAGEOFF+5584
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_350
 _nvnth_350:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5600
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5600
+    add x16, x16, _nvn_slot@PAGEOFF+5600
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_351
 _nvnth_351:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5616
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5616
+    add x16, x16, _nvn_slot@PAGEOFF+5616
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_352
 _nvnth_352:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5632
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5632
+    add x16, x16, _nvn_slot@PAGEOFF+5632
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_353
 _nvnth_353:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5648
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5648
+    add x16, x16, _nvn_slot@PAGEOFF+5648
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_354
 _nvnth_354:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5664
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5664
+    add x16, x16, _nvn_slot@PAGEOFF+5664
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_355
 _nvnth_355:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5680
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5680
+    add x16, x16, _nvn_slot@PAGEOFF+5680
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_356
 _nvnth_356:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5696
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5696
+    add x16, x16, _nvn_slot@PAGEOFF+5696
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_357
 _nvnth_357:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5712
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5712
+    add x16, x16, _nvn_slot@PAGEOFF+5712
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_358
 _nvnth_358:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5728
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5728
+    add x16, x16, _nvn_slot@PAGEOFF+5728
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_359
 _nvnth_359:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5744
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5744
+    add x16, x16, _nvn_slot@PAGEOFF+5744
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_360
 _nvnth_360:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5760
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5760
+    add x16, x16, _nvn_slot@PAGEOFF+5760
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_361
 _nvnth_361:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5776
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5776
+    add x16, x16, _nvn_slot@PAGEOFF+5776
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_362
 _nvnth_362:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5792
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5792
+    add x16, x16, _nvn_slot@PAGEOFF+5792
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_363
 _nvnth_363:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5808
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5808
+    add x16, x16, _nvn_slot@PAGEOFF+5808
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_364
 _nvnth_364:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5824
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5824
+    add x16, x16, _nvn_slot@PAGEOFF+5824
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_365
 _nvnth_365:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5840
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5840
+    add x16, x16, _nvn_slot@PAGEOFF+5840
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_366
 _nvnth_366:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5856
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5856
+    add x16, x16, _nvn_slot@PAGEOFF+5856
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_367
 _nvnth_367:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5872
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5872
+    add x16, x16, _nvn_slot@PAGEOFF+5872
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_368
 _nvnth_368:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5888
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5888
+    add x16, x16, _nvn_slot@PAGEOFF+5888
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_369
 _nvnth_369:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5904
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5904
+    add x16, x16, _nvn_slot@PAGEOFF+5904
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_370
 _nvnth_370:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5920
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5920
+    add x16, x16, _nvn_slot@PAGEOFF+5920
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_371
 _nvnth_371:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5936
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5936
+    add x16, x16, _nvn_slot@PAGEOFF+5936
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_372
 _nvnth_372:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5952
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5952
+    add x16, x16, _nvn_slot@PAGEOFF+5952
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_373
 _nvnth_373:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5968
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5968
+    add x16, x16, _nvn_slot@PAGEOFF+5968
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_374
 _nvnth_374:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #5984
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+5984
+    add x16, x16, _nvn_slot@PAGEOFF+5984
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_375
 _nvnth_375:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6000
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6000
+    add x16, x16, _nvn_slot@PAGEOFF+6000
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_376
 _nvnth_376:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6016
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6016
+    add x16, x16, _nvn_slot@PAGEOFF+6016
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_377
 _nvnth_377:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6032
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6032
+    add x16, x16, _nvn_slot@PAGEOFF+6032
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_378
 _nvnth_378:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6048
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6048
+    add x16, x16, _nvn_slot@PAGEOFF+6048
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_379
 _nvnth_379:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6064
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6064
+    add x16, x16, _nvn_slot@PAGEOFF+6064
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_380
 _nvnth_380:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6080
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6080
+    add x16, x16, _nvn_slot@PAGEOFF+6080
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_381
 _nvnth_381:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6096
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6096
+    add x16, x16, _nvn_slot@PAGEOFF+6096
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_382
 _nvnth_382:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6112
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6112
+    add x16, x16, _nvn_slot@PAGEOFF+6112
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_383
 _nvnth_383:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6128
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6128
+    add x16, x16, _nvn_slot@PAGEOFF+6128
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_384
 _nvnth_384:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6144
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6144
+    add x16, x16, _nvn_slot@PAGEOFF+6144
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_385
 _nvnth_385:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6160
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6160
+    add x16, x16, _nvn_slot@PAGEOFF+6160
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_386
 _nvnth_386:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6176
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6176
+    add x16, x16, _nvn_slot@PAGEOFF+6176
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_387
 _nvnth_387:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6192
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6192
+    add x16, x16, _nvn_slot@PAGEOFF+6192
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_388
 _nvnth_388:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6208
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6208
+    add x16, x16, _nvn_slot@PAGEOFF+6208
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_389
 _nvnth_389:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6224
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6224
+    add x16, x16, _nvn_slot@PAGEOFF+6224
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_390
 _nvnth_390:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6240
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6240
+    add x16, x16, _nvn_slot@PAGEOFF+6240
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_391
 _nvnth_391:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6256
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6256
+    add x16, x16, _nvn_slot@PAGEOFF+6256
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_392
 _nvnth_392:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6272
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6272
+    add x16, x16, _nvn_slot@PAGEOFF+6272
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_393
 _nvnth_393:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6288
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6288
+    add x16, x16, _nvn_slot@PAGEOFF+6288
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_394
 _nvnth_394:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6304
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6304
+    add x16, x16, _nvn_slot@PAGEOFF+6304
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_395
 _nvnth_395:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6320
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6320
+    add x16, x16, _nvn_slot@PAGEOFF+6320
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_396
 _nvnth_396:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6336
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6336
+    add x16, x16, _nvn_slot@PAGEOFF+6336
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_397
 _nvnth_397:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6352
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6352
+    add x16, x16, _nvn_slot@PAGEOFF+6352
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_398
 _nvnth_398:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6368
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6368
+    add x16, x16, _nvn_slot@PAGEOFF+6368
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_399
 _nvnth_399:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6384
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6384
+    add x16, x16, _nvn_slot@PAGEOFF+6384
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_400
 _nvnth_400:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6400
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6400
+    add x16, x16, _nvn_slot@PAGEOFF+6400
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_401
 _nvnth_401:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6416
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6416
+    add x16, x16, _nvn_slot@PAGEOFF+6416
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_402
 _nvnth_402:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6432
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6432
+    add x16, x16, _nvn_slot@PAGEOFF+6432
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_403
 _nvnth_403:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6448
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6448
+    add x16, x16, _nvn_slot@PAGEOFF+6448
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_404
 _nvnth_404:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6464
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6464
+    add x16, x16, _nvn_slot@PAGEOFF+6464
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_405
 _nvnth_405:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6480
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6480
+    add x16, x16, _nvn_slot@PAGEOFF+6480
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_406
 _nvnth_406:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6496
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6496
+    add x16, x16, _nvn_slot@PAGEOFF+6496
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_407
 _nvnth_407:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6512
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6512
+    add x16, x16, _nvn_slot@PAGEOFF+6512
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_408
 _nvnth_408:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6528
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6528
+    add x16, x16, _nvn_slot@PAGEOFF+6528
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_409
 _nvnth_409:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6544
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6544
+    add x16, x16, _nvn_slot@PAGEOFF+6544
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_410
 _nvnth_410:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6560
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6560
+    add x16, x16, _nvn_slot@PAGEOFF+6560
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_411
 _nvnth_411:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6576
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6576
+    add x16, x16, _nvn_slot@PAGEOFF+6576
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_412
 _nvnth_412:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6592
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6592
+    add x16, x16, _nvn_slot@PAGEOFF+6592
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_413
 _nvnth_413:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6608
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6608
+    add x16, x16, _nvn_slot@PAGEOFF+6608
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_414
 _nvnth_414:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6624
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6624
+    add x16, x16, _nvn_slot@PAGEOFF+6624
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_415
 _nvnth_415:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6640
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6640
+    add x16, x16, _nvn_slot@PAGEOFF+6640
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_416
 _nvnth_416:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6656
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6656
+    add x16, x16, _nvn_slot@PAGEOFF+6656
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_417
 _nvnth_417:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6672
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6672
+    add x16, x16, _nvn_slot@PAGEOFF+6672
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_418
 _nvnth_418:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6688
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6688
+    add x16, x16, _nvn_slot@PAGEOFF+6688
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_419
 _nvnth_419:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6704
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6704
+    add x16, x16, _nvn_slot@PAGEOFF+6704
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_420
 _nvnth_420:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6720
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6720
+    add x16, x16, _nvn_slot@PAGEOFF+6720
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_421
 _nvnth_421:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6736
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6736
+    add x16, x16, _nvn_slot@PAGEOFF+6736
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_422
 _nvnth_422:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6752
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6752
+    add x16, x16, _nvn_slot@PAGEOFF+6752
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_423
 _nvnth_423:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6768
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6768
+    add x16, x16, _nvn_slot@PAGEOFF+6768
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_424
 _nvnth_424:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6784
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6784
+    add x16, x16, _nvn_slot@PAGEOFF+6784
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_425
 _nvnth_425:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6800
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6800
+    add x16, x16, _nvn_slot@PAGEOFF+6800
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_426
 _nvnth_426:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6816
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6816
+    add x16, x16, _nvn_slot@PAGEOFF+6816
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_427
 _nvnth_427:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6832
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6832
+    add x16, x16, _nvn_slot@PAGEOFF+6832
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_428
 _nvnth_428:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6848
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6848
+    add x16, x16, _nvn_slot@PAGEOFF+6848
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_429
 _nvnth_429:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6864
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6864
+    add x16, x16, _nvn_slot@PAGEOFF+6864
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_430
 _nvnth_430:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6880
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6880
+    add x16, x16, _nvn_slot@PAGEOFF+6880
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_431
 _nvnth_431:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6896
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6896
+    add x16, x16, _nvn_slot@PAGEOFF+6896
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_432
 _nvnth_432:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6912
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6912
+    add x16, x16, _nvn_slot@PAGEOFF+6912
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_433
 _nvnth_433:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6928
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6928
+    add x16, x16, _nvn_slot@PAGEOFF+6928
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_434
 _nvnth_434:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6944
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6944
+    add x16, x16, _nvn_slot@PAGEOFF+6944
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_435
 _nvnth_435:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6960
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6960
+    add x16, x16, _nvn_slot@PAGEOFF+6960
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_436
 _nvnth_436:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6976
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6976
+    add x16, x16, _nvn_slot@PAGEOFF+6976
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_437
 _nvnth_437:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #6992
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+6992
+    add x16, x16, _nvn_slot@PAGEOFF+6992
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_438
 _nvnth_438:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7008
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7008
+    add x16, x16, _nvn_slot@PAGEOFF+7008
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_439
 _nvnth_439:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7024
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7024
+    add x16, x16, _nvn_slot@PAGEOFF+7024
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_440
 _nvnth_440:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7040
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7040
+    add x16, x16, _nvn_slot@PAGEOFF+7040
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_441
 _nvnth_441:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7056
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7056
+    add x16, x16, _nvn_slot@PAGEOFF+7056
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_442
 _nvnth_442:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7072
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7072
+    add x16, x16, _nvn_slot@PAGEOFF+7072
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_443
 _nvnth_443:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7088
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7088
+    add x16, x16, _nvn_slot@PAGEOFF+7088
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_444
 _nvnth_444:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7104
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7104
+    add x16, x16, _nvn_slot@PAGEOFF+7104
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_445
 _nvnth_445:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7120
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7120
+    add x16, x16, _nvn_slot@PAGEOFF+7120
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_446
 _nvnth_446:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7136
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7136
+    add x16, x16, _nvn_slot@PAGEOFF+7136
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_447
 _nvnth_447:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7152
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7152
+    add x16, x16, _nvn_slot@PAGEOFF+7152
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_448
 _nvnth_448:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7168
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7168
+    add x16, x16, _nvn_slot@PAGEOFF+7168
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_449
 _nvnth_449:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7184
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7184
+    add x16, x16, _nvn_slot@PAGEOFF+7184
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_450
 _nvnth_450:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7200
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7200
+    add x16, x16, _nvn_slot@PAGEOFF+7200
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_451
 _nvnth_451:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7216
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7216
+    add x16, x16, _nvn_slot@PAGEOFF+7216
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_452
 _nvnth_452:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7232
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7232
+    add x16, x16, _nvn_slot@PAGEOFF+7232
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_453
 _nvnth_453:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7248
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7248
+    add x16, x16, _nvn_slot@PAGEOFF+7248
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_454
 _nvnth_454:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7264
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7264
+    add x16, x16, _nvn_slot@PAGEOFF+7264
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_455
 _nvnth_455:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7280
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7280
+    add x16, x16, _nvn_slot@PAGEOFF+7280
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_456
 _nvnth_456:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7296
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7296
+    add x16, x16, _nvn_slot@PAGEOFF+7296
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_457
 _nvnth_457:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7312
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7312
+    add x16, x16, _nvn_slot@PAGEOFF+7312
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_458
 _nvnth_458:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7328
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7328
+    add x16, x16, _nvn_slot@PAGEOFF+7328
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_459
 _nvnth_459:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7344
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7344
+    add x16, x16, _nvn_slot@PAGEOFF+7344
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_460
 _nvnth_460:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7360
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7360
+    add x16, x16, _nvn_slot@PAGEOFF+7360
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_461
 _nvnth_461:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7376
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7376
+    add x16, x16, _nvn_slot@PAGEOFF+7376
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_462
 _nvnth_462:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7392
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7392
+    add x16, x16, _nvn_slot@PAGEOFF+7392
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_463
 _nvnth_463:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7408
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7408
+    add x16, x16, _nvn_slot@PAGEOFF+7408
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_464
 _nvnth_464:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7424
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7424
+    add x16, x16, _nvn_slot@PAGEOFF+7424
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_465
 _nvnth_465:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7440
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7440
+    add x16, x16, _nvn_slot@PAGEOFF+7440
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_466
 _nvnth_466:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7456
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7456
+    add x16, x16, _nvn_slot@PAGEOFF+7456
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_467
 _nvnth_467:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7472
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7472
+    add x16, x16, _nvn_slot@PAGEOFF+7472
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_468
 _nvnth_468:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7488
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7488
+    add x16, x16, _nvn_slot@PAGEOFF+7488
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_469
 _nvnth_469:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7504
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7504
+    add x16, x16, _nvn_slot@PAGEOFF+7504
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_470
 _nvnth_470:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7520
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7520
+    add x16, x16, _nvn_slot@PAGEOFF+7520
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_471
 _nvnth_471:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7536
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7536
+    add x16, x16, _nvn_slot@PAGEOFF+7536
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_472
 _nvnth_472:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7552
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7552
+    add x16, x16, _nvn_slot@PAGEOFF+7552
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_473
 _nvnth_473:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7568
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7568
+    add x16, x16, _nvn_slot@PAGEOFF+7568
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_474
 _nvnth_474:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7584
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7584
+    add x16, x16, _nvn_slot@PAGEOFF+7584
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_475
 _nvnth_475:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7600
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7600
+    add x16, x16, _nvn_slot@PAGEOFF+7600
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_476
 _nvnth_476:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7616
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7616
+    add x16, x16, _nvn_slot@PAGEOFF+7616
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_477
 _nvnth_477:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7632
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7632
+    add x16, x16, _nvn_slot@PAGEOFF+7632
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_478
 _nvnth_478:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7648
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7648
+    add x16, x16, _nvn_slot@PAGEOFF+7648
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_479
 _nvnth_479:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7664
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7664
+    add x16, x16, _nvn_slot@PAGEOFF+7664
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_480
 _nvnth_480:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7680
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7680
+    add x16, x16, _nvn_slot@PAGEOFF+7680
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_481
 _nvnth_481:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7696
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7696
+    add x16, x16, _nvn_slot@PAGEOFF+7696
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_482
 _nvnth_482:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7712
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7712
+    add x16, x16, _nvn_slot@PAGEOFF+7712
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_483
 _nvnth_483:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7728
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7728
+    add x16, x16, _nvn_slot@PAGEOFF+7728
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_484
 _nvnth_484:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7744
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7744
+    add x16, x16, _nvn_slot@PAGEOFF+7744
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_485
 _nvnth_485:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7760
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7760
+    add x16, x16, _nvn_slot@PAGEOFF+7760
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_486
 _nvnth_486:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7776
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7776
+    add x16, x16, _nvn_slot@PAGEOFF+7776
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_487
 _nvnth_487:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7792
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7792
+    add x16, x16, _nvn_slot@PAGEOFF+7792
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_488
 _nvnth_488:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7808
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7808
+    add x16, x16, _nvn_slot@PAGEOFF+7808
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_489
 _nvnth_489:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7824
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7824
+    add x16, x16, _nvn_slot@PAGEOFF+7824
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_490
 _nvnth_490:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7840
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7840
+    add x16, x16, _nvn_slot@PAGEOFF+7840
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_491
 _nvnth_491:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7856
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7856
+    add x16, x16, _nvn_slot@PAGEOFF+7856
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_492
 _nvnth_492:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7872
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7872
+    add x16, x16, _nvn_slot@PAGEOFF+7872
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_493
 _nvnth_493:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7888
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7888
+    add x16, x16, _nvn_slot@PAGEOFF+7888
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_494
 _nvnth_494:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7904
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7904
+    add x16, x16, _nvn_slot@PAGEOFF+7904
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_495
 _nvnth_495:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7920
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7920
+    add x16, x16, _nvn_slot@PAGEOFF+7920
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_496
 _nvnth_496:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7936
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7936
+    add x16, x16, _nvn_slot@PAGEOFF+7936
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_497
 _nvnth_497:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7952
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7952
+    add x16, x16, _nvn_slot@PAGEOFF+7952
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_498
 _nvnth_498:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7968
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7968
+    add x16, x16, _nvn_slot@PAGEOFF+7968
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_499
 _nvnth_499:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #7984
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+7984
+    add x16, x16, _nvn_slot@PAGEOFF+7984
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_500
 _nvnth_500:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8000
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8000
+    add x16, x16, _nvn_slot@PAGEOFF+8000
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_501
 _nvnth_501:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8016
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8016
+    add x16, x16, _nvn_slot@PAGEOFF+8016
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_502
 _nvnth_502:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8032
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8032
+    add x16, x16, _nvn_slot@PAGEOFF+8032
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_503
 _nvnth_503:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8048
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8048
+    add x16, x16, _nvn_slot@PAGEOFF+8048
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_504
 _nvnth_504:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8064
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8064
+    add x16, x16, _nvn_slot@PAGEOFF+8064
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_505
 _nvnth_505:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8080
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8080
+    add x16, x16, _nvn_slot@PAGEOFF+8080
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_506
 _nvnth_506:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8096
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8096
+    add x16, x16, _nvn_slot@PAGEOFF+8096
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_507
 _nvnth_507:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8112
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8112
+    add x16, x16, _nvn_slot@PAGEOFF+8112
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_508
 _nvnth_508:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8128
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8128
+    add x16, x16, _nvn_slot@PAGEOFF+8128
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_509
 _nvnth_509:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8144
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8144
+    add x16, x16, _nvn_slot@PAGEOFF+8144
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_510
 _nvnth_510:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8160
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8160
+    add x16, x16, _nvn_slot@PAGEOFF+8160
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_511
 _nvnth_511:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8176
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8176
+    add x16, x16, _nvn_slot@PAGEOFF+8176
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_512
 _nvnth_512:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8192
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8192
+    add x16, x16, _nvn_slot@PAGEOFF+8192
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_513
 _nvnth_513:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8208
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8208
+    add x16, x16, _nvn_slot@PAGEOFF+8208
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_514
 _nvnth_514:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8224
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8224
+    add x16, x16, _nvn_slot@PAGEOFF+8224
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_515
 _nvnth_515:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8240
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8240
+    add x16, x16, _nvn_slot@PAGEOFF+8240
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_516
 _nvnth_516:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8256
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8256
+    add x16, x16, _nvn_slot@PAGEOFF+8256
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_517
 _nvnth_517:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8272
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8272
+    add x16, x16, _nvn_slot@PAGEOFF+8272
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_518
 _nvnth_518:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8288
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8288
+    add x16, x16, _nvn_slot@PAGEOFF+8288
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_519
 _nvnth_519:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8304
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8304
+    add x16, x16, _nvn_slot@PAGEOFF+8304
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_520
 _nvnth_520:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8320
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8320
+    add x16, x16, _nvn_slot@PAGEOFF+8320
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_521
 _nvnth_521:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8336
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8336
+    add x16, x16, _nvn_slot@PAGEOFF+8336
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_522
 _nvnth_522:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8352
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8352
+    add x16, x16, _nvn_slot@PAGEOFF+8352
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_523
 _nvnth_523:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8368
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8368
+    add x16, x16, _nvn_slot@PAGEOFF+8368
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_524
 _nvnth_524:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8384
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8384
+    add x16, x16, _nvn_slot@PAGEOFF+8384
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_525
 _nvnth_525:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8400
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8400
+    add x16, x16, _nvn_slot@PAGEOFF+8400
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_526
 _nvnth_526:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8416
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8416
+    add x16, x16, _nvn_slot@PAGEOFF+8416
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_527
 _nvnth_527:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8432
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8432
+    add x16, x16, _nvn_slot@PAGEOFF+8432
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_528
 _nvnth_528:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8448
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8448
+    add x16, x16, _nvn_slot@PAGEOFF+8448
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_529
 _nvnth_529:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8464
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8464
+    add x16, x16, _nvn_slot@PAGEOFF+8464
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_530
 _nvnth_530:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8480
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8480
+    add x16, x16, _nvn_slot@PAGEOFF+8480
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_531
 _nvnth_531:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8496
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8496
+    add x16, x16, _nvn_slot@PAGEOFF+8496
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_532
 _nvnth_532:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8512
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8512
+    add x16, x16, _nvn_slot@PAGEOFF+8512
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_533
 _nvnth_533:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8528
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8528
+    add x16, x16, _nvn_slot@PAGEOFF+8528
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_534
 _nvnth_534:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8544
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8544
+    add x16, x16, _nvn_slot@PAGEOFF+8544
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_535
 _nvnth_535:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8560
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8560
+    add x16, x16, _nvn_slot@PAGEOFF+8560
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .globl _nvnth_536
 _nvnth_536:
-    adrp x16, _nvn_slot@PAGE
-    add x16, x16, _nvn_slot@PAGEOFF
-    mov x17, #8576
-    add x16, x16, x17
-    str x15, [sp, #-16]!
+    adrp x17, _nvn_counting@PAGE
+    ldr w17, [x17, _nvn_counting@PAGEOFF]
+    adrp x16, _nvn_slot@PAGE+8576
+    add x16, x16, _nvn_slot@PAGEOFF+8576
+    cbnz w17, 2f
+0:  ldr x17, [x16, #8]
+    br x17
+2:  str x15, [sp, #-16]!
 1:  ldxr x17, [x16]
     add x17, x17, #1
     stxr w15, x17, [x16]
     cbnz w15, 1b
     ldr x15, [sp], #16
-    ldr x17, [x16, #8]
-    br x17
+    b 0b
     .data
     .p2align 3
     .globl _nvn_thunk
