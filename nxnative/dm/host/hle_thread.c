@@ -96,11 +96,12 @@ static pthread_mutex_t G = PTHREAD_MUTEX_INITIALIZER;
 // sleep in the kernel: while a thrown ball's capture assets load, Pokémon Scarlet's ten busiest threads on an AYN Thor blocked on it ~1,000 times a second each, 84 us a
 // time with the wakeup (simpleperf sched_switch), up to 14% of their time. A short spin first gets it as its holder lets go. DM_SVC_SPIN=0 (live, a DM_CTL env line):
 // no spin, here or in block(); DM_SVC_SPIN_US (live, 30 by default): block()'s spin
-static int g_spin_on = 1; static unsigned g_spin_us = 30;
+static int g_spin_on = 1, g_wake_late = 1; static unsigned g_spin_us = 30;
 static _Atomic uint64_t g_spin_ok, g_spin_parked;   // block()'s spins: ended by the wake, ended by the time limit
 static void spin_cfg(void) {   // every 4096th SVC reads the switches again
     static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) & 4095) return;
     const char *e = getenv("DM_SVC_SPIN"), *u = getenv("DM_SVC_SPIN_US"); g_spin_on = !(e && !atoi(e)); g_spin_us = u && atoi(u) >= 0 ? (unsigned)atoi(u) : 30;
+    const char *l = getenv("DM_SVC_WAKE_LATE"); g_wake_late = !(l && !atoi(l));
 }
 static inline void cpu_relax(void) {
 #if defined(__aarch64__)
@@ -117,7 +118,7 @@ static inline void G_lock(void) {
 // SVC waited for it, and the woken thread itself, up on its own core before the waker had let G go, went to sleep a second time on G: a job system's broadcast paid that for each
 // worker. wake() notes the thread and G_unlock signals it. Nothing is lost: a waiter registers with its condition variable while it holds G, and one that is not there yet reads
 // woke under G first. The thread may have run, exited and been freed by the time of its signal, so a freed thr_t stays a thr_t (thr_free, thr_new); such a late signal is one more
-// spurious wake-up, which every wait on cv loops over. Every path that lets G go to wait with wakes noted goes through G_unlock first (block)
+// spurious wake-up, which every wait on cv loops over. DM_SVC_WAKE_LATE=0 (live, A/B): signalled under G, as before. Every path that lets G go to wait with wakes noted goes through G_unlock first (block)
 #define MAX_WK 8   // (on the caller's stack, which is the game thread's own and may be a dozen KiB; more wakes in one hold are signalled under G)
 static thr_t *g_wk[MAX_WK]; static int g_nwk;   // under G: the threads woken in this hold
 static void G_unlock(void) {
@@ -237,7 +238,7 @@ static thr_t *pick(int kind, uint64_t a) {
 }
 static void wake(thr_t *t, int64_t res) {
     wait_unlink(t); t->wkind = 0; t->wres = res; __atomic_store_n(&t->woke, 1, __ATOMIC_RELEASE);
-    if (g_nwk < MAX_WK) g_wk[g_nwk++] = t; else pthread_cond_signal(&t->cv);
+    if (g_wake_late && g_nwk < MAX_WK) g_wk[g_nwk++] = t; else pthread_cond_signal(&t->cv);
     thr_t *self = pthread_getspecific(g_keythr);   // the woken thread is pinned to this core with a higher priority: on Horizon it preempts at once (see dm_yield_to_core_peers)
     if (self && self != t && !t->host_owned && t->prio < self->prio && t->mask == 1ull << (self->core & 63)) self->yield_pending = 1;
 }

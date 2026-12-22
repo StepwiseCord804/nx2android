@@ -89,6 +89,7 @@ static void lists(void) {
     for (int i = 47; i >= 0; i--) { gwake(&PC[i], 1); join_close(h[i]); }
     for (int i = 0; i < NWQ + 1; i++) CHECK(!g_wq[i]);
 }
+static int late(void) { const char *e = getenv("DM_SVC_WAKE_LATE"); return !(e && !atoi(e)); }   // 0: every signal under G
 #define NW 9   // more than MAX_WK: the wakes past it are signalled under G
 static void wakes(void) {
     uint32_t h[NW];
@@ -98,13 +99,13 @@ static void wakes(void) {
         until_waiting(k ? 4 : 3, NW); atomic_store(&g_free, 0); atomic_store(&g_held, 0); atomic_store(&g_watch, 1);
         if (k) svc(0x11, g_evw, 0, 0, 0); else svc(0x35, (uint64_t)&A, 0, 0, 0);
         atomic_store(&g_watch, 0); fprintf(stderr, "%s: %d signals with G free, %d under it\n", k ? "event" : "address", g_free, g_held);
-        CHECK(g_free == 8 && g_held == NW - 8);
+        CHECK(g_free == (late() ? 8 : 0) && g_held == NW - g_free);
         for (int i = 0; i < NW; i++) join_close(h[i]);
         svc(0x12, g_evw, 0, 0, 0);
     }
     // a lock handed over by a condition wait: its signal goes out before the caller itself sleeps
     glock(&M); h[0] = gthread(w_cond, 0, 44); until_waiting(1, 1); atomic_store(&g_free, 0); atomic_store(&g_held, 0); atomic_store(&g_watch, 1);
-    g_norder = 0; gwait(&C, &M, 50000000); atomic_store(&g_watch, 0); CHECK(g_free >= 1 && !g_held); gwake(&C, 0); gunlock(&M); join_close(h[0]);
+    g_norder = 0; gwait(&C, &M, 50000000); atomic_store(&g_watch, 0); CHECK(late() ? g_free >= 1 && !g_held : g_held >= 1 && !g_free); gwake(&C, 0); gunlock(&M); join_close(h[0]);
     // kernel order: lower priority number first, then first come
     static const int prio[6] = {50, 44, 60, 44, 50, 40}, want[6] = {5, 1, 3, 0, 4, 2}; g_norder = 0;
     for (int i = 0; i < 6; i++) { h[i] = gthread(w_cond, (uint64_t)i, prio[i]); until_waiting(2, i + 1); }

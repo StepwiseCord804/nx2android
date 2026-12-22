@@ -37,12 +37,16 @@ class ThreadWakes(unittest.TestCase):
                             f'-I{DM / "host"}', '-o', str(cls.exe), str(REPO / 'tests/thread_wakes_harness.c'), '-lpthread'], capture_output=True, text=True)
         if r.returncode: raise AssertionError(r.stderr[-6000:])
 
-    def run_it(self, *args, spin):
-        r = subprocess.run([str(self.exe), *args], capture_output=True, text=True, timeout=120, env={**os.environ, 'DM_SVC_SPIN': spin})
+    def run_it(self, *args, spin, late='1'):
+        r = subprocess.run([str(self.exe), *args], capture_output=True, text=True, timeout=120, env={**os.environ, 'DM_SVC_SPIN': spin, 'DM_SVC_WAKE_LATE': late})
         self.assertEqual(r.returncode, 0, r.stderr[-3000:])
 
     def test_signals_go_out_after_the_lock(self):
         for spin in '10': self.run_it(spin=spin)
+
+    def test_switched_off(self):   # DM_SVC_WAKE_LATE=0: under it, as before
+        for spin in '10': self.run_it(spin=spin, late='0')
+        self.run_it('stress', spin='1', late='0')
 
     def test_no_wake_is_lost(self):
         for spin in '10': self.run_it('stress', spin=spin)
