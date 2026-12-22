@@ -27,3 +27,5 @@ def BEQ(frm, to):
 def BRK(imm): return 0xD4200000 | ((imm & 0xFFFF) << 5)
 def BLR(n): return 0xD63F0000 | (n << 5)
 NOP = 0xD503201F
+# Android: a guest thread slot's place in the thread's block at tpidr_el0[2] (loader.c create_keys: slots 1 to 4), which the rewritten code holds itself; the host checks the fixups' SLOTS row
+SLOT_OFF = {'K18': 8, 'KTLS': 16, 'KTLR': 24, 'KGATE': 32}

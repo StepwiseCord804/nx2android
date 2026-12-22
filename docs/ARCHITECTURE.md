@@ -299,6 +299,14 @@ frame/link registers, an unclobbered pointer load (`ldr` or `ldp`), and control
 flow that cannot skip the load or frame restore. Unproven frame aliases, stack
 stores and control flow remain rejected; unknown jumps still stop rewriting.
 
+The guest's x18 lives in a thread slot, not in the machine register. For Android the rewriter
+copies the code between x18 instructions to the patch area with x18 in a register that code
+leaves free (`dm/tools/x18_regions.py`): the slot is read once on the way in and written once on
+the way out, instead of around every instruction. `<module>.x18.tsv` maps the copies back to the
+game's addresses (copy, original, instructions), for a crash or a profile that points into the
+patch area. `DM_X18_REGIONS=0` in the porter's environment makes the single stubs again, to
+compare; it is part of the rewrite's cache key.
+
 Shader reuse checks the generated bundle against its receipt. Windows uses size
 and modification time for the fast path. POSIX also checks change time and file
 identity. A metadata change triggers a digest check. On Windows, a same-size

@@ -230,6 +230,7 @@ static void read_layout(module_t *m, const char *dir) {
         else if (!strcmp(key, "RO_OFF")) m->ro_off = v;
         else if (!strcmp(key, "DATA_OFF")) m->data_off = v;
         else if (!strcmp(key, "FPS_STATE_OFF")) m->fps_state_off = v;
+        else if (!strcmp(key, "SLOTS")) m->slots_off = v;
         else if (!strcmp(key, "BUILD_ID")) sscanf(line, "# %*s %32s", m->build_id);
         else for (int k = 0; k < KEY_N; k++) {
             size_t n = strlen(kn[k]);
@@ -277,6 +278,9 @@ void dm_fps_state_apply(void) {
 }
 static void install_key_page(module_t *m) {
     if (m->key_page_off + m->key_page_size > m->size) die("%s: key page out of range", m->name);
+    // Android: the code holds the slots' offsets itself (nso_asm.py SLOT_OFF), so they must be this host's
+    if (m->slots_off && (m->slots_off != key_value(KEY_K18) * 8 || key_value(KEY_KTLS) != key_value(KEY_K18) + 1 || key_value(KEY_KTLR) != key_value(KEY_K18) + 2 || key_value(KEY_KGATE) != key_value(KEY_K18) + 3))
+        die("%s: rewritten for guest thread slots at %#llx, this host keeps them elsewhere: port the game again", m->name, (unsigned long long)m->slots_off);
     uint64_t *page = (uint64_t *)(m->base + m->key_page_off);
     memset(page, 0, m->key_page_size);
     for (unsigned i = 0; i < KEY_N; i++) page[m->key_idx[i]] = (uint64_t)key_value(i) * 8;

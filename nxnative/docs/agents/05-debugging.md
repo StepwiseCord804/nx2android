@@ -41,6 +41,8 @@ Map GOT slots to NVN names with the survey table (`census/*_nvn_slots.tsv`): a c
 
 `DM_PROBE=main:4290c0,main:9712c` (module:offset, comma-separated; `host/probe.c`, Mac only) replaces the instruction with `brk`, and on every hit prints the guest thread (`T=`), x0–x7 (and strings they point to), x19–x23, lr, x8 and a backtrace, then runs the original instruction from a trampoline. Put probes at function entries or where x16 is dead; the probed instruction must not be PC-relative (no `adrp`, `adr`, `b`, `bl`, literal `ldr`: probe the next instruction instead). Each hit prints as one block even when several threads hit at once. Probes slow the game, which can shift heap addresses between runs.
 
+In an Android port the code between a function's x18 instructions runs from copies in the patch area (`mods/<module>.x18.tsv`: copy, original, instructions), so a `brk` at an original address inside one of those runs may never be hit: look the address up there, or port with `DM_X18_REGIONS=0`. The same table turns a crash or profile address in the patch area back into the game's own.
+
 Per-probe suffixes, in this order:
 
 | Suffix | Effect |

@@ -1,7 +1,7 @@
 # Generic NSO rewriter: Switch aarch64 module → an image that can execute natively on Apple systems.
 # Usage: patch_nso.py <NSO file> <output dir> <module name>
 # Rewrites (the Apple kernel modifies x18 and tpidr_el0; Horizon's thread area, svc and timers have no counterpart on Apple):
-#   x18 read/write      → thread slot K18 (TSD, via tpidrro_el0)
+#   x18 read/write      → thread slot K18 (TSD, via tpidrro_el0); on Android in regions that keep it in a register (x18_regions.py)
 #   mrs tpidr_el0       → read thread slot KTLS; msr tpidr_el0 → write KTLS
 #   mrs tpidrro_el0     → read thread slot KTLR (Horizon ThreadLocalRegion pointer)
 #   svc #n, mrs cntpct_el0 → host gate (gate address taken from thread slot KGATE; once in C, gates.tsv is looked up by return point)
@@ -10,13 +10,13 @@
 #   Registered cuts (CUTS of the patch files, restricted by NSO build ID, see "Registered patches"): before rewriting, the original bytes are asserted one by one and any mismatch aborts; results are listed in <name>.cuts.tsv
 #   Registered observation gates (OBS of the patch files, restricted by build ID): one instruction at the entry is replaced with "enter the host observation callback → execute the original instruction → jump back", so diagnostics modify zero code at runtime; listed in <name>.obs.tsv
 # The key page only stores "actual key number × 8" at the end of the data segment, and patch code fetches thread slots indirectly through the key page: the loader may use any key number.
-# Output: <name>.patched.bin (key page and patch area appended after the image at PATCH_OFF; when that would start beyond 112 MB the patch area sits before the base, see FAR), <name>.fixups.tsv (layout and key page index header), <name>.gates.tsv, <name>.sites.tsv, <name>.cuts.tsv, <name>.obs.tsv
+# Output (<name>.x18.tsv, Android: where the x18 regions' copies come from): <name>.patched.bin (key page and patch area appended after the image at PATCH_OFF; when that would start beyond 112 MB the patch area sits before the base, see FAR), <name>.fixups.tsv (layout and key page index header), <name>.gates.tsv, <name>.sites.tsv, <name>.cuts.tsv, <name>.obs.tsv
 import struct, re, sys, os, glob, types, importlib.util
 from itertools import combinations
 import lz4.block
 from capstone import *
 from capstone.arm64 import ARM64_OP_IMM, ARM64_OP_MEM, ARM64_OP_REG
-import nso_asm
+import nso_asm, x18_regions
 from nso_asm import *   # the instruction encoders (B, ADRP, LDRX, ...), shared with the per-build patch files
 
 src, outdir, NAME = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -108,7 +108,7 @@ def emit(w, kind=None):
 
 # Where a thread's slots are (DM_TARGET). apple: Darwin's TSD, slot = tpidrro_el0 + key number * 8. android: tpidrro_el0 reads 0 for 64-bit Linux tasks and
 # bionic owns tpidr_el0, so each guest thread's slot block hangs off bionic's TLS_SLOT_APP (tpidr_el0[2], reserved for app use) and the key page holds offsets
-# into that block (the Android host's dm_tsd_*): one more load per slot access
+# into that block (the Android host's dm_tsd_*): one more load per slot access. The offsets are the same in every Android host, so the code holds them itself (nso_asm.py SLOT_OFF)
 TARGET = os.environ.get('DM_TARGET', 'apple'); assert TARGET in ('apple', 'android'), f'DM_TARGET {TARGET}: apple or android'
 def emit_tp(t):
     if TARGET == 'android': emit(MRS_TPIDR(t)); emit(LDRX(t, t, 2))
@@ -118,6 +118,7 @@ def emit_key_addr(reg, kind):
     fix.append((len(patch), kind)); emit(ADRP(reg, here(), KEY_PAGE_OFF)); emit(LDRX(reg, reg, KEY_INDEX[kind]))
 
 def emit_slot_addr(base, key_reg, kind):
+    if TARGET == 'android': emit(ADDI(base, base, SLOT_OFF[kind])); return   # the Android host's slot block has a fixed layout: no key page load (key_reg stays as it is)
     emit_key_addr(key_reg, kind); emit(ADDR(base, base, key_reg))
 
 # ---- Encoders: dm/tools/nso_asm.py (imported above) ----
@@ -1068,6 +1069,10 @@ if far_into:   # functions analysed in pieces (pieces above): their far b / bl, 
     for at, to in far_into: assert to not in win_mid and to not in rmid_all, f'far branch into a window or retry block {at:x}'
     for at, tgt in tabjumps.items(): assert not any(t in win_mid or t in rmid_all for t in tgt), f'jump table target into a window or retry block {at:x}'
 
+# The x18 instructions a region can hold (x18_regions.py) wait until everything else is in the image. Not on Apple, whose output stays as it was, and not for a text that ends near a
+# branch's reach (BIG_TEXT), where a stub's place in the patch area has to follow its site's. DM_X18_REGIONS=0 when porting: a stub for each instruction, as before
+X18_REGIONS = TARGET == 'android' and not BIG_TEXT and os.environ.get('DM_X18_REGIONS', '1') != '0'
+region_sites = {}
 def put_branch(at, to): struct.pack_into('<I', IMG, at, B(at, to))
 for wseg in windows:
     st, lo, hi = site_window(wseg); stat('window'); put_branch(lo, st)
@@ -1079,6 +1084,8 @@ for a in sorted(kinds):
     ins = dis(struct.unpack_from('<I', IMG, a)[0], a)
     if k == 'x18':
         m = ins.mnemonic
+        if X18_REGIONS and m not in ('br', 'blr') and x18_regions.kind(struct.unpack('<I', ins.bytes)[0], ins.op_str):   # done last ("x18 in regions" below)
+            region_sites[a] = ins; put_branch(a, PATCH_OFF); continue
         if m == 'br' and a in tailcalls: st = site_br_call(ins); stat('br_call')
         elif m == 'br': st = site_br_tab(ins, tabjumps[a]) if a in tabjumps else site_br(ins, *jumps[a]); stat('br')
         elif m in ('cbz', 'cbnz', 'tbz', 'tbnz'): st = site_cond(ins); stat('cond')
@@ -1365,6 +1372,26 @@ for g in spin_regions: spin_emit(g)
 if os.environ.get('DM_SPIN_LIST'):
     for T, bes, n in spin_sites: print(f'{NAME} spin wait {T:#x} ({n} instructions), back-edges ' + ' '.join(f'{b:#x}' for b in bes))
 
+# ---- x18 in regions (x18_regions.py) ----
+# Made from the image as it is now: a word that became a branch into the patch area (a gate, a window, a spin wait's back-edge, a frame step) is a way out like any other branch. The
+# registered cuts stay out of the copies, since the loader can put their original bytes back (DM_CUTS_OFF)
+region_runs = []
+if region_sites:
+    hold = {o for off, ob, nb, why in cuts for o in range(off & ~3, off + len(ob) // 2, 4)}
+    by_fn = {}
+    for a in sorted(region_sites): by_fn.setdefault(funcs[bisect.bisect_right(funcs, (a, TEXT_END)) - 1], []).append(a)
+    for (fa, fb), sites_ in by_fn.items():
+        insl, a = [], fa
+        while a < fb:   # as disasm_fn, without details
+            n = 0
+            for addr, size, mn, op in md_lite.disasm_lite(bytes(IMG[a:fb]), a): insl.append((addr, struct.unpack_from('<I', IMG, addr)[0], op)); n = addr + 4 - a
+            a += n + 4
+        insl = [(o, struct.unpack('<I', region_sites[o].bytes)[0], region_sites[o].op_str) if o in region_sites else (o, w, op) for o, w, op in insl]
+        nodes = x18_regions.graph(insl, region_sites, hold)
+        for s, part, entries in x18_regions.plan(nodes):
+            region_runs += x18_regions.emit_region(nodes, s, part, entries, lambda at, w, s: subst(dis(w, at), s), here, emit, patch, PATCH_OFF, put_branch, SLOT_OFF['K18'])
+            stat('region'); stats['region_sites'] = stats.get('region_sites', 0) + len(entries); stats['region_words'] = stats.get('region_words', 0) + sum(len(nodes[n].ins) for n in part)
+
 os.makedirs(outdir, exist_ok=True)
 P = lambda ext: os.path.join(outdir, f'{NAME}.{ext}')
 if FAR:   # patch area before the base: file = text + ro + data (padded to 16K) + patch area
@@ -1378,13 +1405,14 @@ else:
     open(P('patched.bin'), 'wb').write(IMG + bytearray(PATCH_OFF - len(IMG)) + patch)
 import hashlib
 with open(os.path.join(outdir, 'build_src.sha256'), 'w') as f:   # the same for every module: the rewriter and every patch file, by path from dm/tools
-    for src_ in (os.path.abspath(__file__), nso_code.__file__, nso_asm.__file__, *PATCH_FILES): f.write(hashlib.sha256(open(src_, 'rb').read()).hexdigest() + f'  {os.path.relpath(os.path.abspath(src_), os.path.dirname(os.path.abspath(__file__)))}\n')
+    for src_ in (os.path.abspath(__file__), nso_code.__file__, nso_asm.__file__, x18_regions.__file__, *PATCH_FILES): f.write(hashlib.sha256(open(src_, 'rb').read()).hexdigest() + f'  {os.path.relpath(os.path.abspath(src_), os.path.dirname(os.path.abspath(__file__)))}\n')
 with open(P('fixups.tsv'), 'w') as f:
     f.write(f'# PATCH_OFF\t{PATCH_OFF:#x}\n# KEY_PAGE_OFF\t{KEY_PAGE_OFF:#x}\n# KEY_PAGE_SIZE\t0x4000\n# TEXT_END\t{TEXT_END:#x}\n# RO_OFF\t{RO_OFF:#x}\n# DATA_OFF\t{DATA_OFF:#x}\n')
     if FAR: f.write(f'# IMAGE_SIZE\t{IMAGE_SIZE:#x}\n# FILE_IMAGE_LEN\t{FILE_IMAGE_LEN:#x}\n')   # patch area before the base (negative PATCH_OFF): whole image size, length of the image part of the file
     for k in KEY_INDEX: f.write(f'# KEY_{k}_IDX\t{KEY_INDEX[k]}\n')
     if FS_STATE_OFF: f.write(f'# FPS_STATE_OFF\t{FS_STATE_OFF:#x}\n')   # frame step state page (FRAME_STEP): the loader writes the target fps there
     if RENDER_SCALE: f.write('# RENDER_SCALE\t1\n')   # a render-scale stub reads state +0x10 (the loader ignores the key; dm/games/settings.py offers the setting by it)
+    if TARGET == 'android': f.write(f"# SLOTS\t{SLOT_OFF['K18']:#x}\n")   # the first slot's offset in a thread's block, which the code holds (SLOT_OFF): the host refuses another
     f.write(f'# TARGET\t{TARGET}\n')   # the slot access differs per OS: the host refuses an image rewritten for the other one
     f.write(f'# BUILD_ID\t{BUILD_ID}\n')   # the host identifies the build by it: features with hard-coded addresses only run on the build they belong to
 with open(P('gates.tsv'), 'w') as f:
@@ -1396,6 +1424,9 @@ with open(P('sites.tsv'), 'w') as f:
     for a, (b, c) in jumps.items(): f.write(f'{a:#x}\tJ\t{b:#x}\t{c}\n')
     for a, tgt in tabjumps.items(): f.write(f'{a:#x}\tT\t' + ' '.join(f'{t:#x}' for t in tgt) + '\n')   # offset-table jump and all its targets
     for t, bes, n in spin_sites: f.write(f'{t:#x}\tS\t' + ' '.join(f'{b:#x}' for b in bes) + '\n')   # spin wait: its head and the back-edges that enter its copy
+if X18_REGIONS:
+    with open(P('x18.tsv'), 'w') as f:   # the copies in the patch area: copy, original, instructions (a crash or a sample at main+<copy> is the game's code at <original>)
+        for c, o, n in region_runs: f.write(f'{c:#x}\t{o:#x}\t{n}\n')
 with open(P('cuts.tsv'), 'w') as f:
     f.write(f'# BUILD_ID\t{BUILD_ID}\n')
     for off, ob, nb, why in cuts: f.write(f'{off:#x}\t{ob}\t{nb}\t{why}\n')   # Columns: offset, original bytes, new bytes, reason
