@@ -50,7 +50,8 @@ static void capture_red(const char *fmt, ...) {
         code += r'''
 static struct { VkDevice dev; VkPhysicalDevice pd; } V;
 static uint64_t g_wseq, g_tex_gen=1, g_set_epoch=1, g_x_logfs;
-static int g_var_now, g_tracing;
+static int g_var_now, g_tracing, g_x_texall;
+static int vk_tex_kept(uint64_t gen, uint64_t now, const uint64_t dep[4], int tid) { (void)gen; (void)now; (void)dep; (void)tid; return 0; }
 static struct { struct { uint64_t key; } *sh[2]; } S;
 static vkimg_t image;
 static tex_t texture;

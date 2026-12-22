@@ -128,7 +128,7 @@ static VkSampler samp_for(int st, const dmsv_bind *b, uint64_t texh, int nearest
     return s ? s : vk_dummy_sampler();
 }
 // texture views by ID within a submission: a draw's texture arrays (32 slots) looked every slot up again, each through the registry's and the view table's
-// locks (NEO: about 2 ms a frame). An entry holds while no texture ID is registered again and no view is dropped (g_tex_gen)
+// locks (NEO: about 2 ms a frame). An entry holds while its ID is not registered again and no view this submission may use is dropped (g_tex_gen, vk_tex_kept)
 enum { TVC = 4096 };
 static struct { uint64_t epoch, gen; int tid, dim, arr, num, sc; VkImageView v; vkimg_t *im; uint32_t lv0, nlv, ly0, nly; } g_tvc[TVC];
 static void fb_note(vkimg_t *im, uint32_t lv0, uint32_t nlv, uint32_t ly0, uint32_t nly, int storage) {   // (g_fbimg) while a stage's set is collected
@@ -151,15 +151,21 @@ static int img_fmt_cls(uint8_t f) {
     }
     return 0;
 }
+static uint64_t g_tdep[4]; static int g_tvc_off;   // stage_set: the texture IDs the set being collected depends on, registered or not (bit ID % 256), for its memo; 1: past the view cache (verify mode)
+static inline void tex_dep(int tid) { g_tdep[tid >> 6 & 3] |= 1ull << (tid & 63); }
+static vkimg_t *tex_by_id(int tid, const view_t **v, const tex_t **t) { tex_dep(tid); return vk_tex_by_id(tid, v, t); }   // stage_set looks IDs up here or in tex_desc_for, never by vk_tex_by_id itself
 static uint64_t g_num_um, g_num_im;   // stage_set: the sampled bindings of the stage being built that got uint / int views (bit = binding index)
 extern uint64_t g_tex_gen;
 static int tex_desc_for(int st, const dmsv_bind *b, uint64_t h, VkDescriptorImageInfo *ii, int storage) {   // the view's view_num
-    int tid = (int)(h & 0xfffff); const view_t *v = NULL; const tex_t *t = NULL;
+    int tid = (int)(h & 0xfffff); const view_t *v = NULL; const tex_t *t = NULL; tex_dep(tid);
+    uint64_t gen = __atomic_load_n(&g_tex_gen, __ATOMIC_ACQUIRE);   // before the lookup: a change racing it leaves the entry outdated
     ii->imageLayout = VK_IMAGE_LAYOUT_GENERAL; ii->sampler = storage ? VK_NULL_HANDLE : samp_for(st, b, h, 0); ii->imageView = VK_NULL_HANDLE;
     int sc = storage ? img_fmt_cls(b->fmt) : 0;   // FINAL FANTASY TACTICS' UI composite declares its window image r32ui over an RGBA8 texture: the view is in the shader's class
     unsigned ck = ((unsigned)tid * 2654435761u ^ (unsigned)b->dim * 97u ^ (unsigned)(b->flags & 1) ^ (unsigned)sc * 0x9E37u) % TVC;
     int logfs = g_x_logfs && S.sh[1] && S.sh[1]->key == g_x_logfs && st == 1; static int nlogfs; if (logfs && nlogfs >= 60) logfs = 0;
-    if (tid && g_var_now != 3 && !g_tracing && !logfs && !g_fb_redirect && g_tvc[ck].epoch == g_set_epoch && g_tvc[ck].gen == g_tex_gen && g_tvc[ck].tid == tid && g_tvc[ck].dim == b->dim && g_tvc[ck].arr == (b->flags & 1) && g_tvc[ck].sc == sc) {
+    if (tid && g_var_now != 3 && !g_tracing && !logfs && !g_fb_redirect && !g_tvc_off && g_tvc[ck].epoch == g_set_epoch && g_tvc[ck].tid == tid && g_tvc[ck].dim == b->dim && g_tvc[ck].arr == (b->flags & 1) && g_tvc[ck].sc == sc &&
+        (g_tvc[ck].gen == gen || (!g_x_texall && vk_tex_kept(g_tvc[ck].gen, gen, NULL, tid)))) {
+        g_tvc[ck].gen = gen;
         // (no last_use here: the entry was made in this submission, whose fence the miss below already gave the image; the fence changes only at the commit.
         // Writing it again touched a scattered image record per binding, ~77,000 a frame in Sifu)
         ii->imageView = g_tvc[ck].v; vk_texdump_note(g_tvc[ck].im); g_tvc_hit++; fb_note(g_tvc[ck].im, g_tvc[ck].lv0, g_tvc[ck].nlv, g_tvc[ck].ly0, g_tvc[ck].nly, storage);
@@ -167,8 +173,8 @@ static int tex_desc_for(int st, const dmsv_bind *b, uint64_t h, VkDescriptorImag
         return g_tvc[ck].num;
     }
     int num = 0; g_tvc_miss++;
-    if (tid && g_tvc[ck].epoch != g_set_epoch && g_tvc[ck].gen == g_tex_gen && g_tvc[ck].tid == tid && g_tvc[ck].dim == b->dim && g_tvc[ck].arr == (b->flags & 1) && g_tvc[ck].sc == sc) g_tvc_cold++;
-    if (tid && g_var_now != 3 && vk_tex_by_id(tid, &v, &t) && t) {
+    if (tid && g_tvc[ck].epoch != g_set_epoch && g_tvc[ck].gen == gen && g_tvc[ck].tid == tid && g_tvc[ck].dim == b->dim && g_tvc[ck].arr == (b->flags & 1) && g_tvc[ck].sc == sc) g_tvc_cold++;
+    if (tid && g_var_now != 3 && tex_by_id(tid, &v, &t) && t) {
         // a storage image the shader declares as integers over a float or unorm texture of the same texel size: a view of the same image in that class, so the shader
         // reads the texels' bits (FINAL FANTASY TACTICS' UI composite loads its RGBA8 window as r32ui; through a float view its blend came out yellow and white). Integer
         // textures keep their own views and the shader variants of gfx_vk_shader.c
@@ -202,7 +208,7 @@ static int tex_desc_for(int st, const dmsv_bind *b, uint64_t h, VkDescriptorImag
         if (im) im->last_use = mtl_last_fence() + 1;
         if (ii->imageView) num = view_num(t, v);
         if (ii->imageView) fb_note(im, vk_view_lv0, vk_view_nlv, vk_view_ly0, vk_view_layers, storage);
-        if (ii->imageView && !g_fb_redirect) { g_tvc[ck].epoch = g_set_epoch; g_tvc[ck].gen = g_tex_gen; g_tvc[ck].tid = tid; g_tvc[ck].dim = b->dim; g_tvc[ck].arr = b->flags & 1; g_tvc[ck].v = ii->imageView; g_tvc[ck].im = im; g_tvc[ck].num = num; g_tvc[ck].sc = sc;
+        if (ii->imageView && !g_fb_redirect) { g_tvc[ck].epoch = g_set_epoch; g_tvc[ck].gen = gen; g_tvc[ck].tid = tid; g_tvc[ck].dim = b->dim; g_tvc[ck].arr = b->flags & 1; g_tvc[ck].v = ii->imageView; g_tvc[ck].im = im; g_tvc[ck].num = num; g_tvc[ck].sc = sc;
             g_tvc[ck].lv0 = vk_view_lv0; g_tvc[ck].nlv = vk_view_nlv; g_tvc[ck].ly0 = vk_view_ly0; g_tvc[ck].nly = vk_view_layers; }
     }
     if (num && !storage) ii->sampler = samp_for(st, b, h, 1);
@@ -361,16 +367,17 @@ static void cbuf_desc(int st, const vkshader_t *s, const dmsv_bind *b, VkDescrip
 // The set a stage's last draw got, and what it was built from. Between two draws most stages change no texture, sampler, image or storage buffer, only
 // the offsets of their constant buffers, which go to the bind (dynamic uniform buffers). Then nothing is collected or hashed: the constant buffers alone are
 // looked at again, and their buffer and range must be the same (the offset too for one that is not dynamic). It holds within one submission (the sets and
-// the driver segments' copies are its own) while the stage's shader and bindings (g_bind_gen, g_ubo_gen; only real changes count), the texture IDs (g_tex_gen),
+// the driver segments' copies are its own) while the stage's shader and bindings (g_bind_gen, g_ubo_gen; only real changes count), the texture IDs it uses (g_tex_gen, dep),
 // sampler IDs (g_samp_gen), memory pools (vk_pool_gen) and the base instance (the driver segment's c0 + 0x644) are unchanged. Images keep the last_use the
 // first build gave them: the fence it names is the same for the whole submission. Not for compute (its driver segment holds the dispatch size and its storage
 // buffers are marked written), nor for a shader that reads handles or addresses from uniform buffer memory (that memory changes under the same bindings).
 // DM_VK_X_NOSETMEMO=1 (live): always collected. DM_VK_X_SETVERIFY=1 (live): one hit in 64 is collected anyway and compared, [RED] on a difference
 enum { MEMO_CB = 16 };
-typedef struct { vkshader_t *s; uint64_t epoch, bind, ubo, ubd, tex, samp, h, h2, um, im; uint32_t pool, binst, dofs[96]; int ncb; uint8_t ci[MEMO_CB], cpos[MEMO_CB]; VkDescriptorBufferInfo cd[MEMO_CB]; VkDescriptorSet set;
+typedef struct { vkshader_t *s; uint64_t epoch, bind, ubo, ubd, tex, dep[4], samp, h, h2, um, im; uint32_t pool, binst, dofs[96]; int ncb; uint8_t ci[MEMO_CB], cpos[MEMO_CB]; VkDescriptorBufferInfo cd[MEMO_CB]; VkDescriptorSet set;
                  int fbn; fbimg_t fb[FB_MAX]; } set_memo_t;   // (fb: the render targets the set binds, g_fbimg)
 static set_memo_t g_smemo_own[3], *g_smemo[3] = {&g_smemo_own[0], &g_smemo_own[1], &g_smemo_own[2]};   // each stage's last set: an entry of g_rmemo (rmemo_entry; its own without the table)
 static uint64_t g_bind_gen[6], g_ubo_gen[6];   // a stage's handles or storage buffers changed (bind_handles_rec, OP_BIND_SSBO), its uniform buffers (OP_BIND_UBO)
+uint64_t g_memo_kept; static int g_memo_over;   // hits kept over changes of the texture tables that touched none of the set's IDs (vk_tex_kept); 1: the last hit was one
 uint64_t g_set_memo, g_set_memo_bad;   // memo hits, and differences the verify mode found
 extern uint64_t g_ubd_gen; uint32_t vk_pool_gen(void);
 // Where stage_set's time goes and why its memo misses (the Android overlay's descriptor rows, gfx_vk_present.c): collecting by binding kind (0 textures,
@@ -417,7 +424,8 @@ static int set_memo_get(int st, vkshader_t *s, uint32_t *dofs, const VkDescripto
     if (m->s != s) { g_memo_why[1]++; return 0; }
     if (m->epoch != g_set_epoch || m->binst != g_draw_binst) { g_memo_why[5]++; return 0; }
     if (m->bind != g_bind_gen[st]) { g_memo_why[2]++; return 0; }
-    if (m->tex != g_tex_gen || m->samp != __atomic_load_n(&g_samp_gen, __ATOMIC_ACQUIRE) || m->pool != vk_pool_gen()) { g_memo_why[3]++; return 0; }
+    uint64_t tex = __atomic_load_n(&g_tex_gen, __ATOMIC_ACQUIRE); int over = m->tex != tex;
+    if ((over && (g_x_texall || !vk_tex_kept(m->tex, tex, m->dep, 0))) || m->samp != __atomic_load_n(&g_samp_gen, __ATOMIC_ACQUIRE) || m->pool != vk_pool_gen()) { g_memo_why[3]++; return 0; }
     if (m->ubo != g_ubo_gen[st] || m->ubd != g_ubd_gen) {   // the constant buffers again: most draws move only their offsets
         for (int c = 0; c < m->ncb; c++) { VkDescriptorBufferInfo d; if (cbd) d = cbd[m->ci[c]]; else cbuf_desc(st, s, &s->b[m->ci[c]], &d);
             if (d.buffer != m->cd[c].buffer || d.range != m->cd[c].range || (m->cpos[c] == 0xff && d.offset != m->cd[c].offset)) { g_memo_why[4]++;
@@ -425,6 +433,7 @@ static int set_memo_get(int st, vkshader_t *s, uint32_t *dofs, const VkDescripto
             if (m->cpos[c] != 0xff) m->dofs[m->cpos[c]] = (uint32_t)d.offset; }
         m->ubo = g_ubo_gen[st]; m->ubd = g_ubd_gen; }
     memcpy(dofs, m->dofs, sizeof *dofs * (size_t)s->ndyn); g_num_um = m->um; g_num_im = m->im;
+    if ((g_memo_over = over)) { m->tex = tex; g_memo_kept++; }
     g_memo_why[0]++; return 1;
 }
 // Several sets a stage had in this submission, by its bindings' content (g_c2h, g_sseqh, g_ssboh: order-free hashes of every slot of the stage, kept by the
@@ -529,11 +538,12 @@ static VkDescriptorSet stage_set(int st, vkshader_t *s, uint32_t *dofs, VkDescri
     int got = memo && set_memo_get(st, s, dofs, have_cbd ? cbd : NULL); uint64_t cbs = 0; int have_cbs = 0;
     if (!got && memo) { if (!have_cbd) { cbd_fill(st, s, cbd); have_cbd = 1; }
         cbs = cb_sig(s, cbd); have_cbs = 1; if (rmemo_take(st, s, dofs, cbs, cbd)) { got = 1; g_rmemo_hit++; } }
-    if (got) { static unsigned nv; if (!g_x_setverify || ++nv % 64) { g_set_memo++;
+    if (got) { static unsigned nv; if (!g_x_setverify || (++nv % 64 && !g_memo_over)) { g_set_memo++;   // (verify: also every hit kept over a texture change)
             if (g_coll_st == st) { g_fbn[st] = g_smemo[st]->fbn; memcpy(g_fbimg[st], g_smemo[st]->fb, sizeof *g_fbimg[st] * (size_t)fb_list_len(g_fbn[st])); }   // (a hit per draw and stage: only the entries used)
             return g_smemo[st]->set; }
         verify = 1; memcpy(vd, dofs, sizeof *dofs * (size_t)s->ndyn); vum = g_num_um; vim = g_num_im; }
-    uint64_t gtex = g_tex_gen, gsamp = __atomic_load_n(&g_samp_gen, __ATOMIC_ACQUIRE); uint32_t gpool = vk_pool_gen();   // before collecting: a change racing it (game thread) leaves the memo outdated
+    uint64_t gtex = __atomic_load_n(&g_tex_gen, __ATOMIC_ACQUIRE), gsamp = __atomic_load_n(&g_samp_gen, __ATOMIC_ACQUIRE); uint32_t gpool = vk_pool_gen();   // before collecting: a change racing it (game thread) leaves the memo outdated
+    memset(g_tdep, 0, sizeof g_tdep); g_tvc_off = verify;
     extern unsigned g_tbuf_copies; unsigned tc0 = g_tbuf_copies;   // (gfx_vk_tex.c: a per-bind texel buffer copy made while collecting)
     g_c2_check = g_x_setverify;   // (DM_VK_X_SETVERIFY: every c2 segment found by its slots' hash built again and compared, drv_shared; not only in the
     // 1-in-64 memo checks, whose collections found none by hash in Super Mario Odyssey: 111,500 of them, 0 c2 checks)
@@ -610,7 +620,7 @@ static VkDescriptorSet stage_set(int st, vkshader_t *s, uint32_t *dofs, VkDescri
                     uint64_t h = dynslots ? (S.tex[st][128+k] ? S.tex[st][128+k] : S.tex[st][k]) : 0;
                     const view_t *v = NULL; const tex_t *t = NULL;
                     int tid = (int)(h & 0xfffff);
-                    bv[nbv + k] = tid && vk_tex_by_id(tid, &v, &t) && t && t->d.target == NVN_TEXTURE_TARGET_BUFFER && !view_num(t, NULL) ? vk_tbuf_view(t, 0) : VK_NULL_HANDLE;   // these arrays declare float texels: an integer-format buffer takes the dummy, as the texture array below
+                    bv[nbv + k] = tid && tex_by_id(tid, &v, &t) && t && t->d.target == NVN_TEXTURE_TARGET_BUFFER && !view_num(t, NULL) ? vk_tbuf_view(t, 0) : VK_NULL_HANDLE;   // these arrays declare float texels: an integer-format buffer takes the dummy, as the texture array below
                     if (!bv[nbv + k]) bv[nbv + k] = vk_dummy_tbuf(0);
                 }
                 if (dynslots) { static int noted; if (!noted++) VKLOG("dynamic texel buffer slot arrays enabled (32 entries)"); }
@@ -630,7 +640,7 @@ static VkDescriptorSet stage_set(int st, vkshader_t *s, uint32_t *dofs, VkDescri
                     uint64_t h = dynslots ? (S.tex[st][k] ? S.tex[st][k] : S.tex[st][128+k]) : 0;
                     const view_t *v = NULL; const tex_t *t = NULL;
                     int tid = (int)(h & 0xfffff), fits = 0;
-                    if (tid && vk_tex_by_id(tid, &v, &t) && t) {
+                    if (tid && tex_by_id(tid, &v, &t) && t) {
                         int target = v && v->set_target ? v->target : t->d.target;
                         fits = b->dim == 3 ? (t->d.width == t->d.height && (target == 8 || target == 9 || (target == 4 && t->d.depth >= 6))) :
                                b->dim == 2 ? target == 2 : b->dim == 1 ? (target == 1 || target == 4 || target == 8 || target == 9) : (target == 0 || target == 3);
@@ -655,7 +665,7 @@ static VkDescriptorSet stage_set(int st, vkshader_t *s, uint32_t *dofs, VkDescri
             if (nbv >= sizeof bv / sizeof *bv) die("[RED] [vk] texel buffer descriptor exceeds capacity");
             uint64_t h = b->kind == RK_TBUF ? vk_tex_slot_handle(S.tex[st], S.img[st], (unsigned)b->reg) : b->kind == RK_IMG_TBUF ? (b->reg >= 0 && b->reg < 32 ? S.img[st][b->reg] : 0) : mem_handle(ubo_tex_raw(st, b));
             const view_t *v; const tex_t *t = NULL; int tid = (int)(h & 0xfffff);
-            bv[nbv] = tid && vk_tex_by_id(tid, &v, &t) && t && t->d.target == NVN_TEXTURE_TARGET_BUFFER ? vk_tbuf_view(t, b->kind == RK_IMG_TBUF) : VK_NULL_HANDLE;
+            bv[nbv] = tid && tex_by_id(tid, &v, &t) && t && t->d.target == NVN_TEXTURE_TARGET_BUFFER ? vk_tbuf_view(t, b->kind == RK_IMG_TBUF) : VK_NULL_HANDLE;
             if ((g_tracing && g_x_tracepass >= 0) || (st == 5 && g_x_tracepass == -2)) VKLOG("  texel buffer binding %d (kind %d, cbuf %d +%d): handle %#llx → %s format %#x, %u elements at %#llx%s", b->binding, b->kind, b->reg, b->off,
                 (unsigned long long)h, t ? "texture" : "no texture", t ? t->d.format : 0, t ? t->d.width : 0, t ? (unsigned long long)(uintptr_t)t->mem : 0ull, bv[nbv] ? "" : " (the dummy: zeros)");
 #if DM_GAME_TBUF_2D_ROW
@@ -704,7 +714,7 @@ static VkDescriptorSet stage_set(int st, vkshader_t *s, uint32_t *dofs, VkDescri
         else if (x->pImageInfo) for (uint32_t k = 0; k < x->descriptorCount && k < 4; k++) VKLOG("  stage %d binding %u[%u] type %d: view %p sampler %p", st, x->dstBinding, k, x->descriptorType, (void *)x->pImageInfo[k].imageView, (void *)x->pImageInfo[k].sampler);
         else if (x->pTexelBufferView) VKLOG("  stage %d binding %u type %d: texel buffer view %p", st, x->dstBinding, x->descriptorType, (void *)x->pTexelBufferView[0]);
     }
-    g_c2_check = 0;
+    g_c2_check = 0; g_tvc_off = 0;
     // the set's content, then an earlier identical set of this submission or a new one
     uint64_t tb1 = tick(); g_ns_set_build += tb1 - tb0;
     uint64_t key[SET_KEY_WORDS]; size_t nk = set_key(key, s->dsl, w, nw);
@@ -751,7 +761,7 @@ static VkDescriptorSet stage_set(int st, vkshader_t *s, uint32_t *dofs, VkDescri
             VKLOG("[RED] descriptor set memo: stage %d shader %016llx: a fresh set differs from the memo's (hash %016llx / %016llx, um %#llx / %#llx, im %#llx / %#llx, dynamic offsets %s)%s", st, (unsigned long long)s->key,
                   (unsigned long long)h, (unsigned long long)g_smemo[st]->h, (unsigned long long)g_num_um, (unsigned long long)vum, (unsigned long long)g_num_im, (unsigned long long)vim, dofs_bad ? "differ" : "same", first); } }
     if (memo) { if (!have_cbs) { if (!have_cbd) { cbd_fill(st, s, cbd); have_cbd = 1; } cbs = cb_sig(s, cbd); } set_memo_t *m = g_smemo[st] = g_tbuf_copies != tc0 ? &g_smemo_own[st] : rmemo_entry(st, s, cbs);   // (set_memo_ok: at most MEMO_CB constant buffers)
-        m->s = s; m->epoch = g_set_epoch; m->bind = g_bind_gen[st]; m->ubo = g_ubo_gen[st]; m->ubd = g_ubd_gen; m->tex = gtex; m->samp = gsamp; m->pool = gpool; m->binst = g_draw_binst;
+        m->s = s; m->epoch = g_set_epoch; m->bind = g_bind_gen[st]; m->ubo = g_ubo_gen[st]; m->ubd = g_ubd_gen; m->tex = gtex; memcpy(m->dep, g_tdep, sizeof m->dep); m->samp = gsamp; m->pool = gpool; m->binst = g_draw_binst;
         { memo_slots_t *ms = memo_slots(m, g_x_setverify); if (ms) ms->nwh = g_x_setverify ? slot_desc_list(w, nw, ms->wbind, ms->wtype, ms->wh, ms->wa) : 0; }   // (verify only)
         if (g_coll_st == st) { m->fbn = g_fbn[st]; memcpy(m->fb, g_fbimg[st], sizeof *m->fb * (size_t)fb_list_len(m->fbn)); } else m->fbn = FB_MAX + 1;
         m->h = h; m->h2 = h2; m->um = g_num_um; m->im = g_num_im; m->set = set; memcpy(m->dofs, dofs, sizeof *dofs * (size_t)s->ndyn); m->ncb = ncb; memcpy(m->ci, mci, (size_t)ncb); memcpy(m->cd, mcd, sizeof *mcd * (size_t)ncb);

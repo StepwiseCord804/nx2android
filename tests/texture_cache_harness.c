@@ -18,7 +18,7 @@ typedef struct vkimg {
     const void *pkg_span,*pkg_mem,*lin_mem;size_t pkg_len,lin_len;
     void *img,*mem,*sub,*full;
     struct vkimg *bc_draw; void *bc_tex; // No compressed-format stand-in in this family fixture.
-    struct vkimg *fb_twin;
+    struct vkimg *fb_twin; uint64_t last_use;
     unsigned family_formats,family_closed; uint32_t pix;
     int format,content;
 } vkimg_t;
@@ -33,6 +33,7 @@ static void alias_link(vkimg_t *im) {(void)im;}
 static void alias_unlink(vkimg_t *im) {(void)im;}
 static void vk_lrz_forget(vkimg_t *im) {(void)im;}
 static void vk_tex_view_drop_all(vkimg_t *im) {(void)im;}
+int g_x_texall;static uint64_t mtl_last_fence(void) {return 0;}
 static void nvn_dirty_release(const void *mem,size_t len) {(void)mem;(void)len;}
 static void vk_defer_free_image(void *img,void *mem) {(void)mem;unsigned n=(unsigned)(uintptr_t)img;assert(n && n<=created && !retired[n]);retired[n]=1;dropped++;}
 static void vk_defer_free_image_sub(void *img,void *sub) {(void)sub;vk_defer_free_image(img,NULL);}

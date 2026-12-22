@@ -22,6 +22,7 @@ static vkpool_t g_pool[MAXPOOL]; static int g_npool, g_pool_ord[MAXPOOL]; static
 static pthread_rwlock_t g_pool_mu = PTHREAD_RWLOCK_INITIALIZER;
 static uint64_t g_set_epoch = 1, g_tex_gen, g_samp_gen, g_num_um, g_num_im, g_ubolog_key, g_tex_sseq;
 static uint64_t g_c2h[6], g_sseqh[6], g_ssboh[6]; static int g_c2fast; static int g_c2_check; static uint64_t g_c2_checked, g_c2_bad;
+static uint64_t g_tdep[4]; static int g_tvc_off, g_x_texall; int vk_tex_kept(uint64_t gen, uint64_t now, const uint64_t dep[4], int tid) { return 0; }   // (the texture lookups are stubs)
 unsigned g_tbuf_copies;   /* (gfx_vk_tex.c: per-bind texel buffer copies) */
 static int g_x_nosetmemo, g_tracing, g_var_now, g_x_nosetc, g_x_nodrvc, g_x_setverify, g_x_nodispbar, g_pb_need;
 int g_x_inflkeep;   // gfx_vk_exec.c's (vk_ubd_land reads it)
@@ -67,7 +68,7 @@ int vk_cross_buf(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off) 
 static int tex_desc_for(int st, const dmsv_bind *b, uint64_t h, VkDescriptorImageInfo *i, int storage) { abort(); }
 VkSampler vk_samp_by_id(int id) { abort(); }
 VkSampler vk_dummy_sampler(void) { abort(); }
-vkimg_t *vk_tex_by_id(int id, const view_t **v, const tex_t **t) { abort(); }
+static vkimg_t *tex_by_id(int id, const view_t **v, const tex_t **t) { abort(); }
 static int view_num(const tex_t *t, const view_t *v) { abort(); }
 VkBufferView vk_tbuf_view(const tex_t *t, int storage) { abort(); }
 VkBufferView vk_dummy_tbuf(int storage) { abort(); }

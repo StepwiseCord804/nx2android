@@ -169,6 +169,7 @@ VkImageView vk_tex_view_as(const tex_t *t, const view_t *v, int dim, int arrayed
 VkImageView vk_img_view(vkimg_t *im, VkFormat fmt, uint32_t lv, uint32_t ly, int attach);   // one level and layer of a colour image in fmt, no swizzle (a host draw's source or target); NULL if the image cannot
 VkFormat vk_int_fmt(uint32_t bytes, int sint);   // the uint (or sint) format of a texel size (1, 2, 4, 8, 16 bytes) that can be stored into; VK_FORMAT_UNDEFINED when none (gfx_vk_tex.c)
 void vk_watch(const vkimg_t *im, const char *what);   // DM_VK_WATCH (gfx_vk_exec.c)
+int vk_tex_kept(uint64_t gen, uint64_t now, const uint64_t dep[4], int tid);   // no texture change between two values of g_tex_gen can concern tid, or an ID in dep (gfx_vk_tex.c)
 vkimg_t *vk_tex_by_id(int tid, const view_t **view_out, const tex_t **tex_out);   // registered texture ID → image (NULL if none)
 VkSampler vk_samp_by_id(int sid);
 extern __thread VkFormat vk_view_fmt; extern __thread uint32_t vk_view_layers, vk_view_lv0, vk_view_nlv, vk_view_ly0; extern __thread VkImageUsageFlags vk_view_usage;   // the format, layer count, first level, level count, first layer and inherited usage of the view vk_tex_view last returned on this thread

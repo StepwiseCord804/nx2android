@@ -245,7 +245,9 @@ The Android backend's descriptor caches (`gfx_vk_exec_descriptors.inc`) find can
   - a stage set found again by its bindings (`rmemo_take`, keyed by order-free hashes of the stage's slots, the shader and its constant buffers' buffers);
   - a c2 driver segment found by the hash of its slots (`drv_shared` with `DM_VK_C2_FAST`).
 
-  `DM_VK_X_SETVERIFY=1` collects one memo hit in 64 anyway and compares it, builds every c2 segment found by hash again and compares its bytes, and logs a `[RED]` line on any difference; its `memo verify` line counts both checks. `DM_VK_X_NOSETMEMO=1` and `DM_VK_C2_FAST=0` turn the two paths off for an A/B.
+  `DM_VK_X_SETVERIFY=1` collects one memo hit in 64 (and every hit kept over a texture registration, below) anyway and compares it, builds every c2 segment found by hash again and compares its bytes, and logs a `[RED]` line on any difference; its `memo verify` line counts both checks. `DM_VK_X_NOSETMEMO=1` and `DM_VK_C2_FAST=0` turn the two paths off for an A/B.
+
+A stage set and a cached view hold within one submission, and only while the texture IDs they looked up stand. `g_tex_gen` counts the changes and `gfx_vk_tex.c` keeps the last 256 (the ID registered, or "all" when a memory pool goes or an image the open submission uses is let go); an entry made before a change is kept when none of them can be one of its IDs (`vk_tex_kept`: a 256-bit set of IDs per stage set, the exact ID per view). The same texture registered again under its ID is no change. `DM_VK_X_TEXALL=1` lets every change drop every entry, as before; `DM_LOG_FPS=1` logs the changes a frame and the sets kept over them.
 
 These hashes stay in the process: they are not persisted and do not change the Vulkan pipeline-cache identity.
 

@@ -493,6 +493,33 @@ extern uint64_t g_tex_frame;   // presents so far, for the packaged textures' la
 // last EVICT_KEEP presents go (their memory now holds another texture; one drawn again is made and filled again). Called with g_img_mu held
 enum { EVICT_KEEP = 60 };
 static uint64_t g_img_n, g_img_bytes, g_img_evicted;   // live images and their bytes, images evicted so far (vk_tex_sweep's line)
+// What the replay's caches of texture lookups (gfx_vk_exec_descriptors.inc: the view cache and the stage set memos, both of one submission) must look up again. g_tex_gen
+// counts the changes and g_tex_ev lists the last TEX_EV of them: the texture ID registered, or TEX_EV_ALL when views may have gone that the open submission's sets hold.
+// Any change used to drop every entry: a game that streams registers IDs and lets old images go all the time, and each time the replay collected again every set it still
+// had to draw with, none of which used the ID. vk_tex_kept tells an entry whether one of the changes since it was made can be its own.
+// A change is counted before it is made, under the lock its lookup takes (g_rmu, g_img_mu): a lookup that saw the old answer read g_tex_gen before the change
+enum { TEX_EV = 256 }; static const uint32_t TEX_EV_ALL = UINT32_MAX;
+uint64_t g_tex_gen = 1; static uint32_t g_tex_ev[TEX_EV]; static pthread_mutex_t g_tev_mu = PTHREAD_MUTEX_INITIALIZER;   // (a leaf lock: registrations and dropped images hold different ones)
+static void tex_changed(uint32_t tid) {
+    pthread_mutex_lock(&g_tev_mu); uint64_t g = g_tex_gen;
+    __atomic_thread_fence(__ATOMIC_RELEASE);   // (a reader that finds this entry instead of the one it replaces then sees g_tex_gen at g or later)
+    __atomic_store_n(&g_tex_ev[g % TEX_EV], tid, __ATOMIC_RELAXED); __atomic_store_n(&g_tex_gen, g + 1, __ATOMIC_RELEASE);
+    pthread_mutex_unlock(&g_tev_mu);
+}
+// 1: none of the changes from generation gen to now can have changed the lookup of texture tid or, with dep, of any ID in it (bit ID % 256). 0 also past half the list
+// (past 32 for one view), where going through them would no longer be cheap beside the lookups it saves
+int vk_tex_kept(uint64_t gen, uint64_t now, const uint64_t dep[4], int tid) {
+    if (gen > now || now - gen > (dep ? TEX_EV / 2 : 32)) return 0;
+    for (uint64_t g = gen; g < now; g++) {
+        uint32_t e = __atomic_load_n(&g_tex_ev[g % TEX_EV], __ATOMIC_RELAXED);
+        if (e == TEX_EV_ALL || (dep ? dep[e >> 6 & 3] >> (e & 63) & 1 : e == (uint32_t)tid)) return 0;
+    }
+    __atomic_thread_fence(__ATOMIC_ACQUIRE);
+    return __atomic_load_n(&g_tex_gen, __ATOMIC_RELAXED) - gen < TEX_EV;   // the oldest entry read was not being replaced meanwhile
+}
+extern int g_x_texall;   // DM_VK_X_TEXALL=1 (gfx_vk_exec_state.inc): every change drops every entry, as before
+// Whether sets of the open submission may hold a view of the image: tex_desc_for gives each image it collects the fence that submission commits with
+static int img_in_sets(const vkimg_t *im) { uint64_t f = mtl_last_fence(); return im->last_use > f || (im->bc_draw && im->bc_draw->last_use > f) || (im->fb_twin && im->fb_twin->last_use > f); }
 static void img_drop(vkimg_t *im) { if (im->bc_draw) { vkimg_t *d = im->bc_draw; vk_lrz_forget(d); vk_tex_view_drop_all(d); if (d->sub) vk_defer_free_image_sub(d->img, d->sub); else vk_defer_free_image(d->img, d->mem); free(d->bc_tex); free(d); }
     if (im->fb_twin) { vkimg_t *d = im->fb_twin; vk_tex_view_drop_all(d); if (d->sub) vk_defer_free_image_sub(d->img, d->sub); else vk_defer_free_image(d->img, d->mem); free(d); }
     vk_lrz_forget(im); if (im->lin_mem) nvn_dirty_release(im->lin_mem, im->lin_len); if (im->packaged && !im->pkg_released && im->pkg_mem) nvn_dirty_release(im->pkg_mem, im->pkg_len); g_img_n--; g_img_bytes -= im->size > 0 ? (uint64_t)im->size : 0; alias_unlink(im); vk_tex_view_drop_all(im); if (im->full) vk_defer_free_view(im->full); if (im->sub) vk_defer_free_image_sub(im->img, im->sub); else vk_defer_free_image(im->img, im->mem); free(im); }
@@ -503,7 +530,9 @@ static void evict_overlaps(uint64_t pool, int64_t off, int64_t size) {
         if (p->v[i].off >= off + size || off >= p->v[i].end || g_tex_frame - p->v[i].im->used < EVICT_KEEP) continue;
         memcpy(&ks[n++], &p->k[i], sizeof(akey));
     }
-    for (int j = 0; j < n; j++) { vkimg_t *o = nvn_hm_del(&g_by_key, &ks[j]); if (!o) continue; imgpool_del(o); img_drop(o); g_img_evicted++; }
+    for (int j = 0; j < n; j++) { vkimg_t *o = nvn_hm_del(&g_by_key, &ks[j]); if (!o) continue;
+        if (g_x_texall || img_in_sets(o)) tex_changed(TEX_EV_ALL);   // (not looked up for EVICT_KEEP presents: in no set of this submission, so its views go without a word to the caches)
+        imgpool_del(o); img_drop(o); g_img_evicted++; }
 }
 static vkimg_t *vk_tex_(const tex_t *t);
 vkimg_t *vk_tex(const tex_t *t) { extern int g_prof_on; extern uint64_t g_prof_ns[8]; struct timespec a, b; if (g_prof_on) clock_gettime(CLOCK_MONOTONIC, &a);
@@ -623,7 +652,7 @@ void vk_tex_drop_pool(const void *pool) {   // the pool is finalized: its textur
     pthread_mutex_lock(&g_img_mu);
     uint64_t key = (uint64_t)(uintptr_t)pool;
     for (const imgpool *p; (p = nvn_hm_get(&g_pool_imgs, &key));) {   // the last first; the entry goes with the last one left
-        vkimg_t *im = p->v[p->n - 1].im; nvn_hm_del(&g_by_key, &p->k[p->n - 1]); imgpool_del(im); img_drop(im);
+        vkimg_t *im = p->v[p->n - 1].im; nvn_hm_del(&g_by_key, &p->k[p->n - 1]); tex_changed(TEX_EV_ALL); imgpool_del(im); img_drop(im);   // (from a game thread: whatever the replay has looked up may be this image)
     }
     pthread_mutex_unlock(&g_img_mu);
 }
@@ -766,10 +795,9 @@ int mtl_tex_gpu_owned(uint64_t serial) { (void)serial; return 0; }
 typedef struct vview { VkImageView v; VkImageViewType type; VkFormat fmt; uint32_t lv0, nlv, ly0, nly; VkComponentMapping swz; VkImageAspectFlags aspect; int attach; VkImageUsageFlags usage; struct vview *next; } vview;   // attach: an attachment view (its usage differs from a sampling view's)
 static nvn_hmap g_views = {.klen = sizeof(vkimg_t *)};   // vkimg_t* → vview list
 static pthread_mutex_t g_view_mu = PTHREAD_MUTEX_INITIALIZER;
-extern uint64_t g_tex_gen;
-static void vk_tex_view_drop_all(vkimg_t *im) {
+static void vk_tex_view_drop_all(vkimg_t *im) {   // (the caller has told the lookup caches: tex_changed)
     pthread_mutex_lock(&g_view_mu);
-    vview *v = nvn_hm_get(&g_views, &im); g_tex_gen++;
+    vview *v = nvn_hm_get(&g_views, &im);
     while (v) { vview *n = v->next; vk_defer_free_view(v->v); free(v); v = n; }
     nvn_hm_del(&g_views, &im);
     pthread_mutex_unlock(&g_view_mu);
@@ -964,7 +992,6 @@ enum { TREG_OLD = 3 };
 typedef struct { tex_t t; view_t v; uint8_t ok, has_v; uint64_t seq; } treg_ver;
 typedef struct { treg_ver cur; treg_ver *old; } treg_t;   // old: TREG_OLD earlier versions, newest first (allocated at the first rewrite)
 static treg_t *g_treg; static int g_ntreg;
-uint64_t g_tex_gen = 1;   // changes whenever a texture ID is registered again or views go (gfx_vk_exec.c's per-submission view cache)
 uint64_t g_samp_gen = 1;  // changes whenever a sampler ID is registered with other parameters (gfx_vk_exec.c samp_cached and the descriptor set memo)
 static samp_par *g_sreg; static uint8_t *g_sreg_ok; static VkSampler *g_samp; static int g_nsreg;
 // Samplers as a bind saw them. Super Mario Odyssey hands out sampler IDs from a cache of slots and registers a slot again with other parameters while a command
@@ -985,7 +1012,10 @@ void mtl_reg_tex(int tid, const tex_t *t, const view_t *v) {
     uint64_t seq = nvn_jobs_queued();
     pthread_mutex_lock(&g_rmu);
     if (tid >= g_ntreg) { int n = tid + 1024; g_treg = realloc(g_treg, n * sizeof *g_treg); memset(g_treg + g_ntreg, 0, (n - g_ntreg) * sizeof *g_treg); g_ntreg = n; }
-    g_tex_gen++; treg_t *r = &g_treg[tid];
+    treg_t *r = &g_treg[tid];
+    // the same texture and view again: every job goes on seeing what it saw, and the versions kept for the queued ones are not used up
+    if (!g_x_texall && t && r->cur.ok && r->cur.has_v == (v != NULL) && !memcmp(&r->cur.t, t, sizeof *t) && (!v || !memcmp(&r->cur.v, v, sizeof *v))) { pthread_mutex_unlock(&g_rmu); return; }
+    tex_changed((uint32_t)tid);
     if (r->cur.ok && seq) {   // keep the one replaced for the jobs queued before this registration
         if (!r->old) r->old = calloc(TREG_OLD, sizeof *r->old);
         if (r->old) { memmove(r->old + 1, r->old, sizeof *r->old * (TREG_OLD - 1)); r->old[0] = r->cur; }

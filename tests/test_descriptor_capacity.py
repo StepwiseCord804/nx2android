@@ -88,7 +88,7 @@ static int tex_desc_for(int st, const dmsv_bind *b, uint64_t h, VkDescriptorImag
 }
 static VkSampler vk_dummy_sampler(void) { return (VkSampler)(uintptr_t)2; }
 static VkSampler vk_samp_by_id(int id) { (void)id; return VK_NULL_HANDLE; }
-static int vk_tex_by_id(int id, const view_t **v, const tex_t **t) {
+static int tex_by_id(int id, const view_t **v, const tex_t **t) {
     (void)id; (void)v; (void)t; return 0;
 }
 static int view_num(const tex_t *t, const view_t *v) { (void)t; (void)v; return 0; }
