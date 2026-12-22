@@ -42,33 +42,50 @@ int nvn_deswizzle_geom(const nvn_texdesc *d, unsigned level, unsigned layer,
     return 0;
 }
 
+// Any rectangle of a level, with one address per row: the next GOB column is one block further on, and a GOB row's four 16-byte runs lie at 0, 32, 256 and 288 (gob_off).
+// Working out each run's address took most of the time of every texture upload (a 1080p RGBA movie frame: several ms on an Odin 2's mid cores at their Standard-mode clock, MMBN
+// Legacy Collection Vol. 1's launcher). Row by row and not GOB by GOB or two rows at once, which read each 64-byte line of the storage once instead of twice: the linear side can be
+// uncached memory (vk_scratch), where whole 64-byte writes in address order matter more (measured on x86 with streaming stores: GOB by GOB up to 3 times slower, two rows at once up to a half)
+static inline void run_copy(uint8_t *restrict bl, uint8_t *restrict lin, size_t n, int to_linear) { if (to_linear) memcpy(lin, bl, n); else memcpy(bl, lin, n); }
+static inline void rect_copy(uint8_t *level, uint32_t row_bytes, uint32_t rows, unsigned th, unsigned td, uint32_t x0, uint32_t y0, uint32_t z, uint32_t wb, uint32_t hb,
+                             uint8_t *lin, size_t pitch, int to_linear) {
+    const size_t block = (size_t)512 << (th + td); const uint32_t x1 = x0 + wb;
+    for (uint32_t y = 0; y < hb; y++) {
+        uint8_t *g = level + nvn_bl_offset(x0 & ~63u, y0 + y, z, row_bytes, rows, th, td), *l = lin + (size_t)y * pitch;
+        for (uint32_t x = x0; x < x1; g += block) {
+            if (x % 64 == 0 && x1 - x >= 64) {
+                run_copy(g, l, 16, to_linear); run_copy(g + 32, l + 16, 16, to_linear); run_copy(g + 256, l + 32, 16, to_linear); run_copy(g + 288, l + 48, 16, to_linear);
+                x += 64; l += 64; continue;
+            }
+            uint32_t xn = (x | 63) + 1; if (xn > x1) xn = x1;   // a GOB column the rectangle covers in part
+            for (uint32_t n; x < xn; x += n, l += n) { n = 16 - x % 16; if (n > xn - x) n = xn - x; run_copy(g + gob_off(x, 0), l, n, to_linear); }
+        }
+    }
+}
+void nvn_bl_rect(uint8_t *level, uint32_t row_bytes, uint32_t rows, unsigned th, unsigned td, uint32_t x0, uint32_t y0, uint32_t z, uint32_t wb, uint32_t hb,
+                 uint8_t *lin, size_t pitch, int to_linear) {
+    if (to_linear) rect_copy(level, row_bytes, rows, th, td, x0, y0, z, wb, hb, lin, pitch, 1); else rect_copy(level, row_bytes, rows, th, td, x0, y0, z, wb, hb, lin, pitch, 0);
+}
+
 static int move(const nvn_texdesc *d, unsigned level, unsigned layer, uint8_t *bl, uint8_t *lin, size_t pitch, int to_linear) {
     uint32_t row_bytes, rows, slices, bpb; uint64_t base; unsigned th, td;
     if (nvn_deswizzle_geom(d, level, layer, &row_bytes, &rows, &slices, &base, &th, &td, &bpb)) return -1;
     if (pitch < row_bytes) return -1;
     bl += base; uint32_t lb = nvn_tex_level_gobs(d, level) * 64;   // the row as laid out (padded in a sparse texture's tiled levels)
     if (lb < row_bytes) lb = row_bytes;
-    static int fast = -1; if (fast < 0) { const char *e = getenv("DM_MOVIE_FAST"); fast = e && !strcmp(e, "1"); }
-    for (uint32_t z = 0; z < slices; z++)
+    // DM_NVN_BL_FAST=0 (start-up): address by address, as before, to compare the time
+    static int fast = -1; if (fast < 0) { const char *e = getenv("DM_NVN_BL_FAST"); fast = !(e && *e == '0'); }
+    for (uint32_t z = 0; z < slices; z++) {
+        if (fast) { nvn_bl_rect(bl, lb, rows, th, td, 0, 0, z, row_bytes, rows, lin + (size_t)z * rows * pitch, pitch, to_linear); continue; }
         for (uint32_t y = 0; y < rows; y++) {
             uint8_t *row = lin + ((size_t)z * rows + y) * pitch;
-            // whole GOBs first: one address per row, the next GOB one block further on, a GOB row's four 16-byte runs at 0, 32, 256 and 288 (gob_off). Address by
-            // address, a 1080p RGBA movie frame took several ms per upload on an Odin 2's mid cores at their Standard-mode clock (MMBN Legacy Collection Vol. 1's launcher).
-            // Only under DM_MOVIE_FAST=1 (that game's profile)
-            uint32_t x = 0, whole = fast ? row_bytes & ~63u : 0;
-            if (whole) {
-                size_t blk = (size_t)512 << (th + td); uint8_t *p = bl + nvn_bl_offset(0, y, z, lb, rows, th, td), *l = row;
-                for (; x < whole; x += 64, p += blk, l += 64) {
-                    if (to_linear) { memcpy(l, p, 16); memcpy(l + 16, p + 32, 16); memcpy(l + 32, p + 256, 16); memcpy(l + 48, p + 288, 16); }
-                    else { memcpy(p, l, 16); memcpy(p + 32, l + 16, 16); memcpy(p + 256, l + 32, 16); memcpy(p + 288, l + 48, 16); }
-                }
-            }
-            for (; x < row_bytes; x += 16) {             // 16-byte segments: 16 bytes are contiguous within a GOB, and 16 divides all block widths
+            for (uint32_t x = 0; x < row_bytes; x += 16) {   // 16-byte segments: 16 bytes are contiguous within a GOB, and 16 divides all block widths
                 uint32_t n = row_bytes - x < 16 ? row_bytes - x : 16;
                 uint8_t *p = bl + nvn_bl_offset(x, y, z, lb, rows, th, td);
                 if (to_linear) memcpy(row + x, p, n); else memcpy(p, row + x, n);
             }
         }
+    }
     return 0;
 }
 

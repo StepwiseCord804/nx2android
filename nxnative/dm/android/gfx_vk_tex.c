@@ -360,8 +360,13 @@ static int sparse_tex(const tex_t *t) { return t->pool && nvn_sparse_pool(t->poo
 uint64_t g_pkg_n, g_pkg_bytes, g_pkg_ns;   // packaged texture uploads: count, bytes, CPU time (the replay's per-frame line)
 static uint64_t g_pkg_raced;   // uploads during which the game wrote the texture (vk_tex_sweep's line)
 static size_t pkg_upload_(vkimg_t *im, const tex_t *t, const vkfmt_t *f, int track_writes, const uint64_t *since);
-static uint64_t pkg_hash(const uint8_t *m, size_t n) {   // FNV-1a over 8-byte words
-    uint64_t h = 1469598103934665603ull; size_t i = 0;
+// FNV-1a over 8-byte words, in four lanes folded at the end: in one, each word waits for the multiplication of the word before it, and the hash took about as long as the deswizzle (x86).
+// A changed word always changes its lane, and a changed lane the result. Compared only with hashes of the same run
+static uint64_t pkg_hash(const uint8_t *m, size_t n) {
+    uint64_t h = 1469598103934665603ull, a = h, b = h, c = h, d = h; size_t i = 0;
+    for (; i + 32 <= n; i += 32) { uint64_t w[4]; memcpy(w, m + i, 32);
+        a = (a ^ w[0]) * 1099511628211ull; b = (b ^ w[1]) * 1099511628211ull; c = (c ^ w[2]) * 1099511628211ull; d = (d ^ w[3]) * 1099511628211ull; }
+    h = (h ^ a) * 1099511628211ull; h = (h ^ b) * 1099511628211ull; h = (h ^ c) * 1099511628211ull; h = (h ^ d) * 1099511628211ull;
     for (; i + 8 <= n; i += 8) { uint64_t w; memcpy(&w, m + i, 8); h = (h ^ w) * 1099511628211ull; }
     for (; i < n; i++) h = (h ^ m[i]) * 1099511628211ull;
     return h;

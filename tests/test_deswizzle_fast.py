@@ -1,4 +1,5 @@
-"""DM_MOVIE_FAST's whole-GOB copies (nvn_deswizzle.c move, hle_nvn.c write_region_bl) against nvn_bl_offset, byte by byte, on random geometries."""
+"""The block-linear copies (nvn_deswizzle.c nvn_bl_rect and move, hle_nvn.c write_region_bl) against nvn_bl_offset, byte by byte, on random geometries,
+and gfx_vk_tex.c pkg_hash, which sees every changed byte."""
 from pathlib import Path
 import os
 import shutil
@@ -6,16 +7,13 @@ import subprocess
 import tempfile
 import unittest
 
-import host_cc
+import sys; sys.path.insert(0, str(Path(__file__).resolve().parent))
+import csrc  # noqa: E402
+import host_cc  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 TEX = ROOT / 'nxnative/dm/gfx/tex'
 NVN = ROOT / 'nxnative/dm/gfx/nvn'
-
-
-def function(text, signature):
-    at = text.index(signature)
-    return text[at:text.index('\n}', at) + 2] + '\n'
 
 
 HARNESS = r'''
@@ -29,13 +27,14 @@ HARNESS = r'''
 typedef struct { nvn_texdesc d; uint8_t *mem; } tex_t;   // the fields write_region_bl reads
 typedef struct { int xoffset, yoffset, zoffset, width, height, depth; } NVNcopyRegion;
 @WRITE_REGION_BL@
+@PKG_HASH@
 static uint32_t seed;
 static uint32_t rnd(void) { seed = seed * 1664525u + 1013904223u; return seed >> 8; }
 static uint32_t pick(uint32_t lo, uint32_t hi) { return lo + rnd() % (hi - lo + 1); }
 #define FAIL(...) do { fprintf(stderr, __VA_ARGS__); fputc(10, stderr); exit(1); } while (0)
 
 static const int fmts[] = { 0x01, 0x0D, 0x25, 0x29, 0x2E };   // R8, RG8, RGBA8, RGBA16F, RGBA32F: 1 to 16 bytes per texel
-static unsigned seen_th, seen_td, seen_tail, seen_whole, seen_region_fast, seen_region_slow;
+static unsigned seen_th, seen_td, seen_tail, seen_whole, seen_region_fast, seen_region_slow, seen_partial;
 
 // The storage nvn_bl_offset says a write leaves: every byte of the level at its own address, the rest as before
 static void expect_level(uint8_t *st, const nvn_texdesc *d, unsigned l, unsigned layer, const uint8_t *lin, size_t pitch) {
@@ -77,7 +76,21 @@ static void geometry(int n) {
             if (memcmp(back + o, lin + o, rb)) FAIL("geometry %d: deswizzle level %u layer %u row %u slice %u differs", n, l, layer, y, z);
             for (size_t x = rb; x < pitch; x++) if (back[o + x] != 0xCD) FAIL("geometry %d: deswizzle wrote past the row", n);
         }
-        free(lin); free(back);
+        // nvn_bl_rect on any rectangle of any slice, out and back in: nothing outside it is read into the copy or written
+        uint32_t x0 = rnd() % rb, wb = pick(1, rb - x0), y0 = rnd() % rows, hb = pick(1, rows - y0), z0 = rnd() % sl, lb = nvn_tex_level_gobs(&d, l) * 64;
+        if (lb < rb) lb = rb;
+        size_t rp = wb + pick(0, 70), rn = rp * hb; uint8_t *rect = malloc(rn); assert(rect); memset(rect, 0xCD, rn);
+        nvn_bl_rect(st + base, lb, rows, th, td, x0, y0, z0, wb, hb, rect, rp, 1);
+        for (uint32_t y = 0; y < hb; y++) for (size_t x = 0; x < rp; x++) {
+            uint8_t e = x < wb ? want[base + nvn_bl_offset(x0 + (uint32_t)x, y0 + y, z0, lb, rows, th, td)] : 0xCD;
+            if (rect[y * rp + x] != e) FAIL("geometry %d: nvn_bl_rect out of %u+%u, %u+%u, slice %u differs", n, x0, wb, y0, hb, z0);
+        }
+        for (size_t i = 0; i < rn; i++) rect[i] = (uint8_t)rnd();
+        nvn_bl_rect(st + base, lb, rows, th, td, x0, y0, z0, wb, hb, rect, rp, 0);
+        for (uint32_t y = 0; y < hb; y++) for (uint32_t x = 0; x < wb; x++) want[base + nvn_bl_offset(x0 + x, y0 + y, z0, lb, rows, th, td)] = rect[y * rp + x];
+        if (memcmp(st, want, L.size + guard)) FAIL("geometry %d: nvn_bl_rect into %u+%u, %u+%u, slice %u differs", n, x0, wb, y0, hb, z0);
+        if (x0 % 64 && x0 / 64 != (x0 + wb - 1) / 64) seen_partial++;
+        free(rect); free(lin); free(back);
     }
     if (target == 1) {   // write_region_bl: 2D only (write_texels sends 3D textures the whole-level way)
         tex_t t = { d, st };
@@ -86,7 +99,7 @@ static void geometry(int n) {
             uint32_t rb, rows, sl, gbpb; uint64_t base; unsigned th, td;
             assert(!nvn_deswizzle_geom(&d, l, layer, &rb, &rows, &sl, &base, &th, &td, &gbpb));
             uint32_t texels = rb / (uint32_t)bpb, gob = 64 / (uint32_t)bpb, x0, wt;
-            if (k % 2 && texels >= gob) {   // whole GOB columns: the fast path
+            if (k % 2 && texels >= gob) {   // whole GOB columns
                 uint32_t cols = texels / gob, c0 = rnd() % cols; x0 = c0 * gob; wt = pick(1, cols - c0) * gob;
             } else { x0 = rnd() % texels; wt = pick(1, texels - x0); }
             uint32_t y0 = rnd() % rows, ht = pick(1, rows - y0);
@@ -108,12 +121,18 @@ static void geometry(int n) {
     free(st); free(want);
 }
 
+static void hashes(void) {   // every length's tail, and one bit changed anywhere
+    uint8_t m[200]; for (int i = 0; i < 200; i++) m[i] = (uint8_t)rnd();
+    for (size_t n = 1; n <= 200; n++) { uint64_t h = pkg_hash(m, n); if (h != pkg_hash(m, n)) FAIL("pkg_hash is not a function of the bytes");
+        for (size_t i = 0; i < n; i++) { uint8_t b = (uint8_t)(1u << rnd() % 8); m[i] ^= b; if (pkg_hash(m, n) == h) FAIL("pkg_hash misses byte %zu of %zu", i, n); m[i] ^= b; } }
+}
+
 int main(int argc, char **argv) {
-    assert(argc == 3); seed = (uint32_t)strtoul(argv[1], 0, 10); int count = atoi(argv[2]);
+    assert(argc == 3); seed = (uint32_t)strtoul(argv[1], 0, 10); int count = atoi(argv[2]); hashes();
     for (int n = 0; n < count; n++) geometry(n);
     // the geometries must reach what the review asked for: rows wider than 64 bytes with a tail, whole-GOB rows, several block heights and depths
     printf("tileH %#x tileD %#x tail %u whole %u region fast %u slow %u\n", seen_th, seen_td, seen_tail, seen_whole, seen_region_fast, seen_region_slow);
-    return !(seen_tail && seen_whole && __builtin_popcount(seen_th) >= 4 && __builtin_popcount(seen_td) >= 3 && seen_region_fast && seen_region_slow);
+    return !(seen_tail && seen_whole && __builtin_popcount(seen_th) >= 4 && __builtin_popcount(seen_td) >= 3 && seen_region_fast && seen_region_slow && seen_partial);
 }
 '''
 
@@ -126,7 +145,8 @@ class DeswizzleFast(unittest.TestCase):
         cls.addClassCleanup(cls.tmp.cleanup)
         hle = (NVN / 'hle_nvn.c').read_text(encoding='utf-8')
         c = Path(cls.tmp.name) / 'harness.c'
-        c.write_text(HARNESS.replace('@WRITE_REGION_BL@', function(hle, 'static int write_region_bl(')), encoding='utf-8')
+        c.write_text(HARNESS.replace('@WRITE_REGION_BL@', csrc.function(hle, 'static int write_region_bl('))
+                     .replace('@PKG_HASH@', csrc.function(csrc.read('nxnative/dm/android/gfx_vk_tex.c'), 'static uint64_t pkg_hash(')), encoding='utf-8')
         cls.binary = c.with_suffix('.exe' if os.name == 'nt' else '')
         # UBSan where the compiler links it (not the Windows runner's MinGW): the fast paths' pointer steps stay in bounds
         sanitize = ['-fsanitize=undefined', '-fno-sanitize-recover=all'] if host_cc.ubsan() else []
@@ -134,20 +154,18 @@ class DeswizzleFast(unittest.TestCase):
                         str(c), str(TEX / 'nvn_deswizzle.c'), str(NVN / 'nvn_tex.c'), '-o', str(cls.binary)],
                        check=True, capture_output=True, text=True)
 
-    def run_harness(self, fast, seed, count):
-        env = {k: v for k, v in os.environ.items() if k != 'DM_MOVIE_FAST'}
-        if fast:
-            env['DM_MOVIE_FAST'] = '1'   # read once per process: set before the first call
-        r = subprocess.run([str(self.binary), str(seed), str(count)], capture_output=True, text=True, env=env, timeout=300)
+    def run_harness(self, seed, count, **env):   # DM_NVN_BL_FAST is read once per process
+        e = {k: v for k, v in os.environ.items() if k != 'DM_NVN_BL_FAST'}; e.update(env)
+        r = subprocess.run([str(self.binary), str(seed), str(count)], capture_output=True, text=True, env=e, timeout=300)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
-    def test_movie_fast_matches_bl_offset(self):
+    def test_default_matches_bl_offset(self):
         for seed in (1, 2, 3, 4):
             with self.subTest(seed=seed):
-                self.run_harness(True, seed, 150)
+                self.run_harness(seed, 150)
 
     def test_address_by_address_matches_bl_offset(self):
-        self.run_harness(False, 5, 150)
+        self.run_harness(5, 150, DM_NVN_BL_FAST='0')
 
 
 if __name__ == '__main__':
