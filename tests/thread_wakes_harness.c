@@ -70,6 +70,25 @@ static void w_cond(uint64_t i) { glock(&M); gwait(&C, &M, -1); g_order[g_norder+
 static void w_addr(uint64_t i) { (void)i; CHECK(!svc(0x34, (uint64_t)&A, 2, 0, (uint64_t)-1)); }
 static void w_event(uint64_t i) { (void)i; uint32_t hs[1] = {g_evr}; uint64_t r[31] = {0, (uint64_t)hs, 1, (uint64_t)-1}; svc_thread(0x18, r); CHECK(!r[0]); }
 static void w_none(uint64_t i) { (void)i; }
+// Waiters stand in lists by the word they wait on: a wake passes only the threads of its own list, and one that shares it (another word, another wait kind) stays asleep
+static uint32_t g_words[4096]; static _Atomic int g_woken; static gmtx PM[48]; static gcv PC[48];
+static void w_park(uint64_t i) { glock(&PM[i]); gwait(&PC[i], &PM[i], -1); g_woken++; gunlock(&PM[i]); }
+static void w_word(uint64_t a) { CHECK(!svc(0x34, a, 2, 0, (uint64_t)-1)); g_woken++; }
+static int list_len(int kind, uint64_t a) { int n = 0; G_lock(); for (thr_t *t = *wq_of(kind, a); t; t = t->next) { CHECK(*t->link == t); n++; } pthread_mutex_unlock(&G); return n; }
+static void woken(int n) { uint64_t t0 = now_ns(); while (g_woken < n) { CHECK(now_ns() - t0 < 10000000000ull); usleep(200); } usleep(20000); CHECK(g_woken == n); }
+static void lists(void) {
+    uint32_t h[48], x[3]; for (int i = 0; i < 48; i++) h[i] = gthread(w_park, (uint64_t)i, 44);
+    until_waiting(2, 48); int all = 0, top = 0; for (int i = 0; i < NWQ + 1; i++) { int n = 0; for (thr_t *t = g_wq[i]; t; t = t->next) n++; all += n; if (n > top) top = n; }
+    fprintf(stderr, "48 parked threads: the longest list has %d\n", top); CHECK(all == 48 && top <= 12);
+    // two words of one list, and the second again as a condition variable's key (a signal of the wrong kind)
+    uint64_t a = (uint64_t)&g_words[0], b = 0; for (int i = 1; i < 4096 && !b; i++) if (wq_of(3, (uint64_t)&g_words[i]) == wq_of(3, a)) b = (uint64_t)&g_words[i];
+    CHECK(b); int before = list_len(3, a);
+    x[0] = gthread(w_word, a, 44); x[1] = gthread(w_word, b, 44); x[2] = gthread(w_word, a, 44); until_waiting(3, 3); CHECK(list_len(3, a) == before + 3);
+    svc(0x1D, b, 0, 0, 0); svc(0x1B, b, 0, 0, 0); woken(0); svc(0x35, b, 0, 0, 1); woken(1); join_close(x[1]); CHECK(list_len(3, a) == before + 2);
+    svc(0x35, a, 0, 0, 0); woken(3); join_close(x[0]); join_close(x[2]); CHECK(list_len(3, a) == before);
+    for (int i = 47; i >= 0; i--) { gwake(&PC[i], 1); join_close(h[i]); }
+    for (int i = 0; i < NWQ + 1; i++) CHECK(!g_wq[i]);
+}
 #define NW 9   // more than MAX_WK: the wakes past it are signalled under G
 static void wakes(void) {
     uint32_t h[NW];
@@ -91,6 +110,7 @@ static void wakes(void) {
     for (int i = 0; i < 6; i++) { h[i] = gthread(w_cond, (uint64_t)i, prio[i]); until_waiting(2, i + 1); }
     glock(&M); gwake(&C, 0); gunlock(&M); for (int i = 0; i < 6; i++) join_close(h[i]);
     for (int i = 0; i < 6; i++) CHECK(g_order[i] == want[i]);
+    lists();
     // an exited thread's object stays one (a late signal may still reach it) and is used again, cleared
     h[0] = gthread(w_none, 0, 44); G_lock(); thr_t *t = h_get(h[0], O_THREAD); G_unlock(); join_close(h[0]);
     int pooled = 0; G_lock(); for (thr_t *p = g_thr_pool; p; p = p->all) pooled |= p == t; G_unlock(); CHECK(pooled);
