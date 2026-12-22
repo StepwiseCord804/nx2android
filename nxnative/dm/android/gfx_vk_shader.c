@@ -254,6 +254,43 @@ static uint32_t *spv_unorm_trunc(const uint32_t *w, uint32_t nw, uint32_t *onw, 
     if (o) { o[3] = bound; *onw = no; *sites = nt + nf; }
     free(kind); return o;
 }
+// The exporter (dm/android/tools/spv_precise.py) writes each FMin / FMax / FClamp as NMin / NMax / NClamp of operands that an OpIsNan and an OpSelect made numbers
+// first: x = isnan(x) ? y : x. The NaN-aware forms choose the number by themselves (their definition in GLSL.std.450), so the guard repeats them; it was written
+// for a signalling NaN in a software Vulkan driver. Every saturate of a translated shader carries one: a compare and a select, and Mesa's compiler can no longer
+// fold the saturate into the instruction before it. Turnip's compiler, for the Adreno 830, on translated test shaders: a tone-mapping pass 122 → 92
+// instructions, a lit material 239 → 189. Where the driver's NMin / NMax / NClamp are known good (not VQ_NAN_GUARD) the operands go in as they are.
+// A guard is dropped only when its other value is exactly what the instruction gives for a NaN there: the other operand of NMin / NMax, the lower bound of NClamp's
+// first. In place: → the new length in words, *sites = operands changed; the compare and the select go too when nothing else reads them
+static uint32_t spv_nan_guards(uint32_t *w, uint32_t nw, uint32_t *sites) {
+    uint32_t bound = w[3], glsl = 0; *sites = 0;
+    for (uint32_t i = 5; i < nw; i += w[i] >> 16) { uint32_t k = w[i] >> 16; if (!k || i + k > nw) return nw;
+        if ((w[i] & 0xffff) == 11 && k >= 6 && !memcmp(&w[i + 2], "GLSL.std.450", 13)) glsl = w[i + 1]; }   // OpExtInstImport
+    uint32_t *def = glsl ? calloc(bound, 2 * sizeof *def) : NULL;   // where an id's OpIsNan or guard select is (an id is defined before its uses)
+    if (!def) return nw;
+    uint32_t *use = def + bound;
+    #define GUARD(x) ((x) < bound && def[x] && (w[def[x]] & 0xffff) == 169)
+    for (uint32_t i = 5; i < nw; i += w[i] >> 16) { uint32_t k = w[i] >> 16, op = w[i] & 0xffff;
+        if (op == 156 && k == 4 && w[i + 2] < bound) def[w[i + 2]] = i;   // OpIsNan
+        else if (op == 169 && k == 6 && w[i + 2] < bound && w[i + 3] < bound) {   // OpSelect isnan(x) ? y : x
+            uint32_t c = def[w[i + 3]]; if (c && (w[c] & 0xffff) == 156 && w[c + 3] == w[i + 5]) def[w[i + 2]] = i; }
+        else if (op == 12 && k >= 5 && w[i + 3] == glsl && ((k == 7 && (w[i + 4] == 79 || w[i + 4] == 80)) || (k == 8 && w[i + 4] == 81))) {   // OpExtInst NMin, NMax, NClamp
+            uint32_t *a = &w[i + 5], *b = &w[i + 6]; int ga = GUARD(*a), gb = k == 7 && GUARD(*b);
+            uint32_t ra = ga ? w[def[*a] + 5] : *a, rb = gb ? w[def[*b] + 5] : *b;
+            if ((ga || gb) && (!ga || w[def[*a] + 4] == rb) && (!gb || w[def[*b] + 4] == ra)) { *a = ra; *b = rb; *sites += (uint32_t)(ga + gb); } } }
+    #undef GUARD
+    uint32_t o = nw;
+    if (*sites) {
+        // Every word equal to an id counts as a use of it, literals too: at worst a dead guard stays for the driver to drop
+        for (uint32_t i = 5; i < nw; i += w[i] >> 16) for (uint32_t j = 1; j < w[i] >> 16; j++) if (w[i + j] < bound) use[w[i + j]]++;
+        for (int kind = 169; kind; kind = kind == 169 ? 156 : 0)   // the selects first: they are what reads the compares
+            for (uint32_t x = 0; x < bound; x++) if (def[x] && (w[def[x]] & 0xffff) == (uint32_t)kind && use[x] == 1) {
+                uint32_t i = def[x]; for (uint32_t j = 1; j < w[i] >> 16; j++) if (w[i + j] < bound) use[w[i + j]]--;
+                w[i] &= 0xffff0000u; }   // OpNop's number with the old length: taken out below
+        o = 5;
+        for (uint32_t i = 5; i < nw;) { uint32_t k = w[i] >> 16; if (!(w[i] & 0xffff) && k > 1) { i += k; continue; } memmove(&w[o], &w[i], (size_t)k * 4); o += k; i += k; }
+    }
+    free(def); return o;
+}
 // A vertex or tessellation evaluation shader may write ViewportIndex with the translator's capability (ShaderViewportIndexLayerEXT) only where the device has
 // VK_EXT_shader_viewport_index_layer; the translator writes it wherever Maxwell's shader does. Super Smash Bros. Ultimate's last draw of every frame, its copy into the window texture
 // (vertex shader 5d5d42775abf6b19), stores InstanceIndex − BaseInstance (0) there, and the PowerVR CXTP-48-1536 (Pixel 11 Pro), which lacks the feature, drew
@@ -510,6 +547,8 @@ static vkshader_t *vk_shader_q(uint64_t key, int stage, int quiet) {
           else if (op == 12 && n >= 5 && glsl && w[i + 3] == glsl) { uint32_t *x = &w[i + 4];   // OpExtInst: FMin 37 → NMin 79, FMax 40 → NMax 80, FClamp 43 → NClamp 81
               if (*x == 37) *x = 79; else if (*x == 40) *x = 80; else if (*x == 43) *x = 81; }
           i += n; } }
+    if (!vk_quirk(VQ_NAN_GUARD)) { uint32_t sites = 0; nw = spv_nan_guards(w, nw, &sites);
+        if (sites) { static uint64_t mods, total; mods++; total += sites; if (!(mods & (mods - 1))) VKLOG("shaders: %llu NaN guards before min / max / clamp dropped in %llu shaders (quirk nan_guard off)", (unsigned long long)total, (unsigned long long)mods); } }
     if (vk_quirk(VQ_S2F_MASK)) { uint32_t n2 = 0, sites = 0, *w2 = spv_s2f_mask(w, nw, &n2, &sites);
         if (w2) { free(w); w = w2; nw = n2; static int said; if (!said++) VKLOG("shaders: float(select(b, -1, 0)) rewritten as a float select (quirk s2f_mask; shader %016llx: %u)", (unsigned long long)key, sites); } }
     if (vk_quirk(VQ_UNORM_TRUNC)) { uint32_t n2 = 0, sites = 0, *w2 = spv_unorm_trunc(w, nw, &n2, &sites);

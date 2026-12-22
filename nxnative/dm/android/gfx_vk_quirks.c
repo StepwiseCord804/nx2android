@@ -14,6 +14,7 @@ static int adreno(const vk_gpu *g) { return g->vendor == VENDOR_QUALCOMM; }   //
 static int mali(const vk_gpu *g) { return g->vendor == VENDOR_ARM; }
 static int turnip(const vk_gpu *g) { return g->driver == VK_DRIVER_ID_MESA_TURNIP; }
 static int powervr(const vk_gpu *g) { return g->vendor == VENDOR_IMG; }
+static int not_adreno(const vk_gpu *g) { return !adreno(g); }
 
 static const struct {
     enum vk_quirk q; const char *name, *setting; int (*match)(const vk_gpu *); const char *why;
@@ -59,6 +60,11 @@ static const struct {
     // 01003AF0200B0000). Read in Mesa 24.3 to 26.2.3; 26.3.0 polls the timestamp instead. A fence has no such lock, so every version takes the ring: a build's name does not tell its code
     {VQ_FENCE_RING, "fence_ring", "DM_VK_QUIRK_FENCE_RING", turnip,
      "a submission that signals a timeline semaphore waits in vkQueueSubmit for the ones before it: submissions signal fences"},
+    // The Vulkan conformance tests let NClamp of a NaN give either bound and NMax of one give NaN, so a driver may get them wrong and still pass; Maxwell gives the
+    // number. On Adreno the plain NMin / NMax / NClamp were checked before the exporter wrote its guards (Xenoblade Chronicles 3's fur: gfx_vk_shader.c
+    // DM_VK_NAN_MINMAX), and Mesa's compiler keeps their NaN result. Add a GPU to those without this row once a device shows the same picture with it off
+    {VQ_NAN_GUARD, "nan_guard", "DM_VK_QUIRK_NAN_GUARD", not_adreno,
+     "NMin / NMax / NClamp of a NaN not checked on this GPU: the exporter's isnan selects before them stay in the shaders"},
 };
 _Static_assert(sizeof ROWS / sizeof *ROWS == VQ_COUNT, "one row a quirk");
 
