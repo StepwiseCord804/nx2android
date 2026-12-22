@@ -99,8 +99,6 @@ A game whose profile lists the shared font titles (`0100000000000811` and `01000
 
 A game slowed by its draw calls in busy scenes: tick **Multithread replay** on the Port tab (`--mt-replay`). The game's Vulkan commands are then recorded on a thread of their own. It stays on until you port the game again without it.
 
-A game that does not keep 60 fps on your device: tick **30 fps** on the Port tab (`--fps30`). A game whose profile runs it at 60 is then held at 30, which is steadier and cooler.
-
 When **Show gamepad** is enabled, using a controller hides the on-screen controls. Touch the screen to bring them back. The draggable menu button stays available even with **Show gamepad** off.
 
 To play without the on-screen menu button, tick **No menu button** on the Port tab (`--no-menu-button`). The button is then not drawn and its corner of the screen goes to the game. Open the pause menu with the Back gesture or key, or with a controller's Home or Menu key. The layout editor shows the button darkened, and a second screen's gamepad keeps it. It stays hidden until you port the game again without the option.
