@@ -280,14 +280,28 @@ def site_br_call(ins):
 def site_sysreg_read(ins, kind):
     """mrs xN, tpidr_el0 / tpidrro_el0 → xN = thread slot value."""
     N = ins.bytes[0] & 31
+    if N == 18: return site_slot_copy(ins, kind, 'K18')
     tmp = 16 if N != 16 else 17
     start = here()
     emit(STUR(tmp, 31, -16)); emit_tp(N); emit_slot_addr(N, tmp, kind); emit(LDRX(N, N)); emit(LDUR(tmp, 31, -16))   # tmp is saved by borrowing the red zone
     emit(B(here(), ins.address + 4))
     return start
 
+def site_slot_copy(ins, src, dst):
+    """mrs x18, tpidr_el0 / tpidrro_el0 (src → K18) and msr tpidr_el0, x18 (K18 → KTLS): the guest's x18 is the K18 slot, never the machine register, so the value goes from one
+    slot to the other through two borrowed registers. The value waits in the red zone while the second slot's address is made, which needs both. Football Manager 2024 Touch 1.0.1
+    reads a thread-local variable at the end of a season with mrs x18, tpidr_el0; ldr w?, [x18, x0] (main+0x3e333c8): the read used to load the thread pointer into the machine's
+    x18 (on Android bionic's shadow call stack pointer), and the load after it took the K18 slot's old value as its base and faulted (GitHub issue #176)"""
+    S, T = pick(set())
+    start = here()
+    emit(STP(S, T, 31, -16)); emit_tp(T); emit_slot_addr(T, S, src); emit(LDRX(S, T)); emit(STUR(S, 31, -24))
+    emit_tp(T); emit_slot_addr(T, S, dst); emit(LDUR(S, 31, -24)); emit(STRX(S, T))
+    emit(LDP(S, T, 31, -16)); emit(B(here(), ins.address + 4))
+    return start
+
 def site_tpidr_write(ins):
     N = struct.unpack('<I', ins.bytes)[0] & 31
+    if N == 18: return site_slot_copy(ins, 'K18', 'KTLS')
     (T,) = pick({N}, 1)
     start = here()
     emit(0xF81F0000 | (31 << 5) | T)           # stur xT,[sp,#-16]
@@ -709,6 +723,72 @@ def jump_adr_offsets(insl, j):
         ok = [tb for tb in table_cands(insl, tb_reg) if (t := targets(tb)) and all(fa <= x < fb and x % 4 == 0 for x in t)]
         return targets(ok[0]) if len(ok) == 1 else None
     return None
+def jump_mask_offsets(insl, j):
+    """Offset table whose bounds check masks the index, complements it, tests the mask with tst, and branches out with b.eq (Rabi-Ribi main+0x446f0c):
+    and x27,x10,#7 earlier; mvn w18,w10; tst w18,#7; b.eq past br; ldrsw x18,[x16,x27,lsl #2]; add x18,x18,x16; br x18.
+    Because b.eq takes (src & mask) == mask past the dispatch, the table holds n = mask entries (0..mask-1) with mask = 2^k-1; every target must lie in the function.
+    Tried only as the last fallback right before asserting on an unresolved jump table."""
+    def rnum(name): return {'lr': 30, 'fp': 29}.get(name, num(name))
+    ctx = insl[max(0, j - 16):j]
+    add = next((p for p in reversed(ctx) if p.mnemonic == 'add' and re.fullmatch(r'x18, x\d+, x\d+', p.op_str)), None)
+    if not add: return None
+    ops = add.op_str.split(', ')[1:]
+    ld = None
+    for t, rb in (ops, ops[::-1]):
+        cand = next((p for p in reversed(ctx) if p.mnemonic == 'ldrsw' and re.fullmatch(rf'{t}, \[{rb}, x(\d+), lsl #2\]', p.op_str)), None)
+        if cand: ld = (cand, t, rb); break
+    if not ld: return None
+    ld_ins, t, rb = ld
+    ix = int(re.fullmatch(rf'{t}, \[{rb}, x(\d+), lsl #2\]', ld_ins.op_str).group(1))
+    k = insl.index(ld_ins)
+    win0 = max(0, k - 128)
+    and_pos = mask = src_num = None
+    for idx_rel in range(k - 1, win0 - 1, -1):   # the index's mask, e.g. and x27, x10, #7; any write to x<ix> or w<ix> stops the walk
+        p = insl[idx_rel]
+        _, w = p.regs_access()
+        if not any(rnum(p.reg_name(r)) == ix for r in w): continue
+        m = re.fullmatch(rf'[xw]{ix}, ([xw]\d+), #(0x[0-9a-f]+|\d+)', p.op_str) if p.mnemonic == 'and' else None
+        if m:
+            mask = int(m.group(2), 0)
+            src_num = rnum(m.group(1))
+            and_pos = idx_rel
+        break
+    if mask is None or mask <= 0 or (mask & (mask + 1)): return None   # only 2^k-1, k >= 1
+    br_addr = insl[j].address
+    guarded = False
+    for ti in range(k - 1, and_pos, -1):
+        pt = insl[ti]
+        m = re.fullmatch(r'([xw]\d+), #(0x[0-9a-f]+|\d+)', pt.op_str) if pt.mnemonic == 'tst' else None
+        if not m or int(m.group(2), 0) != mask or ti + 1 >= k: continue
+        beq = insl[ti + 1]
+        if beq.mnemonic != 'b.eq': continue
+        bt = beq.operands[-1].imm
+        if beq.address <= bt <= br_addr: continue   # must branch away from the dispatch, not into it
+        tnum = rnum(m.group(1))
+        mvn_src = None
+        for mi in range(ti - 1, and_pos, -1):
+            pm = insl[mi]
+            _, mw = pm.regs_access()
+            if not any(rnum(pm.reg_name(r)) == tnum for r in mw): continue
+            mm = re.fullmatch(rf'[xw]{tnum}, ([xw]\d+)', pm.op_str) if pm.mnemonic == 'mvn' else None
+            if mm: mvn_src = (mi, rnum(mm.group(1)))
+            break
+        if mvn_src is None: continue
+        mi, snum = mvn_src
+        if snum == ix:
+            guarded = True; break
+        if snum == src_num:
+            # src must not be overwritten between the `and` and `mvn` instructions
+            clobbered = any(any(rnum(insl[ci].reg_name(r)) == src_num for r in insl[ci].regs_access()[1]) for ci in range(and_pos + 1, mi))
+            if not clobbered:
+                guarded = True; break
+    if not guarded: return None
+    n = mask   # b.eq takes index == mask past the table, so valid entries are 0..mask-1
+    tb = table_base(insl, k, rb)
+    if tb is None or tb < 0 or tb + 4 * n > len(IMG): return None
+    tgt = [tb + struct.unpack_from('<i', IMG, tb + 4 * i)[0] for i in range(n)]
+    fa, fb = insl[0].address, insl[-1].address + 4
+    return tgt if all(fa <= x < fb and x % 4 == 0 for x in tgt) else None
 def table_cands(insl, rb):
     """Every address an adrp rb + add rb,rb,#lo pair in the function builds, sorted"""
     cands = set()
@@ -958,6 +1038,7 @@ for pi, (fa, fb) in enumerate(funcs):
                 if not tgt and tail_call_proven(insl, j): tailcalls.add(ins.address); continue
                 if not tgt: tgt = jump_offsets(insl, j, back=32)   # the form spread over more than 16 instructions (Mega Man 11), checked strictly, after every other form
                 if not tgt: tgt = jump_offsets(insl, j, copy_first=True, far_base=True, back=32)
+                if not tgt: tgt = jump_mask_offsets(insl, j)
                 assert tgt, f'jump table {ins.address:x}'
                 tabjumps[ins.address] = tgt; continue
             jumps[ins.address] = (base, width)

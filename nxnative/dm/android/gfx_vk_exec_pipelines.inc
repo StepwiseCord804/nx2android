@@ -17,17 +17,26 @@ static void bind_program(const p_bind_program *bp) {
     // prog_key's index is the position in the program's shader array (as the game passed them to SetShaders), not the stage: the stage is the bundle's.
     int vk_shader_stage(uint64_t key);
     uint32_t mask = bp->stages ? (uint32_t)bp->stages & 0x3f : 0x3f;
+    // On Maxwell 3D hardware, VertexB is not disabled when binding a non-NULL program that carries non-vertex graphics stages but no vertex stage
+    // (e.g. nn::gfx without separation passing ALL_GRAPHICS_BITS for a fragment-only program, as in planetarian): keep the previous vertex stage
+    // unless bp->prog is NULL, supplies a vertex stage, has no non-vertex graphics stage (empty/compute-only), or has an unmapped stage.
+    vkshader_t *prev_vs = bp->prog ? S.sh[0] : NULL;
+    int got_vs = 0, got_gfx = 0, missed = 0;
     for (int st = 0; st < 6; st++) if (mask >> st & 1) S.sh[st] = NULL;
     S.prog = bp->prog;
     if (S.prog) for (unsigned i = 0; i < 6; i++) {
         uint8_t k[8]; if (!prog_key(S.prog, i, k)) break;
         uint64_t kk = key64(k); int st = kk ? vk_shader_stage(kk) : -1;
         if (kk && st < 0) {   // the draw or dispatch is skipped. Logged once per shader (the first 16 binds were 4 shaders of Xenoblade Chronicles 3 over and over, which hid others)
+            missed = 1;
             static uint64_t seen[256]; static int nseen; int known = 0; for (int j = 0; j < nseen; j++) if (seen[j] == kk) { known = 1; break; }
             if (!known && nseen < 256) { seen[nseen++] = kk; void vk_shader_missing(uint64_t key); vk_shader_missing(kk); shader_dump(S.prog, i, kk); } }
         if (st < 0 || st > 5 || !(mask >> st & 1)) continue;
         S.sh[st] = vk_shader(kk, st);
+        if (st == 0) got_vs = 1;
+        else if (st < 5) got_gfx = 1;
     }
+    if (bp->prog && (mask & 1) && !got_vs && !missed && got_gfx && prev_vs) S.sh[0] = prev_vs;
     S.prog_ok = S.sh[0] || S.sh[5];   // a vertex-only program draws depth only (prepare_draw)
 }
 typedef struct {
@@ -39,7 +48,7 @@ typedef struct {
     struct { uint32_t src, dst, srca, dsta, eq, eqa; } bl[8];
     uint32_t clip_neg1, alt, fdz, dual, gs_split;   // fdz: fragment depth; dual: dual-source blending; gs_split: separated geometry effects/rasterization
     uint64_t um[3], im[3];   // each stage's sampled bindings given integer views (vk_shader_module)
-    uint32_t atest, aref;    // NVN alpha test (DM_VK_ALPHA_TEST): function NEVER 1 .. GEQUAL 7, 0 off; the reference's float bits
+    uint32_t atest, aref;    // NVN alpha test (DM_VK_ALPHA_TEST): function NEVER 1 .. GEQUAL 7, 0 off; aref: always 0 (the reference is a push constant; it was its float bits)
 } pkey;
 static nvn_hmap g_pipes = {.klen = sizeof(pkey)}; static pthread_mutex_t g_pipe_mu = PTHREAD_MUTEX_INITIALIZER;   // the replay thread and the prewarm threads
 static VkPipeline build_pipeline(const pkey *k, VkPipelineLayout layout, vkshader_t *const stg[3]);
@@ -184,7 +193,7 @@ static size_t pipe_load(const char *path, pkey **arr, size_t *n, size_t *cap, ui
     if (magic) *magic = fh[0];
     while (ks && fread(buf, ks, 1, f) == 1) {
         pkey k; if (ks == sizeof(pkey)) memcpy(&k, buf, sizeof k); else pipe_upgrade(fh[0], buf, &k);
-        got++;
+        got++; k.aref = 0;   // a record for each reference value, from before it was a push constant: one pipeline now
         if (!k.key[0] || k.nattr > 16 || k.nbind > 17 || k.ncol > 8 || k.samples > 16 || (k.samples & (k.samples - 1))) { (*bad)++; continue; }
         if (nvn_hm_get(&g_rec_seen, &k)) continue;
         nvn_hm_put(&g_rec_seen, &k, (void *)1);
@@ -248,18 +257,42 @@ static void prewarm_start(void) {
 // at its title scene, with no log line to say which pipeline or which thread; and a pipeline that crashes is never recorded for the prewarm, so every run met it again.
 // A slot per thread in a build: the crash dump prints each (the crashing thread's marked), with the shaders and the state that pick the driver's compile
 enum { NBUILD = 16 };
-static struct { _Atomic int tid; volatile int phase; char what[400]; } g_build[NBUILD];   // phase 0: claimed, 1: making shader modules, 2: in the driver's pipeline compile
+static struct { _Atomic int tid; volatile int phase; volatile uint64_t ckey; char what[400]; } g_build[NBUILD];   // phase 0: claimed, 1: making shader modules, 2: in the driver's pipeline compile; ckey: the compute shader of a compute pipeline
 static int build_begin(void) {   // the slot, or -1 when all are taken (nothing noted)
-    int me = gettid(); for (int i = 0; i < NBUILD; i++) { int z = 0; if (atomic_compare_exchange_strong(&g_build[i].tid, &z, me)) { g_build[i].phase = 0; return i; } }
+    int me = gettid(); for (int i = 0; i < NBUILD; i++) { int z = 0; if (atomic_compare_exchange_strong(&g_build[i].tid, &z, me)) { g_build[i].phase = 0; g_build[i].ckey = 0; return i; } }
     return -1;
 }
+// ---- compute shaders whose pipeline compile crashed the driver (DM_ROOT/vk_compute_crashed.txt, a line "driver version, shader key" each). The crash in issue #64 is in
+// the compile of one compute shader of Wonder's bundle (b940aa86d8939c47, agl_technique_pfx: a 16x16x1 group with shared memory), which compute_warm builds a few seconds
+// after the first frame whether the game uses it or not: every run ended there. The crash handler writes the line (build_dump, only for the thread that crashed in the
+// driver's compile, so an app that is killed during a build lists nothing); from the next start that shader's pipeline is not made ahead, and a dispatch that needs it is
+// left out with a [RED] line. A line counts only for the driver version that wrote it, so a driver update tries again. DM_VK_COMPUTE_CRASH_SKIP=0 reads none
+enum { NCSKIP = 64 };
+static char g_cskip_path[1024]; static uint64_t g_cskip[NCSKIP]; static int g_ncskip;
+static void cskip_load(void) {   // once, before compute_warm starts
+    const char *root = getenv("DM_ROOT"), *e = getenv("DM_VK_COMPUTE_CRASH_SKIP"); if (!root) return;
+    snprintf(g_cskip_path, sizeof g_cskip_path, "%s/vk_compute_crashed.txt", root);
+    if (e && !atoi(e)) return;
+    FILE *f = fopen(g_cskip_path, "r"); if (!f) return;
+    unsigned drv; unsigned long long key;
+    while (fscanf(f, "%x %llx", &drv, &key) == 2) {
+        int have = drv != V.props.driverVersion; for (int i = 0; i < g_ncskip; i++) have |= g_cskip[i] == key;
+        if (!have && g_ncskip < NCSKIP) g_cskip[g_ncskip++] = key;
+    }
+    fclose(f);
+    for (int i = 0; i < g_ncskip; i++) VKLOG("[RED] compute shader %016llx: its pipeline compile crashed this driver (version 0x%x) in an earlier run: not made ahead, and its dispatches are left out (%s)", (unsigned long long)g_cskip[i], V.props.driverVersion, g_cskip_path);
+}
+static int cskip_has(uint64_t key) { for (int i = 0; i < g_ncskip; i++) if (g_cskip[i] == key) return 1; return 0; }
 static void build_end(int i) { if (i >= 0) { g_build[i].phase = 0; atomic_store(&g_build[i].tid, 0); } }
 static void build_dump(void) {   // (the crash handler: no locks, no allocation)
     int me = gettid(), n = 0;
     for (int i = 0; i < NBUILD; i++) { int t = atomic_load(&g_build[i].tid); if (!t || !g_build[i].phase) continue; n++;
         char nm[64]; crash_thread_name((unsigned)t, nm, sizeof nm);
         fprintf(stderr, "[dm] [vk] %s thread %#x '%s' was %s: %s\n", t == me ? "this (the crashing)" : "another", (unsigned)t, nm,
-                g_build[i].phase == 1 ? "making its shader modules" : "in the driver's pipeline compile", g_build[i].what); }
+                g_build[i].phase == 1 ? "making its shader modules" : "in the driver's pipeline compile", g_build[i].what);
+        if (t == me && g_build[i].phase == 2 && g_build[i].ckey && g_cskip_path[0]) {   // (cskip_load reads it at the next start)
+            char ln[64]; int k = snprintf(ln, sizeof ln, "%x %016llx\n", V.props.driverVersion, (unsigned long long)g_build[i].ckey);
+            int fd = open(g_cskip_path, O_WRONLY | O_CREAT | O_APPEND, 0644); if (fd >= 0) { if (write(fd, ln, (size_t)k) == k) fprintf(stderr, "[dm] [vk] noted in %s: this compute pipeline is not made again on this driver version\n", g_cskip_path); close(fd); } } }
     if (!n) fprintf(stderr, "[dm] [vk] no pipeline was being built\n");
 }
 static VkPipeline build_pipeline(const pkey *k, VkPipelineLayout layout, vkshader_t *const stg_in[3]) {
@@ -353,7 +386,7 @@ static VkPipeline build_pipeline(const pkey *k, VkPipelineLayout layout, vkshade
     }
     for (int i = 0; i < 3; i++) if (stg[i] && !(i == 1 && k->raster_discard)) {
         VkShaderModule mod = i == 2 && k->gs_split ? stg[i]->gs_mod[k->gs_split - 1] :
-            vk_shader_module(stg[i], k->um[i], k->im[i], k->alt && !k->um[i] && !k->im[i] && !xo[i] ? 1u << 31 : xo[i], i == 1 ? (k->fdz ? 1 : 0) | (k->dual ? 2 : 0) | (int)k->atest << 2 : 0, i == 0 ? vi_flip : i == 1 ? k->aref : 0, i == 1 ? colors : 0);
+            vk_shader_module(stg[i], k->um[i], k->im[i], k->alt && !k->um[i] && !k->im[i] && !xo[i] ? 1u << 31 : xo[i], i == 1 ? (k->fdz ? 1 : 0) | (k->dual ? 2 : 0) | (int)k->atest << 2 : 0, i == 0 ? vi_flip : 0, i == 1 ? colors : 0);
         if (i == 0 && vi_scaled && mod == stg[0]->mod) {   // no vertex variant could be made (vk_shader_module fell back to the original): the integer fetch chosen above
             // would feed a float input, which Vulkan leaves undefined. Skip the pipeline, as for a format with no fallback
             static atomic_uchar noted_var; if (!atomic_exchange(&noted_var, 1))

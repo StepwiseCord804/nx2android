@@ -9,6 +9,8 @@ DM_ADAPT_OPMODE_RESET	bool	0	profile	start	perf_android.c	an operation mode chan
 DM_ADAPT_UP_PCT	int	90	profile	?	perf_android.c	the governor steps up a rate when frames fit in this percent of the faster rate's budget (1..99)
 DM_ADPF_BUSY	float	15	debug	start	perf_android.c	the share of a core (percent) that puts a thread in the ADPF session at the scan every 300 frames
 DM_ALIAS_WINDOWS	bool		debug	?	hle_svc.c	
+DM_AMIIBO	str		debug	live	hle_sdk16.c	a raw NTAG215 amiibo dump (.bin) on the virtual NFC reader; a folder of them: the next one goes on the reader at each nfp::Initialize
+DM_AMIIBO_DIR	str		debug	start	hle_sdk16.c	the folder of the virtual amiibo application areas (default: host/amiibo under the app's files)
 DM_AOC_DIR	str		porter	?	hle_fs.c hle_misc.c	the folder of the add-on content (DLC) the porter installed
 DM_AOC_OWNED	int		debug	?	hle_misc.c	
 DM_AUDIO	int		debug	start	hle_audio.c	silent sink (Android defaults to real output)
@@ -45,6 +47,9 @@ DM_FPS_TARGET	int		profile	?	hle_fpslock.c loader.c	the frame rate the game is h
 DM_FS	str		debug	?	main.c	
 DM_FSLOG	str		debug	?	hle_fs.c	line-buffered: runs end at the time-limit alarm or a crash, which never flush stdio
 DM_FSLOG_HASH	str		debug	?	hle_fs.c	DM_FSLOG_HASH=1: append a column with the FNV-1a 64 of the content read (to compare whether the bytes read from two resource packs match)
+DM_FS_PLAIN_SWAP	bool		debug	start	darwin_compat.c	how two directories are swapped (a save commit, a save import): `1` three plain renames through `<to>.swp`, `0` renameat2's exchange in one step; unset, the exchange but on a kernel before 4.14 (GitHub issue #664: a Snapdragon 845 phone froze as a whole at its first save commit)
+DM_FS_RO_DIRCOUNT_ONCE	bool	0	profile	start	hle_fs.c	1 = GetDirectoryEntryCount counts a directory handle of a read-only mount once and keeps the answer (a game that asks before every entry it reads: Atelier Ryza 1 and 2 from an SD card RomFS); porter install --romfs-at sd (the GUI's Game data on the SD card box) writes 1 into env.txt unless the profile sets a value; 0 (default) = count on every call
+DM_FS_RO_DIRFD	bool	0	profile	start	hle_fs.c	1 = on a read-only mount, OpenFile (read-only) and OpenDirectory open the name relative to its directory kept open, GetEntryType answers from the name index's d_type, GetDirectoryEntryCount uses d_type or fstatat: no host path walk per call (Atelier Ryza 1 and 2 from an SD card RomFS, where each path component is a FUSE lookup); porter install --romfs-at sd (the GUI's Game data on the SD card box) writes 1 into env.txt unless the profile sets a value; 0 (default) = whole host paths
 DM_FULLSCREEN	str		debug,ios	?	front_mac.m	start in fullscreen
 DM_GAME_ARGS_ADD	str		debug	start	main.c	more arguments after the profile's `game_args`, split at spaces: an engine's own options tried without a new port. A shipping Unreal build ignores `-dpcvars=` and `-ini:` (Final Fantasy Resonance: `r.ScreenPercentage=25` changed nothing)
 DM_GAME_ENV	str		debug	?	hle_os.c	
@@ -53,10 +58,12 @@ DM_GL_ACTIVE	str		debug	?	gfx_vk_shader.c
 DM_GL_CAPTURE	str		debug,ios	?	hle_gl.m	
 DM_GL_DEBUG	bool	0	debug	start	gl_android.c	the driver's KHR_debug messages from the first swap on, and each refused texture upload with its arguments (the first 16)
 DM_GL_LOG	str		debug,ios	?	hle_gl.m	
+DM_GL_NVN_FLIP	bool		debug	start	gl_android.c	force (1) or stop (0) the vertical flip of a GL texture presented through an NVN window; unset: as the game's copy asks (MIRROR_Y)
 DM_GL_STRAY_SEMI	bool	0	profile	start	gl_android.c	removes a ';' after a function body in the game's GLSL (Adreno's compiler rejects it; NVIDIA's accepts it)
 DM_GL_STUBS	str		debug,ios	?	hle_gl.m	
 DM_GL_SWAP_INTERVAL	int	0	profile	start	gl_android.c	the smallest swap interval eglSwapBuffers uses when the game sets none or a lower one (0..4; 2 = at most 30 fps on a 60 Hz display); 0 = the game's own
 DM_GL_WINDOW	str		profile	start	gl_android.c	the window surface's size, WxH, for a game that creates its vi layer without a size and draws a fixed size (Five Nights at Freddy's: Sister Location: 1280x720 in both modes); unset: 1920x1080
+DM_GL_ZERO_TEX	bool	0	profile	start	gl_android.c	a 2D texture made with no data (glTexStorage2D, glTexImage2D with no pixels) is cleared to 0, as the Switch's driver gives it; Adreno hands out old memory
 DM_GPU_TURBO	str		profile	live	perf_android.c	"auto" or 1: ask the GPU for its high clocks while the game is GPU-bound; "need": only while the game is held below its target; unset or 0 = no
 DM_GUEST_SPAWN_TEST	int		debug	?	hle_guestthread.c	
 DM_HLECOUNT	str		debug	start	hle_count.c	count every HLE call and write a TSV (category, name, count) at exit; the `ctl.txt` line `hlecount <file>` writes the counts so far, so two dumps around one action show the calls it made
@@ -141,6 +148,8 @@ DM_NVN_PASSDUMP_ALL	str		debug,ios	?	nvn_mtl.m	Record on every new encode (other
 DM_NVN_PASSGPU	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_PASSGPU_SERIAL	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_PROF	str		debug	?	hle_nvn.c	
+DM_NVN_PROG_KEYS	int		debug	start	hle_nvn.c	test: the program key table starts at this many records (64 to 16384, on the heap) instead of 16,384, so a run fills it in minutes; it then grows or replaces finalized programs' records as usual. Super Smash Bros. Ultimate with 4096 reaches a full table during start-up (#782)
+DM_NVN_PROG_KEYS_OLD	bool	0	debug	start	hle_nvn.c	test: the program key table's old policy, for an A/B with `DM_NVN_PROG_KEYS`: its size fixed, a new record takes the place of the program bound least recently, finalized or not. Super Smash Bros. Ultimate with 4096: start-up programs keyed again from freed control sections, "[RED] shader ... is not in the bundle", a black screen (#782)
 DM_NVN_REGLUM	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_RT_RANGE	str		debug,ios	?	nvn_mtl.m	Narrow candidate, off by default
 DM_NVN_RT_RANGE_CHECK	str		debug	?	rt_range_check.inc	
@@ -154,6 +163,7 @@ DM_NVN_SKIP_FS	str		debug,ios	?	nvn_mtl.m
 DM_NVN_SKIP_SMALL	int		debug,ios	?	nvn_mtl.m	
 DM_NVN_SNAPRAW	str		debug,ios	?	nvn_mtl.m	Also save the raw bytes (converting an HDR target to an 8-bit image truncates; first-line text header: width height format bytes-per-row)
 DM_NVN_STORAGE_FIRST_USE	int		debug	?	gfx_vk_tex.c	
+DM_NVN_SYNC_POLL_MS	int		profile	start	hle_nvn.c	a nvnSyncWait shorter than this many ms, on a sync whose GPU work is not done, waits for that work up to this long: Hades II polls its ring sync with timeout 0 and refills the ring when the poll fails (its room light bakes drew noise while the GPU was still on them)
 DM_NVN_T2T_FROM	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_T2T_TRACE	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_TBDR	str		debug,ios	?	nvn_mtl.m	
@@ -175,6 +185,7 @@ DM_NVN_UB_LAZY	int		debug,ios	?	nvn_mtl.m	the most updates kept across a pass en
 DM_NVN_UB_N	bool		debug,ios	?	nvn_mtl.m	
 DM_NVN_UB_PARTIAL	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_UDC_AB	str		debug,ios	?	nvn_mtl.m	
+DM_NVN_UNFENCED_SIGNALLED	bool	0	profile	start	hle_nvn.c	a sync that was never fenced counts as already signaled instead of timing out: KTGL (ROTK XIV) parks its queue before the first frame on the system driver (issue #756; the treatment PR #436 documented for KTGL, kept out of the global build)
 DM_NVN_UNWRITTEN_DC	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_VBUF_CACHE	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_VCONV_CHECK	bool		debug,ios	?	nvn_mtl.m	
@@ -275,12 +286,13 @@ DM_UI_LANG	str		app	start	front_android.c	overlay UI language: unset follows the
 DM_UNBUFFERED	bool	1	debug	start	front_android.c	0 = motion events (sticks, the d-pad hat, touch moves) come batched to the view's frames as before; default asks for unbuffered dispatch (View.requestUnbufferedDispatch, Android 11+) for joystick and pointer sources
 DM_VK_ALPHA_TEST	bool	0	profile	start	gfx_vk_exec_draws.inc	1 = apply NVN's alpha test (SetAlphaTest / SetAlphaRef): fragments whose colour-0 alpha fails the comparison are discarded
 DM_VK_ASYNC_PIPE	bool	1	profile	live	gfx_vk_exec.c	0 = new pipelines are built on the replay thread, not in the background
-DM_VK_BC_DRAW	int	0	profile	start	gfx_vk_tex.c	BC texture stand-in mode for drivers without BC: 0 = off
+DM_VK_BC_DRAW	int	0	profile	start	gfx_vk_tex.c	a BC texture the game draws blocks into through an uncompressed view (one texel a block, as a GPU encoder writes) gets a stand-in image in that view's format, sized in blocks, that its passes draw into: 0 = off (draws go into the image itself), 1 = 3D textures only, 2 = every BC texture. Blocks go back into the image after each pass; on a device without BC textures (PowerVR) BC1-BC5 are decoded into its CPU-decoded image on the GPU (shaders/bcdec.comp), with the stand-in seeded once from guest memory, so a GPU copy into the image (at any time) or a CPU upload after its first pass is undone where a pass leaves blocks uncovered. BC6H and BC7 there keep the direct path. Breath of the Wild's teleport noise needs it
 DM_VK_BIND_DUMP	str		debug	start	gfx_vk_exec.c	writes the storage of the texture that binding of that pixel shader really resolved to (at most 8 files) to `$DM_ROOT/bind_<fs>_b<binding>_<w>x<h>_f<format>_s<serial>.bin` (the current folder when `DM_ROOT` is unset); slots alone are polluted by stale entries of earlier draws
 DM_VK_BLIT_DRAW	bool		debug	live	gfx_vk_exec_copies.inc	0: a texture blit between formats that needs a transfer image (an sRGB texture over a UNORM image) goes through transfer images, as before (default: drawn into a view of the destination in its texture's format, blit_draw; Link's Awakening's per-frame scene blit)
 DM_VK_C2_FAST	bool	1	debug	live	gfx_vk_exec.c	c2 driver segments found by the hash of their slots instead of built and hashed for every draw whose bindings changed (drv_shared; docs/ARCHITECTURE.md, Descriptor cache hashing); 0 = built every time (A/B)
 DM_VK_CAPTURE	str		debug,ios	?	hle_vk.m	
 DM_VK_CB_DRAWS	int	128	profile	live	gfx_vk_exec.c	split the frame into command buffers every N draws (128), only before passes with a new depth image; `0` = never
+DM_VK_COMPUTE_CRASH_SKIP	bool		debug	start	gfx_vk_exec.c	`0`: the list of compute shaders whose pipeline compile crashed the driver in an earlier run (DM_ROOT/vk_compute_crashed.txt, written by the crash handler; GitHub issue #64) is not read, so each is compiled again; default: a listed shader is not made ahead and its dispatches are left out
 DM_VK_COMPUTE_WARM_MAX	int	256	profile	start	gfx_vk_exec.c	the most compute shaders a bundle may have for their pipelines (without integer-texel variants) to be made ahead on a background thread at the first submission; a bundle with more gets none (Monster Hunter Rise's 4096 held ~550 MB more and ran a Retroid Pocket 5 out of GPU memory)
 DM_VK_CPU_READY	bool		debug	?	gfx_vk_exec.c	
 DM_VK_CROSS_BRIDGE	bool	0	profile	live	gfx_vk_exec.c	1 = bridge cross-chunk vertex, index and indirect buffers across pool chunks (gfx_vk_core.c vk_cross_buf); 0 = off
@@ -296,7 +308,7 @@ DM_VK_DYN_UBO	bool		debug	start	gfx_vk_shader.c	no dynamic uniform-buffer offset
 DM_VK_FDZ	bool	1	profile	live	gfx_vk_exec.c	no fragment-depth variants: draws that test a depth buffer a fragment shader wrote through `gl_FragDepth` (in the last two presents) normally get a variant of their fragment shader that writes `gl_FragDepth = gl_FragCoord.z`, the same depth tested after the shader, out of Adreno's early culling, whi
 DM_VK_FEEDBACK_COPY	bool		profile	start	gfx_vk_exec.c	a draw that samples an attachment of its own pass (a feedback loop Vulkan leaves undefined) samples a copy made before it (1) or the attachment in place (0); unset: the feedback_copy quirk row decides (on for PowerVR)
 DM_VK_FLIPY	bool		debug	live	gfx_vk_exec.c	the old clip-space y convention (pictures flip)
-DM_VK_FMT_4444	bool	0	profile	start	gfx_vk_tex.c	1 = NVN RGBA4 textures (format 0x39) get VK_FORMAT_A4B4G4R4_UNORM_PACK16 where the device samples it, not the 16-bit table value (64033, not a format); Star Ocean First Departure R's UI text
+DM_VK_FMT_4444	bool	1	profile	start	gfx_vk_tex.c	1 = NVN RGBA4 textures (format 0x39) get VK_FORMAT_A4B4G4R4_UNORM_PACK16 where the device samples it, not the 16-bit table value (64033, not a format); Star Ocean First Departure R's and Ys VIII's UI text
 DM_VK_FRONT	int		debug	start	gfx_vk_exec.c	2`
 DM_VK_GRAPHICS_STORAGE_WRITE	bool	0	profile	start	gfx_vk_exec_descriptors.inc	1 = disable descriptor-set memoization and mark bound storage buffers GPU-written for graphics shaders that write memory, so later CPU-decoded bindless handles see their writes
 DM_VK_GS_SPLIT	bool	0	profile	live	gfx_vk_exec.c	1 = split geometry-shader draws (gfx_vk_gs_split.c)
@@ -363,6 +375,7 @@ DM_VK_QUIRK_FEEDBACK_COPY	bool		debug	start	gfx_vk_quirks.c	force the feedback_c
 DM_VK_QUIRK_GS_SPLIT	bool		debug	start	gfx_vk_quirks.c	force the gs_split quirk row (gfx_vk_quirks.c): 1 lets profiles' geometry-shader splits run on a GPU other than Adreno, 0 stops them
 DM_VK_QUIRK_LRZ_TOUCH	bool		debug	start	gfx_vk_quirks.c	force the lrz_touch quirk row (gfx_vk_quirks.c): the default of DM_VK_LRZ_TOUCH (on for Adreno)
 DM_VK_QUIRK_S2F_MASK	bool		debug	start	gfx_vk_quirks.c	force the s2f_mask quirk row (gfx_vk_quirks.c): shaders' int-to-float conversions of a select between -1 and 0 become float selects at load (on for PowerVR)
+DM_VK_QUIRK_UNORM_TRUNC	bool		debug	start	gfx_vk_quirks.c	force the unorm_trunc quirk row (gfx_vk_quirks.c): shaders' trunc of a texel component * 255.0 takes the product moved 0.25 away from zero, their floor of one the product + 0.25, so an 8-bit texel read at half precision keeps its integer (on for PowerVR)
 DM_VK_QUIRK_VB_REBIND	bool		debug	start	gfx_vk_quirks.c	force the vb_rebind quirk row (gfx_vk_quirks.c): every draw binds its vertex buffers again (on for PowerVR)
 DM_VK_QUIRK_ZC_FLUSH	bool		debug	start	gfx_vk_quirks.c	force the zc_flush quirk row (gfx_vk_quirks.c): each submission cleans the CPU cache over the zero-copy pages the CPU wrote (on for Mali)
 DM_VK_QUIRK_ZC_UNCACHED	bool		debug	start	gfx_vk_quirks.c	force the zc_uncached quirk row (gfx_vk_quirks.c): zero-copy hardware buffers allocated for rare CPU access, which the gralloc maps uncached (on for PowerVR)
@@ -396,6 +409,7 @@ DM_VK_TEXBIND	str		debug	start	gfx_vk_exec.c	once per matching pipeline, a log l
 DM_VK_TEXBIND_DUMP	int		debug	start	gfx_vk_exec.c	writes the storage of that group's first mipmapped texture (`all`: the first 6 slots) as the GPU has it, block-linear, to `$DM_ROOT/texbind_<vs>_<fs>_s<slot>.bin`; the log line beside it has the dimensions and format to deswizzle it offline
 DM_VK_TEXDUMP	hex		debug	start	gfx_vk_exec.c	during the dump, the first sampled image at that pool offset (the trace prints both) is blitted to RGBA16F and dumped with the passes (level 0, up to 6 layers, pass number −100 − layer): a compressed texture such as a BC6H cube map, decoded by the GPU
 DM_VK_TEXDUMP_LEVEL	int		debug	?	gfx_vk_exec.c	=n: that mip level instead of level 0
+DM_VK_TEX_CLEAR_MASK	bool	0	profile	live	gfx_vk_exec_copies.inc	1 = a texture clear (ClearTexture) of some channels only writes only those channels, with a draw whose colour write mask is the clear's; skipped where the draw cannot be done (an integer format, more than one layer, no dynamic rendering). 0 = every channel is cleared
 DM_VK_TRACE_FRAME	str		debug	live	gfx_vk_exec.c	trace every pass of the next submission whose targets match (a whole effect chain in one log); trace lines also describe each sampler (wrap, filters, LOD, border)
 DM_VK_TRACE_PASS	int		debug	live	gfx_vk_exec.c	`-2` lists one submission's passes; `n` logs every draw of pass n once (targets, depth target, textures, pipeline state); the `-2` list also shows each barrier's NVN bits and where each pass was ended from (an offset in `libdmhost.so`), each dispatch's storage buffers (`s<n> <address>+<size>`, for a
 DM_VK_TRACE_SIZE	str		debug	live	gfx_vk_exec.c	trace the (n+1)th pass whose first colour target has that size (and formats): pass numbers move by tens from frame to frame
@@ -411,6 +425,7 @@ DM_VK_UBWC	int	3	profile	start	gfx_vk_tex.c	framebuffer compression mode bits (A
 DM_VK_VALIDATE	str		debug	start	gfx_vk_core.c	Khronos validation layer; its messages go to the log. The APK must carry it (`mkapk.py --extra-so <libVkLayer_khronos_validation.so>`; built copy in `tools/vvl`)
 DM_VK_VATTR_LOG	hex		debug	start	gfx_vk_exec.c	once, the vertex inputs that shader's first draw really has: location, NVN format, stream, offset, stride, divisor, buffer address
 DM_VK_VBOUND	hex		debug	live	gfx_vk_exec.c	a direct draw whose last vertex reads past its vertex stream's bound size reads on into the pool, as before (default: the stream is bound as a copy padded with zeros, as Maxwell reads zeros there; Super Mario Odyssey's agl full-screen passes draw 9 vertices from a 36-byte stream)
+DM_VK_VB_COALESCE	bool	1	debug	live	gfx_vk_exec_state.inc	a draw's vertex buffers are bound with one vkCmdBindVertexBuffers per run of consecutive bindings (`gfx_vk_exec_draws.inc` `prepare_draw`), the same bindings as before (all of them each draw under PowerVR's vb_rebind quirk); 0 = one call per binding, as before, for A/B runs against `replay per frame`. With DM_VK_MT_REPLAY each call is a queue record. Its "vertex buffer binds ... of ... bindings" counts the calls and bindings a frame, DM_VK_VBOUND's padded copies included
 DM_VK_WATCH	str		debug	live	gfx_vk_exec.c	log the next n uses of images at that pool offset (attachment, sampled, copy) with present and pass numbers: who writes what a pass reads
 DM_VK_WINDOW_GAME_RATE	bool	0	profile	live	gfx_vk_present.c	1 = the display rate vote follows the game's rate
 DM_VK_XFB	bool		debug	?	gfx_vk_exec.c	

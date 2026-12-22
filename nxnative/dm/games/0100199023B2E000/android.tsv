@@ -20,3 +20,20 @@ pacing	fixed30
 # six render passes in a row on the same targets (passes 4-9), each loading and storing them. A/B/A/B in Kurken Island's town square,
 # 30 fps, 30 s samples, discharging: default 1555-1564 mA / GPU 77.3-78.1 %, sysmem 1488-1516 mA / GPU 75.0-76.0 % (about 4 % less).
 env	TU_DEBUG=sysmem
+# Before the title the game walks Data/NX/Character and asks GetDirectoryEntryCount again and again on the same handle (510 of the first 512 calls).
+# From a RomFS on the SD card each count is an opendir and a stat per entry: with DM_FS_RO_DIRFD=1 alone the opening movie started at 195.4 s,
+# with DM_FS_RO_DIRCOUNT_ONCE=1 too at 30.4 s (2026-12-10, AYN Odin 2).
+env	DM_FS_RO_DIRCOUNT_ONCE=1
+# From a RomFS on the SD card every host path walk looks up each component through FUSE (MediaProvider over exFAT); Atelier Ryza took about 95 s to its title, its
+# loader threads blocked in those lookups. DM_FS_RO_DIRFD=1 opens RomFS names relative to their directory and answers entry types from the name index.
+env	DM_FS_RO_DIRFD=1
+# Atelier Ryza 2 (same engine) drew stretched models and missing faces where vertex and index ranges ran past a 256 MB memory pool chunk's end;
+# DM_VK_CROSS_BRIDGE=1 fixed it there, so it is set here too. With it on, each draw checks its ranges; it bridges only when one crosses a chunk's end.
+# Ryza 1 with it on (Odin 2, Adreno 740): boot, a save loaded and saved again, 30 minutes of play; stable, no glitches,
+# 33 ms frames at the 30 fps target, no range crossed a chunk's end.
+env	DM_VK_CROSS_BRIDGE=1
+# Catch-up frames only in the renderer's first 200 frames (issue #805): Gust's KTSL voices stream from looping buffers refilled once per renderer event, and a
+# catch-up frame does not signal it, so each one replays 20 ms. The AYN Thor (Snapdragon 8 Gen 2, Turnip) rendered 55-65 catch-ups a second (about 1 output block
+# in 3) and the sound stretched; the Odin 2 rendered 3-33 in 130 s. The renderer opens with 17 effects, which the start-up frames still initialize (as Fire Emblem:
+# Three Houses). With this row the reporter's Thor plays without stretched sound, and a retest on the Odin 2 stayed stable with no new glitches.
+env	DM_AUDREN_CATCHUP_FRAMES=200
