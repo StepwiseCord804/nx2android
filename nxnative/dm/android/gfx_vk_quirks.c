@@ -12,6 +12,7 @@ vk_gpu g_vk_gpu;
 
 static int adreno(const vk_gpu *g) { return g->vendor == VENDOR_QUALCOMM; }   // both drivers: Qualcomm's own and Mesa's Turnip
 static int mali(const vk_gpu *g) { return g->vendor == VENDOR_ARM; }
+static int turnip(const vk_gpu *g) { return g->driver == VK_DRIVER_ID_MESA_TURNIP; }
 static int powervr(const vk_gpu *g) { return g->vendor == VENDOR_IMG; }
 
 static const struct {
@@ -51,6 +52,13 @@ static const struct {
     // sun to full, so Link's hair and clothes shaded flat and bright with dark patches where the byte was 68-92 (the Switch presumably reads the byte exactly)
     {VQ_UNORM_TRUNC, "unorm_trunc", "DM_VK_QUIRK_UNORM_TRUNC", powervr,
      "an 8-bit texel reads back at half precision, so trunc(texel * 255) can lose 1: texel * 255 moves 0.25 away from zero before a trunc, up before a floor"},
+    // Turnip on Qualcomm's kernel driver (KGSL) emulates timeline semaphores (Mesa's vk_sync_timeline.c). Each wait and each signalling submit first looks, under the
+    // timeline's lock, whether older points are done: a wait with timeout 0, which wait_timestamp_safe (tu_knl_kgsl.cc) passes on to KGSL, and there 0 means forever
+    // (adreno_drawctxt_wait). So the completion thread's vkWaitSemaphores held that lock until the GPU was done, and the next vkQueueSubmit waited for it: no replay beside the
+    // GPU's work, 14-50 ms a frame in Fire Emblem: Three Houses and four more games whose profiles set DM_VK_X_FENCES=1 (18.3 -> 0.2 ms, frame work p50 25.9 -> 19.7 ms in
+    // 01003AF0200B0000). Read in Mesa 24.3 to 26.2.3; 26.3.0 polls the timestamp instead. A fence has no such lock, so every version takes the ring: a build's name does not tell its code
+    {VQ_FENCE_RING, "fence_ring", "DM_VK_QUIRK_FENCE_RING", turnip,
+     "a submission that signals a timeline semaphore waits in vkQueueSubmit for the ones before it: submissions signal fences"},
 };
 _Static_assert(sizeof ROWS / sizeof *ROWS == VQ_COUNT, "one row a quirk");
 

@@ -147,6 +147,9 @@ static void driver_row(void) {
     else snprintf(g_vk_driver, sizeof g_vk_driver, "ID %04X %u.%u.%u", vid & 0xffff, d >> 22, d >> 12 & 0x3ff, d & 0xfff);
 }
 
+// Whether submissions signal a timeline semaphore on a device that has them. DM_VK_X_FENCES=1 (start-up): no, the fence ring (slots_init); with DM_VK_X_BC_CPU=1 below, a device
+// of today stands in for the drivers without them. Turnip takes the ring too (the fence_ring quirk; DM_VK_QUIRK_FENCE_RING=0 brings the semaphore back, to compare)
+static int timeline_wanted(void) { const char *e = getenv("DM_VK_X_FENCES"); return !(e && atoi(e)) && !vk_quirk(VQ_FENCE_RING); }
 void vk_init(void) {
     static int done; if (done) return; done = 1;
     // DM_VK_DRIVER=<library>: a Vulkan driver the APK carries (Mesa's Turnip for Adreno; porter --vulkan-driver), loaded through libadrenotools (BSD-2-Clause), which the
@@ -260,10 +263,10 @@ void vk_init(void) {
     VkPhysicalDeviceFeatures2 ff = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, v12 ? (void *)&f11 : xs};
     vkGetPhysicalDeviceFeatures2(V.pd, &ff);
     // without timeline semaphores (Vulkan 1.1 drivers: the Adreno 618 / 619 of 2021, 512.530) each submission signals a fence of a ring instead (slots_init).
-    // DM_VK_X_FENCES=1 (start-up): the fences on a device that has them; with DM_VK_X_BC_CPU=1 below, a device of today stands in for those drivers
-    { const char *e = getenv("DM_VK_X_FENCES");
-      V.has_timeline = (v12 ? f12.timelineSemaphore : featx(xf, nxf, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES)[0]) && !(e && atoi(e)); }
-    if (!V.has_timeline) VKLOG("no timeline semaphores (Vulkan 1.2 or VK_KHR_timeline_semaphore): submissions signal fences");
+    // So does a device that has them where timeline_wanted says no
+    { int has = v12 ? f12.timelineSemaphore : featx(xf, nxf, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES)[0];
+      V.has_timeline = has && timeline_wanted();
+      if (!V.has_timeline) VKLOG("%s: submissions signal fences", has ? "timeline semaphores not used (the fence_ring quirk or DM_VK_X_FENCES)" : "no timeline semaphores (Vulkan 1.2 or VK_KHR_timeline_semaphore)"); }
     // dynamic rendering is 1.3 or its extension with the feature on; a loaded pointer does not tell, since the loader hands out a trampoline for core functions the driver lacks
     V.has_dynrender = v13 ? f13.dynamicRendering : featx(xf, nxf, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_FEATURES)[0];
     // imageless framebuffers need render pass 2 (gfx_vk_exec.c rp_get): core in 1.2, else its extension
