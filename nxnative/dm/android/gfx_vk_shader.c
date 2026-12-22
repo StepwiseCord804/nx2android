@@ -261,25 +261,34 @@ static uint32_t *spv_unorm_trunc(const uint32_t *w, uint32_t nw, uint32_t *onw, 
 // instructions, a lit material 239 → 189. Where the driver's NMin / NMax / NClamp are known good (not VQ_NAN_GUARD) the operands go in as they are.
 // A guard is dropped only when its other value is exactly what the instruction gives for a NaN there: the other operand of NMin / NMax, the lower bound of NClamp's
 // first. In place: → the new length in words, *sites = operands changed; the compare and the select go too when nothing else reads them
-static uint32_t spv_nan_guards(uint32_t *w, uint32_t nw, uint32_t *sites) {
-    uint32_t bound = w[3], glsl = 0; *sites = 0;
+// what: 1 those guards; 2 the translator's guard of every sampled texture's coordinates, isnan(uv) ? 0 : uv (Instructions.cs nfZero), *coords = coordinates changed.
+// Mesa's compiler fetches a texture before the fragment shader starts only when its coordinates are an interpolated input as it is; behind the guard the
+// shader waits for each one. What a sample at NaN gives is undefined in Vulkan, so this half can change a picture (DM_VK_TEX_NAN_GUARD=0)
+static uint32_t spv_nan_guards(uint32_t *w, uint32_t nw, int what, uint32_t *sites, uint32_t *coords) {
+    uint32_t bound = w[3], glsl = 0; *sites = *coords = 0;
     for (uint32_t i = 5; i < nw; i += w[i] >> 16) { uint32_t k = w[i] >> 16; if (!k || i + k > nw) return nw;
         if ((w[i] & 0xffff) == 11 && k >= 6 && !memcmp(&w[i + 2], "GLSL.std.450", 13)) glsl = w[i + 1]; }   // OpExtInstImport
-    uint32_t *def = glsl ? calloc(bound, 2 * sizeof *def) : NULL;   // where an id's OpIsNan or guard select is (an id is defined before its uses)
+    uint32_t *def = calloc(bound, 2 * sizeof *def);   // where an id's OpIsNan or guard select is, or its constant 0.0 or (0.0, ...) (an id is defined before its uses)
     if (!def) return nw;
     uint32_t *use = def + bound;
     #define GUARD(x) ((x) < bound && def[x] && (w[def[x]] & 0xffff) == 169)
+    #define ZERO(x) ((x) < bound && def[x] && ((w[def[x]] & 0xffff) == 43 || (w[def[x]] & 0xffff) == 44))
     for (uint32_t i = 5; i < nw; i += w[i] >> 16) { uint32_t k = w[i] >> 16, op = w[i] & 0xffff;
         if (op == 156 && k == 4 && w[i + 2] < bound) def[w[i + 2]] = i;   // OpIsNan
         else if (op == 169 && k == 6 && w[i + 2] < bound && w[i + 3] < bound) {   // OpSelect isnan(x) ? y : x
             uint32_t c = def[w[i + 3]]; if (c && (w[c] & 0xffff) == 156 && w[c + 3] == w[i + 5]) def[w[i + 2]] = i; }
-        else if (op == 12 && k >= 5 && w[i + 3] == glsl && ((k == 7 && (w[i + 4] == 79 || w[i + 4] == 80)) || (k == 8 && w[i + 4] == 81))) {   // OpExtInst NMin, NMax, NClamp
+        else if (op == 43 && k == 4 && !w[i + 3] && w[i + 2] < bound) def[w[i + 2]] = i;   // OpConstant 0
+        else if (op == 44 && k >= 4 && w[i + 2] < bound) { uint32_t j = 3; while (j < k && ZERO(w[i + j])) j++; if (j == k) def[w[i + 2]] = i; }   // OpConstantComposite of them
+        else if ((what & 2) && ((op >= 87 && op <= 94) || op == 96 || op == 97) && k >= 5 && GUARD(w[i + 4]) && ZERO(w[def[w[i + 4]] + 4])) {   // OpImageSample*, OpImage{,Dref}Gather
+            w[i + 4] = w[def[w[i + 4]] + 5]; ++*coords; }
+        else if ((what & 1) && glsl && op == 12 && k >= 5 && w[i + 3] == glsl && ((k == 7 && (w[i + 4] == 79 || w[i + 4] == 80)) || (k == 8 && w[i + 4] == 81))) {   // OpExtInst NMin, NMax, NClamp
             uint32_t *a = &w[i + 5], *b = &w[i + 6]; int ga = GUARD(*a), gb = k == 7 && GUARD(*b);
             uint32_t ra = ga ? w[def[*a] + 5] : *a, rb = gb ? w[def[*b] + 5] : *b;
             if ((ga || gb) && (!ga || w[def[*a] + 4] == rb) && (!gb || w[def[*b] + 4] == ra)) { *a = ra; *b = rb; *sites += (uint32_t)(ga + gb); } } }
     #undef GUARD
+    #undef ZERO
     uint32_t o = nw;
-    if (*sites) {
+    if (*sites | *coords) {
         // Every word equal to an id counts as a use of it, literals too: at worst a dead guard stays for the driver to drop
         for (uint32_t i = 5; i < nw; i += w[i] >> 16) for (uint32_t j = 1; j < w[i] >> 16; j++) if (w[i + j] < bound) use[w[i + j]]++;
         for (int kind = 169; kind; kind = kind == 169 ? 156 : 0)   // the selects first: they are what reads the compares
@@ -547,7 +556,10 @@ static vkshader_t *vk_shader_q(uint64_t key, int stage, int quiet) {
           else if (op == 12 && n >= 5 && glsl && w[i + 3] == glsl) { uint32_t *x = &w[i + 4];   // OpExtInst: FMin 37 → NMin 79, FMax 40 → NMax 80, FClamp 43 → NClamp 81
               if (*x == 37) *x = 79; else if (*x == 40) *x = 80; else if (*x == 43) *x = 81; }
           i += n; } }
-    if (!vk_quirk(VQ_NAN_GUARD)) { uint32_t sites = 0; nw = spv_nan_guards(w, nw, &sites);
+    // DM_VK_TEX_NAN_GUARD=0 (start-up; a profile may set it once its pictures were compared): sampled textures take their coordinates as the shader computed them
+    { static int tex = -1; if (tex < 0) { const char *e = getenv("DM_VK_TEX_NAN_GUARD"); tex = !(e && *e && !atoi(e)); }
+      uint32_t sites = 0, coords = 0; int what = !vk_quirk(VQ_NAN_GUARD) | !tex << 1; if (what) nw = spv_nan_guards(w, nw, what, &sites, &coords);
+        if (coords) { static uint64_t mods, total; mods++; total += coords; if (!(mods & (mods - 1))) VKLOG("shaders: %llu NaN guards of texture coordinates dropped in %llu shaders (DM_VK_TEX_NAN_GUARD=0)", (unsigned long long)total, (unsigned long long)mods); }
         if (sites) { static uint64_t mods, total; mods++; total += sites; if (!(mods & (mods - 1))) VKLOG("shaders: %llu NaN guards before min / max / clamp dropped in %llu shaders (quirk nan_guard off)", (unsigned long long)total, (unsigned long long)mods); } }
     if (vk_quirk(VQ_S2F_MASK)) { uint32_t n2 = 0, sites = 0, *w2 = spv_s2f_mask(w, nw, &n2, &sites);
         if (w2) { free(w); w = w2; nw = n2; static int said; if (!said++) VKLOG("shaders: float(select(b, -1, 0)) rewritten as a float select (quirk s2f_mask; shader %016llx: %u)", (unsigned long long)key, sites); } }

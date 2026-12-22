@@ -2,7 +2,8 @@
 NClamp are dropped, in place, so the instruction takes its operands as the translator wrote them. The exporter's own output must come back as its input with
 the NaN-aware opcodes. Left alone: a select whose value for a NaN is not what the instruction gives, a guard on NClamp's bounds, FMin, instructions of another
 extended set, malformed modules. Kept in part: a guard something else reads too. Every rewritten module is run with NaN, infinite and ordinary operands and
-must give what the guarded one gives."""
+must give what the guarded one gives. With DM_VK_TEX_NAN_GUARD=0 the translator's guard of a sampled texture's coordinates, isnan(uv) ? 0 : uv, is dropped
+too, for every sample and gather and for one coordinate as for two; a fetch and a guard with another value stay."""
 import math
 from pathlib import Path
 import shutil
@@ -24,10 +25,10 @@ HARNESS = r'''
 #include <string.h>
 @FN@
 @ARRAYS@
-static void run(const char *name, const uint32_t *w, uint32_t nw) {   // an exact-size copy: ASan sees a word past it
-    uint32_t *c = malloc((size_t)nw * 4), sites = 0; memcpy(c, w, (size_t)nw * 4);
-    uint32_t n = spv_nan_guards(c, nw, &sites);
-    printf("%s %u", name, sites); for (uint32_t i = 0; i < n; i++) printf(" %x", c[i]);
+static void run(const char *name, const uint32_t *w, uint32_t nw, int what) {   // an exact-size copy: ASan sees a word past it
+    uint32_t *c = malloc((size_t)nw * 4), sites = 0, coords = 0; memcpy(c, w, (size_t)nw * 4);
+    uint32_t n = spv_nan_guards(c, nw, what, &sites, &coords);
+    printf("%s%d %u %u", name, what, sites, coords); for (uint32_t i = 0; i < n; i++) printf(" %x", c[i]);
     printf("\n"); free(c);
 }
 int main(void) {
@@ -111,6 +112,33 @@ def split(words):   # before the function (the exporter may declare types there)
     return words[:i], words[i:]
 
 
+V2, V4, B2, IMG, SIMG, PSIMG, TEX, UV, Z2, ONE2, U32, U0, SI = range(40, 53)
+
+
+def tex_module(body):   # %UV: an undefined vec2; %SI: the texture loaded
+    w = module([]); i = next(i for i in range(len(w)) if w[i:i + 5] == op(54, VOID, MAIN, 0, FNTY)); j = i + 5 + 2
+    decl = (op(71, TEX, 34, 0) + op(71, TEX, 33, 0), op(23, V2, FLOAT, 2) + op(23, V4, FLOAT, 4) + op(23, B2, BOOL, 2) + op(25, IMG, FLOAT, 1, 0, 0, 0, 1, 0) +
+            op(27, SIMG, IMG) + op(32, PSIMG, 0, SIMG) + op(21, U32, 32, 0) + op(43, U32, U0, 0) + op(44, V2, Z2, C0, C0) + op(44, V2, ONE2, C1, C0) + op(59, PSIMG, TEX, 0))
+    d = next(n for n in range(5, i) if w[n:n + 2] == op(19, VOID)); e = next(n for n in range(5, i) if w[n:n + 6] == op(16, MAIN, 17, 1, 1, 1))
+    w[e - 4] = 4   # a fragment shader: implicit levels of detail
+    return w[:e] + op(16, MAIN, 7) + decl[0] + w[d:i] + decl[1] + w[i:j] + op(1, V2, UV) + op(61, SIMG, SI, TEX) + op(1, FLOAT, A) + body + op(253) + op(56)
+
+
+def uv_guard(n, r, zero=Z2):
+    return op(156, B2, n, UV) + op(169, V2, r, n, zero, UV)
+
+
+def samples(a, b, c, d):
+    return op(88, V4, 30, SI, a, 2, C0) + op(96, V4, 31, SI, b, U0) + op(88, V4, 32, SI, c, 2, C0) + op(87, V4, 33, SI, d)
+
+
+TEX_IN = uv_guard(20, 21) + uv_guard(22, 23) + uv_guard(24, 25, ONE2)
+TEX_CASES = [   # name, module, the rewritten module for DM_VK_TEX_NAN_GUARD=0, coordinates changed
+    ('tex', tex_module(TEX_IN + samples(21, 23, 25, UV)), tex_module(uv_guard(24, 25, ONE2) + samples(UV, UV, 25, UV)), 2),
+    ('tex_read_too', tex_module(uv_guard(20, 21) + op(87, V4, 30, SI, 21) + op(81, FLOAT, 31, 21, 0)),
+     tex_module(uv_guard(20, 21) + op(87, V4, 30, SI, UV) + op(81, FLOAT, 31, 21, 0)), 1),
+    ('tex_and_saturate', tex_module(uv_guard(26, 27) + op(87, V4, 34, SI, 27) + SAT), tex_module(op(87, V4, 34, SI, UV) + SAT), 1),
+]
 CASES.append(('exported', EXPORTED, split(EXPORTED)[0] + split(module(SOURCE[1]))[1], 6))
 
 
@@ -147,8 +175,8 @@ class NanGuardsTest(unittest.TestCase):
         if not cc:
             raise unittest.SkipTest('no C compiler')
         fn = csrc.function(csrc.read('nxnative/dm/android/gfx_vk_shader.c'), 'static uint32_t spv_nan_guards(', 'gfx_vk_shader.c')
-        arrays = '\n'.join(f'static const uint32_t {name}[] = {{{", ".join(map(hex, src))}}};' for name, src, _, _ in CASES)
-        runs = '\n'.join(f'    run("{name}", {name}, sizeof {name} / 4);' for name, _, _, _ in CASES)
+        arrays = '\n'.join(f'static const uint32_t {name}[] = {{{", ".join(map(hex, src))}}};' for name, src, _, _ in CASES + TEX_CASES)
+        runs = '\n'.join(f'    run("{name}", {name}, sizeof {name} / 4, {what});' for what in (1, 2, 3) for name, _, _, _ in CASES + TEX_CASES)
         with tempfile.TemporaryDirectory() as d:
             src, exe = Path(d) / 't.c', Path(d) / 't.exe'
             src.write_text(HARNESS.replace('@FN@', fn).replace('@ARRAYS@', arrays).replace('@RUNS@', runs), encoding='utf-8')
@@ -163,14 +191,30 @@ class NanGuardsTest(unittest.TestCase):
             raise AssertionError(r.stdout + r.stderr)
         cls.out = {}
         for line in r.stdout.splitlines():
-            name, sites, *rest = line.split()
-            cls.out[name] = int(sites), [int(x, 16) for x in rest]
+            name, sites, coords, *rest = line.split()
+            cls.out[name] = int(sites), [int(x, 16) for x in rest], int(coords)
 
     def test_words(self):
         for name, src, want, sites in CASES:
             with self.subTest(name):
-                self.assertEqual(self.out[name][0], sites, 'sites')
-                self.assertEqual([f'{x:08x}' for x in self.out[name][1]], [f'{x:08x}' for x in want or src])
+                for what in (1, 3):
+                    self.assertEqual(self.out[f'{name}{what}'][0], sites, 'sites')
+                    self.assertEqual([f'{x:08x}' for x in self.out[f'{name}{what}'][1]], [f'{x:08x}' for x in want or src])
+                self.assertEqual(self.out[name + '2'][1], src, 'min / max / clamp guards stay when only coordinates are asked for')
+
+    def test_texture_coordinates(self):
+        for name, src, want, coords in TEX_CASES:
+            with self.subTest(name):
+                self.assertEqual(self.out[name + '2'][2], coords)
+                self.assertEqual([f'{x:08x}' for x in self.out[name + '2'][1]], [f'{x:08x}' for x in want])
+                self.assertEqual(self.out[name + '1'][2], 0, 'the coordinates keep their guard by default')
+        self.assertEqual(self.out['tex1'][1], TEX_CASES[0][1])
+        self.assertEqual(self.out['tex_and_saturate3'][::2], (1, 1))
+
+    def test_coordinates_guarded_unless_set(self):
+        self.assertIn('getenv("DM_VK_TEX_NAN_GUARD"); tex = !(e && *e && !atoi(e));', csrc.read('nxnative/dm/android/gfx_vk_shader.c'))
+        row = csrc.between(csrc.read('nxnative/dm/settings.tsv'), 'DM_VK_TEX_NAN_GUARD\t', '\n', 'settings.tsv')
+        self.assertTrue(row.startswith('DM_VK_TEX_NAN_GUARD\tbool\t1\t'))
 
     def test_same_values(self):
         some = (math.nan, 0.0, 0.5, 1.0, -3.0, 7.0, math.inf, -math.inf)
@@ -179,21 +223,21 @@ class NanGuardsTest(unittest.TestCase):
             for a in some:
                 for b in some:
                     for c in some:
-                        self.assertEqual(evaluate(self.out[name][1], a, b, c), evaluate(src, a, b, c), (name, a, b, c))
+                        self.assertEqual(evaluate(self.out[name + '1'][1], a, b, c), evaluate(src, a, b, c), (name, a, b, c))
 
     def test_only_adreno_drops_them(self):
         row = csrc.between(csrc.read('nxnative/dm/android/gfx_vk_quirks.c'), '{VQ_NAN_GUARD,', '},', 'gfx_vk_quirks.c')
         self.assertIn(', not_adreno,', row)
-        self.assertIn('if (!vk_quirk(VQ_NAN_GUARD))', csrc.read('nxnative/dm/android/gfx_vk_shader.c'))
+        self.assertIn('int what = !vk_quirk(VQ_NAN_GUARD) | !tex << 1;', csrc.read('nxnative/dm/android/gfx_vk_shader.c'))
 
     def test_fixtures_valid(self):
         val = shutil.which('spirv-val')
         if not val:
             self.skipTest('no spirv-val')
         with tempfile.TemporaryDirectory() as d:
-            for name, src, _, _ in CASES:
+            for name, src, _, _ in CASES + TEX_CASES:
                 if name in ('truncated', 'zero_length', 'short_last', 'other_set'): continue
-                for kind, words in (('in', src), ('out', self.out[name][1])):
+                for kind, words in (('in', src), ('out', self.out[name + '1'][1]), ('both', self.out[name + '3'][1])):
                     p = Path(d) / f'{name}_{kind}.spv'
                     p.write_bytes(struct.pack(f'<{len(words)}I', *words))
                     r = subprocess.run([val, '--target-env', 'vulkan1.1', str(p)], capture_output=True, text=True)
