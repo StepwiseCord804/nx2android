@@ -65,6 +65,7 @@ class Options:
     experimental: bool = False         # a game not ported to Android yet: a provisional profile from upstream's survey (or a copy of its iOS profile), status experimental
     package: str = ''                  # the app's package instead of the profile's (a test install beside another build of the game)
     fps60: bool = False                # 60 fps: the profile's own frame-rate cap, else the build's FPSLocker-Warehouse config (porter/fpslocker.py)
+    fps30: bool = False                # 30 fps instead of the profile's 60 (fps_target): DM_FPS_TARGET=30 in env.txt, after the profile's env rows
     mods: list = None                  # the player's mods (--mod, once each): code patches and RomFS files (porter/mods.py)
     aspect: str = ''                   # the picture's aspect, W:H, when a mod makes the game draw a wider scene into its 16:9 frame (DM_PRESENT_ASPECT)
     vulkan_driver: Path = None         # an arm64 Vulkan driver (Mesa's Turnip) packed in the APK and used instead of the system's (DM_VK_DRIVER, dm/android/gfx_vk_core.c)
@@ -345,7 +346,7 @@ class Port:
 
         try:
             self.inputs()
-            PROG.plan(1 + len(self.versions) + bool(self.fam['dlc']) + bool(o.firmware and self.ap.sysdata) + bool(o.fps60) + bool(o.mods) + 6 + bool(o.install))   # nx_extract, the versions, the DLC, the system data, 60 fps, mods, rewrite / split / Vulkan shaders / host / APK / data, install (unpack adds its own)
+            PROG.plan(1 + len(self.versions) + bool(self.fam['dlc']) + bool(o.firmware and self.ap.sysdata) + bool(o.fps60 or o.fps30) + bool(o.mods) + 6 + bool(o.install))   # nx_extract, the versions, the DLC, the system data, 60 fps, mods, rewrite / split / Vulkan shaders / host / APK / data, install (unpack adds its own)
             self.extract()
         finally: self.drop_unpacked()   # a failed run leaves no decompressed dumps behind either
         self.check_graphics()
@@ -1083,10 +1084,19 @@ class Port:
             nsp.swap_in(out, dest); nsp.rmtree(tmp)
             say(f'{v}: decoded {len(files):,} UE3 packages')
 
+    # ---- 30 fps (--fps30): the profile's 60 fps cap (fps_target, or an env row over it) at 30. A port without either option keeps the profile's cap ----
+    def fps_hold_30(self):
+        PROG.stage('30 fps', step='the game profile')
+        target = next((r.split('=', 1)[1] for r in reversed(self.ap.env) if r.startswith('DM_FPS_TARGET=')), self.g.get('fps_target', '0'))
+        if target == '60': self.fps_env = ['DM_FPS_TARGET=30']; PROG.end('the game profile\'s 60 fps cap (fps_target) held at 30')
+        elif target == '30' or self.g.get('fps_ceiling', '0') != '0': PROG.end('the game profile already holds it at 30')
+        else: say('30 fps: the game profile sets no 60 fps cap, so the game keeps its own frame limit'); PROG.end('no 60 fps cap in the game profile; nothing changed')
+
     # ---- 60 fps (--fps60): the profile's own cap (fps_target: frame-step stubs or hle_fpslock.c's rows), else the community's FPSLocker config of the build ----
     def fps_unlock(self):
         self.fps_env, self.fps_files = [], {}
         self.env.pop('DM_PATCHES_EXTRA', None)
+        if self.o.fps30: return self.fps_hold_30()
         if not self.o.fps60: return
         PROG.stage('60 fps', step='the game profile')
         if self.g.get('fps_ceiling', '0') != '0':   # a game that runs at 60 on the Switch, held at 30 by default: the ceiling lifted (android/gfx_vk_present.c dm_fps_ceiling)
