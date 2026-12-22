@@ -39,6 +39,7 @@
 #define FSTEP_STEADY_HOT 4        // while hot it stays settled up to this many times as long
 #define FSTEP_STEADY_WARM 180.0   // 3 s at hold 2 = 90 presents: DM_GPU_TURBO=need looks every 60
 #define FSTEP_STEADY_OPEN 600.0   // 10 s for the ordinary rules (their longest hold-off is 8 s) after that, or after a failed return
+#define FSTEP_GAME_WAIT 10    // a trial's frames, at most, that wait for the game's own interval to follow the shorter hold (game_k)
 
 typedef struct {
     int k, step;              // vsyncs each frame stays on screen; the step handed to the game for the next frame (k, or k + 1 while paying back)
@@ -55,6 +56,7 @@ typedef struct {
     double steady; int hot;   // steady mode, set by the caller: how long it stays settled, in vsyncs (0 = off); thermal pressure
     int settled, ret, bad;    // no return to kmin is tried; the run at kmin began with a trial or a probe; returns in a row that failed
     double st, warm;          // vsyncs settled, or since the last step up or settle; what is left of the turbo's return after a settle
+    int game_k, gwait;        // the game's own present interval (set by the caller before each call; 0 = unknown); a trial's frames so far that waited for it
     uint64_t late, paid, ups, downs, failed, probes, settles; double dropped;   // statistics for the log
 } nvn_fstep;
 
@@ -100,8 +102,14 @@ static inline int nvn_fstep_next(nvn_fstep *s, double shown, double cost, int km
     if (kmin < s->kmin || s->k < kmin) s->k = kmin;   // the cap rose (a movie or the game's own step ended) or fell
     if (s->k > kmax) s->k = kmax;
     s->kmin = kmin;
-    int late = shown > held + FSTEP_LATE + s->shown_slack || cost > held + FSTEP_LATE, grace = s->grace > 0;
-    if (grace) s->grace--;
+    // The game's own interval logic (Breath of the Wild, Tears of the Kingdom: present intervals 1-3) waits its interval out itself, so the first frames of a trial below the
+    // game's interval cost the game's interval: they are late until the game follows the shorter hold. On an AYN Odin 3, BotW set interval 3 after a hitch while loading a
+    // save; every trial at hold 2 then saw 3 frames at a cost of 3.0 vsyncs (the scene's own cost was 0.3-0.6) and failed, the game went back to 3 within 100 ms, and it ran
+    // at 20 fps for a minute until the pause menu broke the loop. Up to FSTEP_GAME_WAIT frames of a trial, while the game's interval is above the hold, count as its grace
+    int gwait = s->trial && s->game_k > s->k && s->gwait < FSTEP_GAME_WAIT;
+    if (gwait) s->gwait++;
+    int late = shown > held + FSTEP_LATE + s->shown_slack || cost > held + FSTEP_LATE, grace = s->grace > 0 || gwait;
+    if (s->grace > 0) s->grace--;
     if (late) { s->late++; s->late_run = grace ? 0 : s->late_run + 1; s->fit_run = 0; } else s->late_run = 0;
     // The cost of the frames on time (a hitch is not what the scene costs): at kmin, and at the longer hold
     if (kmin != s->ckmin) { s->ckmin = kmin; s->run = s->crun = s->cref = 0; s->ret = 0; }
@@ -123,9 +131,9 @@ static inline int nvn_fstep_next(nvn_fstep *s, double shown, double cost, int km
     } else if (s->trial && !grace && !--s->trial) { if (s->probe) { s->probe = 2; s->since = 0; } else s->hold = FSTEP_HOLD0; }   // the trial held (a probe's run at kmin is judged at the next step up)
     if (!late) s->fit_run = s->k > kmin && cost <= FSTEP_FIT * (s->k - 1) ? s->fit_run + 1 : 0;
     int wait = nvn_fstep_steady(s, shown, kmin, up);
-    if (s->fit_run >= FSTEP_RUN && s->since >= s->hold && !s->trial && !(wait && s->k - 1 <= kmin)) { s->k--; s->downs++; s->trial = FSTEP_RUN; s->fit_run = 0; s->ret = s->k <= kmin; }
+    if (s->fit_run >= FSTEP_RUN && s->since >= s->hold && !s->trial && !(wait && s->k - 1 <= kmin)) { s->k--; s->downs++; s->trial = FSTEP_RUN; s->fit_run = 0; s->ret = s->k <= kmin; s->gwait = 0; }
     else if (!wait && (slow || nvn_fstep_same(s)) && s->k > kmin && s->since >= s->hold && !s->trial) {   // probe: straight to kmin, so the controller sees the whole deadline
-        s->k = kmin; s->downs++; s->probes++; s->trial = FSTEP_RUN; s->probe = 1; s->grace = FSTEP_GRACE; s->fit_run = s->late_run = 0; s->ret = 1;
+        s->k = kmin; s->downs++; s->probes++; s->trial = FSTEP_RUN; s->probe = 1; s->grace = FSTEP_GRACE; s->fit_run = s->late_run = 0; s->ret = 1; s->gwait = 0;
     }
     s->step = s->k + (s->debt >= 1 && s->k < FSTEP_MAX);
     s->paid += s->step > s->k;

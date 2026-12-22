@@ -211,6 +211,30 @@ def lcd1_inflate(path):
     except zlib.error: return None
     return z if len(d) >= 8 and len(z) == struct.unpack_from('<I', d, 4)[0] else None
 
+def gsc_shaders(d, label, strict=True):
+    """Atlus GFD shader records (Persona 5 Royal): each record is 'HNSHV002' and a big-endian header (+8 u32 record length), then one or more whole GLSLC control sections (a little-endian
+    CTL_MAGIC section), each with its code area right behind it, not aligned. The .GSC files ('GFS0', BASE/GFDNXHHPRESET*.GSC in ALL_USEU.CPK) hold one stage per record; main holds records
+    of up to 121 stages (its built-in shaders, read in every game's main). Every control section inside the record's length is read. strict off (main): a marker whose length does not fit is not a record
+    and is passed over without a [RED] line"""
+    out, pos = [], 0
+    while (m := d.find(b'HNSHV002', pos)) >= 0:
+        size = struct.unpack_from('>I', d, m + 8)[0] if m + 12 <= len(d) else 0
+        if not 0x10 < size <= len(d) - m:
+            if strict: red(f'{label} GSC record @{m:#x}: length {size:#x} does not fit the file')
+            pos = m + 8; continue
+        end, n0 = m + size, len(out)
+        c = d.find(CTL_MAGIC, m, end)
+        while c >= 0:
+            nctl, ncode = struct.unpack_from('<I', d, c + 0x20)[0], struct.unpack_from('<I', d, c + 0x704)[0] if c + 0x708 <= end else 0
+            ctl, code = d[c:c + nctl], d[c + nctl:c + nctl + ncode]
+            st = glslc_stage(ctl, code) if ncode and c + nctl + ncode <= end else None
+            why = check(label, st, ctl, code) if st else 'past the record end'
+            if why: print(f'[RED] {label} GSC @{c:#x} {st}: {why}', flush=True); c = d.find(CTL_MAGIC, c + 4, end); continue
+            out.append((f'{label}#GSC@{c:#x}', st, ctl, code)); c = d.find(CTL_MAGIC, c + nctl + ncode, end)
+        if len(out) == n0 and strict: red(f'{label} GSC record @{m:#x}: no control section')
+        pos = end
+    return out
+
 # DrinkBox container reader adapted from seedds/nxnative df20cc2.
 DBX = b'SHADERS\0'
 DBX_UNIFORM = 127   # fixed-size uniform descriptor: char name[124] + 3 binding bytes (Guacamelee! 2 main +0x62e1c / +0x67518)
@@ -1706,6 +1730,7 @@ def scan_blob(d, label, out):
     if d[:4] == b'BAHS': out.extend(bahs_shaders(d, label)); return
     if d[:4] == b'MSHD': out.extend(mshd_shaders(d, label)); return
     if NMPL in d: out.extend(nmpl_shaders(d, label)); return
+    if d[:4] == b'GFS0' and b'HNSHV002' in d: out.extend(gsc_shaders(d, label)); return
     if d[:8] == DBX: out.extend(dbx_shaders(d, label)); return
     if d[:4] == PGDAT and len(d) >= 0x1c and (mem := pgdat_members(d, label)) is not None:   # PlatinumGames
         for nm, m in mem: scan_blob(m, f'{label}/{nm}', out)
@@ -1729,7 +1754,7 @@ def ps_inputs(code):
     """Generic attributes a pixel shader reads: SPH words 6–13 are the input map, 8 bits for each of the 32 attributes (Ryujinx ShaderHeader.ImapTypes), non-zero = read; the translated MSL inputs are exactly user(locn<attribute>)"""
     return {i for i in range(32) if struct.unpack_from('<I', code, 0x30 + 4 * (6 + (i >> 2)))[0] >> ((i & 3) * 8) & 0xff}
 
-SINGLE_STAGE = ('#GLSLC@', '#TFXO@', '#ZLIB@', '#UE', '#MTSPK@', '#MGFX@', '#NLG', '#PGSO', '#RAW@', '#OCT@', '#SHDR#')   # sources whose every shader is a program of one stage: GLSLC outputs, Unreal's shader records, MT Framework's shader package (BNSH variations, Unity programs, MSHD and SDF pair theirs);
+SINGLE_STAGE = ('#TTDAT@', '#GLSLC@', '#TFXO@', '#ZLIB@', '#UE', '#MTSPK@', '#MGFX@', '#NLG', '#PGSO', '#RAW@', '#OCT@', '#SHDR#')   # sources whose every shader is a program of one stage: GLSLC outputs, Unreal's shader records, MT Framework's shader package (BNSH variations, Unity programs, MSHD and SDF pair theirs);
 # MonoGame's effects, whose passes may name no vertex shader and keep the one bound (Celeste: 10 of its 13 effects draw through SpriteBatch's vertex shader, which is in main); Next Level Games'
 # archives (Luigi's Mansion 3 makes 5,317 programs of one stage each at boot); PlatinumGames' shader objects (Bayonetta 3: one stage each, pg_shader); and control sections loose in main
 # (Advance Wars 1+2: Re-Boot Camp's Bink shaders, raw_shaders), which no file pairs
@@ -2092,6 +2117,23 @@ def nx_shader_sections(data):
 TFXO = b'.tfxo file\0'
 
 # Migrated from seedds nxnative: its shader_split.py reads the .tfxo library in main for every game (tfxo_streams, tfxo_shaders); this reader also takes other NVN streams.
+def tt_archives(romfs):
+    """The TT Games archives (.DATNX, .pkdswitch) of a RomFS, relative paths: their shaders come from dm/tools/tt_dat (tt_shaders)"""
+    return sorted(os.path.relpath(os.path.join(r, f), romfs).replace(os.sep, '/') for r, _, fs in os.walk(romfs) for f in fs if f.upper().endswith(('.DATNX', '.PKDSWITCH')))
+
+def tt_shaders(d, label):
+    """The NVN shaders of a TT Games archive (.DATNX: LEGO Harry Potter Collection), written by dm/tools/tt_dat (the archives' entries are LZHAM-compressed, so the RomFS scan sees none):
+    control sections each followed right away by its code area, once each. TT's engine sets a vertex and a pixel shader per material, so each is a program of one stage (SINGLE_STAGE)"""
+    out = []; a = 0
+    while a < len(d):
+        nctl = struct.unpack_from('<I', d, a + 0x20)[0] if a + 0x708 <= len(d) else 0
+        if d[a:a + 4] != CTL_MAGIC or not 0x760 <= nctl <= 0x880: red(f'{label}: no control section at {a:#x}')
+        ctl = d[a:a + nctl]; ncode = struct.unpack_from('<I', d, a + 0x704)[0]; code = d[a + nctl:a + nctl + ncode]
+        st = glslc_stage(ctl, code); why = check(label, st, ctl, code) if st else 'no stage in the code area header'
+        if why: red(f'{label} @{a:#x}: {why}')
+        out.append((f'{label}#TTDAT@{a:#x}', st, ctl, code)); a += nctl + ncode
+    return out
+
 def zlib_shaders(d, label):
     """Shaders in the zlib streams of main, whatever holds them: every stream is found by its zlib header (0x78 and a second byte that makes the u16 a multiple of 31) and inflated whole,
     and a stream with the NVN control magic in it is read as control sections each followed right away by its code area (control +0x20 long, control +0x704 the code's length);
@@ -2400,7 +2442,7 @@ def scan_file(args):
         import unityfs
         try: unity_shaders(d, '/' + rel, found, trees if not TREES else dict(TREES))
         except unityfs.NoTree: return rel, {}, set(), 'defer'
-    elif b'BNSH\0\0\0\0' not in d and b'BAHS' not in d and d[:4] != b'MSHD' and not (d[:4] == b'SARC' and b'Yaz0' in d) and b'\x91\x68\x86\x19' not in d and MGFX not in d and NMPL not in d: return rel, {}, set(), {}   # a SARC may hold Yaz0 members
+    elif b'BNSH\0\0\0\0' not in d and b'BAHS' not in d and d[:4] not in (b'MSHD', b'GFS0') and not (d[:4] == b'SARC' and b'Yaz0' in d) and b'\x91\x68\x86\x19' not in d and MGFX not in d and NMPL not in d: return rel, {}, set(), {}   # a SARC may hold Yaz0 members
     else:
         scan_blob(d, '/' + rel, found)
         # whole GLSLC outputs in a file no other reader takes (FINAL FANTASY TACTICS - The Ivalice Chronicles: its engine's technique files, resources_nx/…/shader/*.tec, 261 outputs beside
@@ -2457,6 +2499,7 @@ def main():
             except ValueError: common = None   # not a Unity game
         main_label = 'main' + ('@' + tag if tag else '')
         found = []; scan_blob(img, main_label, found)
+        found += gsc_shaders(img, main_label, strict=False)   # Atlus GFD records in main (Persona 5 Royal's built-in shaders, gsc_shaders); none in a main without 'HNSHV002'
         found += glslc_shaders(img, main_label, need=False)
         found += embedded_nx_shaders(img, main_label)
         found += zlib_shaders(img, main_label)
@@ -2473,6 +2516,14 @@ def main():
         names = sorted(f for f in os.listdir(ued) if f.endswith('.ushaderbytecode')) if os.path.isdir(ued) else []
         if not names and uepak.unreal_paks(romfs, legacy=False): red(f'the RomFS has Unreal paks, but there are no decoded shader code archives in {ued} (the NSP script writes them)')
         for nm in names: found += ue_shaders(open(os.path.join(ued, nm), 'rb').read(), f'/ue_shaders/{nm}')
+        # TT Games' archives decoded on the PC (dm/tools/tt_dat): <version dir>/tt_shaders, or DM_TT_SHADERS; needed when the RomFS has .DATNX archives
+        ttd = os.environ.get('DM_TT_SHADERS') or os.path.join(os.path.dirname(os.path.abspath(romfs)), 'tt_shaders')
+        names = sorted(f for f in os.listdir(ttd) if f.endswith('.ttsh')) if os.path.isdir(ttd) else []
+        if not names and tt_archives(romfs):
+            if os.path.isfile(os.path.join(ttd, 'failed')):   # an experimental port whose archives tt_dat could not read (decode_tt_shaders): the app captures their shaders on the device
+                print(f'[RED] the TT Games archives were not decoded ({open(os.path.join(ttd, "failed"), encoding="utf-8").readline().strip()}): their shaders are left out', flush=True)
+            else: red(f'the RomFS has TT Games archives (.DATNX, .pkdswitch), but there are no decoded shaders in {ttd} (the porter writes them with dm/tools/tt_dat)')
+        for nm in names: found += tt_shaders(open(os.path.join(ttd, nm), 'rb').read(), f'/tt_shaders/{nm}')
         results.append(('main', {skey(c, k): (w, s, c, k) for w, s, c, k in found}, var_pairs(found), {}))
     # DLC content (DM_SPLIT_AOC: a folder holding each DLC's RomFS as <index>/, the NSP script's aoc/) can bring shaders of its own: Xenoblade Chronicles 3's Future Redeemed keeps its models,
     # maps and effects in an archive of its own (aoc/4/bf3_dlc04.ard). Scanned like a version's RomFS, under aoc/<index>/
