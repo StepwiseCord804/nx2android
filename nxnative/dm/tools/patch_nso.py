@@ -1,7 +1,7 @@
 # Generic NSO rewriter: Switch aarch64 module → an image that can execute natively on Apple systems.
 # Usage: patch_nso.py <NSO file> <output dir> <module name>
 # Rewrites (the Apple kernel modifies x18 and tpidr_el0; Horizon's thread area, svc and timers have no counterpart on Apple):
-#   x18 read/write      → thread slot K18 (TSD, via tpidrro_el0); on Android in regions that keep it in a register (x18_regions.py)
+#   x18 read/write      → thread slot K18 (TSD, via tpidrro_el0); on Android with DM_X18_REGIONS=1 in regions that keep it in a register (x18_regions.py)
 #   mrs tpidr_el0       → read thread slot KTLS; msr tpidr_el0 → write KTLS
 #   mrs tpidrro_el0     → read thread slot KTLR (Horizon ThreadLocalRegion pointer)
 #   svc #n, mrs cntpct_el0 → host gate (gate address taken from thread slot KGATE; once in C, gates.tsv is looked up by return point)
@@ -10,7 +10,7 @@
 #   Registered cuts (CUTS of the patch files, restricted by NSO build ID, see "Registered patches"): before rewriting, the original bytes are asserted one by one and any mismatch aborts; results are listed in <name>.cuts.tsv
 #   Registered observation gates (OBS of the patch files, restricted by build ID): one instruction at the entry is replaced with "enter the host observation callback → execute the original instruction → jump back", so diagnostics modify zero code at runtime; listed in <name>.obs.tsv
 # The key page only stores "actual key number × 8" at the end of the data segment, and patch code fetches thread slots indirectly through the key page: the loader may use any key number.
-# Output (<name>.x18.tsv, Android: where the x18 regions' copies come from): <name>.patched.bin (key page and patch area appended after the image at PATCH_OFF; when that would start beyond 112 MB the patch area sits before the base, see FAR), <name>.fixups.tsv (layout and key page index header), <name>.gates.tsv, <name>.sites.tsv, <name>.cuts.tsv, <name>.obs.tsv
+# Output (<name>.x18.tsv, DM_X18_REGIONS=1: where the x18 regions' copies come from): <name>.patched.bin (key page and patch area appended after the image at PATCH_OFF; when that would start beyond 112 MB the patch area sits before the base, see FAR), <name>.fixups.tsv (layout and key page index header), <name>.gates.tsv, <name>.sites.tsv, <name>.cuts.tsv, <name>.obs.tsv
 import struct, re, sys, os, glob, types, importlib.util
 from itertools import combinations
 import lz4.block
@@ -1070,8 +1070,8 @@ if far_into:   # functions analysed in pieces (pieces above): their far b / bl, 
     for at, tgt in tabjumps.items(): assert not any(t in win_mid or t in rmid_all for t in tgt), f'jump table target into a window or retry block {at:x}'
 
 # The x18 instructions a region can hold (x18_regions.py) wait until everything else is in the image. Not on Apple, whose output stays as it was, and not for a text that ends near a
-# branch's reach (BIG_TEXT), where a stub's place in the patch area has to follow its site's. DM_X18_REGIONS=0 when porting: a stub for each instruction, as before
-X18_REGIONS = TARGET == 'android' and not BIG_TEXT and os.environ.get('DM_X18_REGIONS', '1') != '0'
+# branch's reach (BIG_TEXT), where a stub's place in the patch area has to follow its site's. Only with DM_X18_REGIONS=1 when porting (no game has run with it on a device yet); else a stub for each instruction
+X18_REGIONS = TARGET == 'android' and not BIG_TEXT and os.environ.get('DM_X18_REGIONS', '0') != '0'
 region_sites = {}
 def put_branch(at, to): struct.pack_into('<I', IMG, at, B(at, to))
 for wseg in windows:
