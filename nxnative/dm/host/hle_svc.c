@@ -1,6 +1,7 @@
 // Horizon kernel system calls (triggered by the SDK runtime once the SDK is loaded). Only what the P1 boot chain needs is implemented: memory layout + heap + query + debug output + timing.
 // Register convention: inputs w1.. / outputs w0=Result, x1=value (GetInfo / SetHeapSize), consistent with the public Horizon ABI.
 #include "dm.h"
+#include "thp.h"
 #include <sys/mman.h>
 #include <errno.h>
 #include <unistd.h>
@@ -27,6 +28,14 @@ static uint8_t *g_stack; static size_t g_stack_cap;
 int dm_guest_as_contains(uintptr_t a) { uintptr_t b = (uintptr_t)g_as; return g_as && a >= b && a - b < RESERVE; }
 
 static void *alias_windows_thread(void *arg);
+#ifdef THP_BLOCK
+// DM_THP=2: how much of the process's memory got onto huge pages, half a minute after the start and every 2 minutes after
+static void *thp_log_thread(void *arg) {
+    long an, hp; (void)arg;
+    for (unsigned s = 30; ; s = 120) { sleep(s); if (!thp_read(&an, &hp)) LOG("[mem] huge pages: %ld of the process's %ld MB of anonymous memory (DM_THP=2)", hp >> 10, an >> 10); }
+    return NULL;
+}
+#endif
 static void mem_init(void) {
     if (g_as) return;
 #if defined(__APPLE__)
@@ -62,6 +71,11 @@ static void mem_init(void) {
     // the cost is that a wild access to one no longer traps (the profile's alias_writable row, off by default)
     if (mprotect(g_alias, g_alias_cap, PROT_READ | PROT_WRITE)) die("alias region mprotect (errno %d)", errno);
     LOG("[mem] alias region kept writable (game profile alias_writable)");
+#endif
+#ifdef THP_BLOCK
+    // (not an alias region that stays writable whole: Unreal's 64 KB commits would each take 2 MB there, mapped by the game or not)
+    int thp = thp_ask(g_heap, g_heap_cap); if (!DM_GAME_ALIAS_WRITABLE) thp |= thp_ask(g_alias, g_alias_cap);
+    if (thp) { pthread_t th; if (!pthread_create(&th, NULL, thp_log_thread, NULL)) pthread_detach(th); }
 #endif
     LOG("guest AS %p +%#llx  heap %p alias %p stack %p", g_as, (unsigned long long)RESERVE, g_heap, g_alias, g_stack);
     const char *aw = getenv("DM_ALIAS_WINDOWS");

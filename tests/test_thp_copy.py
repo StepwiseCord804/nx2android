@@ -3,7 +3,8 @@
 1) the bytes are memcpy's at any offset and size, none written outside
 2) only whole 2 MB blocks inside the copied bytes ask for huge pages (a sparse bss behind them must not grow), none with DM_THP=0 or on a 16 KB page kernel
 3) a device that is slow to find huge pages gives the rest 4 KB pages after THP_SLOW_TOTAL_US, and later copies ask for none
-4) where the host's kernel gives huge pages, a block stays one after its segment is sealed read-only + execute
+4) DM_THP=2 only: a reserved region asks; a part mapped and unmapped as SVC 0x2C / 0x2D do reads zero again and its neighbours keep their bytes
+5) where the host's kernel gives huge pages, a block stays one after its segment is sealed read-only + execute
 """
 import os
 from pathlib import Path
@@ -58,6 +59,13 @@ int main(void) {
     g_step = 100000; thp_copy(b, src, cap, &slow); g_step = 0;   // 100 ms a block: the third passes the total
     want(!memcmp(b, src, cap) && g_huge == 1 && g_no == 1 && g_ne == g_he && g_na == g_ha + 6 * M, "a slow device did not get 4 KB pages for the rest");
     thp_copy(b, src, cap, &slow); want(g_huge == 1, "a later copy asked again");
+    uint8_t *r = mmap(NULL, cap, PROT_NONE, MAP_PRIVATE | MAP_ANON | MAP_NORESERVE, -1, 0);
+    g_huge = 0; want(!thp_ask(r, cap) && !g_huge, "the heap asked for huge pages by default");
+    setenv("DM_THP", "2", 1); want(thp_ask(r, cap) && g_huge == 1 && g_ha == (uintptr_t)r && g_he == g_ha + cap, "DM_THP=2 did not ask for the region"); unsetenv("DM_THP");
+    want(!mprotect(r, 8 * M, PROT_READ | PROT_WRITE), "map"); memset(r, 7, 8 * M);
+    want(!madvise(r + 3 * M, M / 2, MADV_DONTNEED) && !mprotect(r + 3 * M, M / 2, PROT_NONE) && !mprotect(r + 3 * M, M / 2, PROT_READ | PROT_WRITE), "unmap, map");
+    for (size_t k = 0; k < 8 * M; k++) want(r[k] == (k >= 3 * M && k < 3 * M + M / 2 ? 0 : 7), "byte %zu after a partial unmap", k);
+    munmap(r, cap);
     munmap(b, cap); b = mmap(NULL, cap, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); slow = 0;
     thp_copy(b, src, cap, &slow); want(!mprotect(b, 12 * M, PROT_READ | PROT_EXEC), "seal");
     if (thp_read(&an, &hp)) hp = -1;

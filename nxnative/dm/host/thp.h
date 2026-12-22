@@ -30,6 +30,10 @@ static inline void thp_copy(uint8_t *to, const uint8_t *from, size_t n, uint64_t
     }
     memcpy(to + o, from + o, n - o);
 }
+// DM_THP=2: a region of the guest's address space (reserved, nothing touched) asks for huge pages; what the game then maps in it (SetHeapSize, MapPhysicalMemory: mprotect) gets one at the
+// first touch of any 2 MB block mapped whole. Opt-in: memory the game maps and uses sparsely grows, up to 2 MB a touched block, toward what it mapped; and a memory pool's hardware
+// buffer put over part of a huge page leaves the rest of it allocated until the kernel is short of memory
+static inline int thp_ask(void *at, size_t n) { return thp_mode() >= 2 && !madvise(at, n, MADV_HUGEPAGE); }
 // The process's anonymous memory and the part of it on huge pages, in KB (/proc/self/smaps_rollup, Linux 4.14 and later: it walks every page table, so not every frame). 0 = read
 static inline int thp_read(long *anon, long *huge) {
     FILE *f = fopen("/proc/self/smaps_rollup", "r"); if (!f) return -1;
