@@ -10,6 +10,7 @@
 #include <mach-o/getsect.h>
 #include <mach-o/ldsyms.h>
 #include "hle.h"
+#include "thp.h"
 
 module_t g_mod[MAX_MOD];
 int g_nmod;
@@ -614,6 +615,15 @@ static void module_slack(module_t *m) { if (mprotect(m->base + m->size, MODULE_S
 static void module_slack(module_t *m) { (void)m; }
 #endif
 
+// The image's bytes into its fresh mapping, on huge pages where they fit (thp.h, DM_THP): before the segments are sealed, whose mprotect keeps a huge page that lies inside one
+static void image_copy(uint8_t *to, const uint8_t *from, size_t n) {
+#ifdef THP_BLOCK
+    static uint64_t slow; thp_copy(to, from, n, &slow);
+#else
+    memcpy(to, from, n);
+#endif
+}
+
 static void map_image(module_t *m, const char *dir) {
     char path[1024]; snprintf(path, sizeof path, "%s/%s.patched.bin", dir, m->name);
     size_t sz; uint8_t *raw = slurp(path, &sz);
@@ -626,7 +636,7 @@ static void map_image(module_t *m, const char *dir) {
         uint8_t *a = mmap(NULL, pre + m->size + MODULE_SLACK, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
         if (a == MAP_FAILED) die("%s mmap %#llx", m->name, (unsigned long long)(pre + m->size));
         m->base = a + pre; module_slack(m);
-        memcpy(m->base, raw, fl); memcpy(a, raw + fl, sz - fl); free(raw); revert_cuts(m, dir); install_key_page(m);
+        image_copy(m->base, raw, fl); image_copy(a, raw + fl, sz - fl); free(raw); revert_cuts(m, dir); install_key_page(m);
         uint64_t rx = (m->text_end + 0x3FFF) & ~0x3FFFull;
         if (mprotect(m->base, rx, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
         if (mprotect(a, m->patch_len, PROT_READ | PROT_EXEC)) die("%s mprotect patch", m->name);
@@ -637,7 +647,7 @@ static void map_image(module_t *m, const char *dir) {
     m->base = mmap(NULL, m->size + MODULE_SLACK, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (m->base == MAP_FAILED) die("%s mmap", m->name);
     module_slack(m);
-    memcpy(m->base, raw, sz); free(raw); revert_cuts(m, dir); install_key_page(m);
+    image_copy(m->base, raw, sz); free(raw); revert_cuts(m, dir); install_key_page(m);
     uint64_t rx = (m->text_end + 0x3FFF) & ~0x3FFFull;
     if (mprotect(m->base, rx, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
     uint64_t po = m->patch_off & ~0x3FFFull;
@@ -655,6 +665,9 @@ void load_modules(const char *dir, const char **names, int n) {
         read_layout(m, dir);
     }
     create_keys();
+#ifdef THP_BLOCK
+    long an0 = 0, hp0 = 0, an1, hp1; int thp = thp_mode() > 0 && !thp_read(&an0, &hp0);
+#endif
     for (int i = 0; i < n; i++) {
         module_t *m = &g_mod[i];
         t = now_ns(); map_image(m, dir); tm += now_ns() - t;   // On return the code area is already read-only+execute; from here on the loader only writes data
@@ -664,6 +677,9 @@ void load_modules(const char *dir, const char **names, int n) {
         LOG("%s: base %p size %#zx", names[i], m->base, m->size);
         m->loaded = 1; g_loaded[g_nloaded++] = m; g_nmod++;
     }
+#ifdef THP_BLOCK
+    if (thp && !thp_read(&an1, &hp1)) LOG("[mem] huge pages: %.0f of the modules' %.0f MB, mapped in %.0f ms (DM_THP=%d)", (hp1 - hp0) / 1024.0, (an1 - an0) / 1024.0, tm / 1e6, thp_mode());
+#endif
     force_init();
     t = now_ns(); for (int i = 0; i < g_nmod; i++) relocate(&g_mod[i]); tr = now_ns() - t;
     force_check();

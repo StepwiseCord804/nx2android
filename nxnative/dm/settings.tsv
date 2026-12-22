@@ -274,6 +274,7 @@ DM_TEST_SWKBD_HOLD_MS	int		debug	?	hle_swkbd.c
 DM_TEST_SWKBD_LAG_MS	int		debug	?	hle_swkbd.c	test: slow down "keyboard handed back → the game's thread gets the result" to verify that auto-accept does not jump the gun // front end path cleanup (dm_cursor.c): auto-accept after the name is typed on the naming page
 DM_TEST_UP_LEAK	str		debug,ios	?	nvn_mtl.m	test switch DM_TEST_UP_LEAK=1: do not retire the old block, as before the fix (for comparison, to measure the leak)
 DM_TEST_UP_LOST	int		debug,ios	?	nvn_mtl.m	
+DM_THP	int	1	profile	start	thp.h loader.c	transparent huge pages (2 MB; Android and Linux with 4 KB pages, where the kernel gives them to memory that asks): 1 = the game's modules, code and data, whose every byte is written at load, so they take no more memory; 0 = 4 KB pages as before. `[mem] huge pages:` after loading says how much of the modules is on huge pages (0: the kernel or its memory had none) and how long the copy took. A device slow to find them stops asking after 250 ms lost
 DM_THR	str		debug	?	main.c	
 DM_THRCPU	str		debug,ios	?	memstat.m	
 DM_TIME_OFFSET	str		debug	start	hle_time.c	the user clocks run that many seconds from the device's time (a test jumps to the next day or hour without changing the device's clock); the steady clock is unchanged
