@@ -240,7 +240,7 @@ How a game's frames are paced is decided in one module, `nxnative/dm/host/dm_pac
 
 The Android backend's descriptor caches (`gfx_vk_exec_descriptors.inc`) find candidates by hash. Two kinds of path decide reuse differently:
 
-- **Exact.** The content-keyed set cache (`set_key`) and driver segments built and hashed (`drv_shared`'s content path) compare every byte of a candidate before reusing it, so a collision only costs a miss. Long inputs use a four-lane hash so the replay thread does not wait on one dependent multiply chain.
+- **Exact.** The content-keyed set cache (`set_key`) and driver segments built and hashed (`drv_shared`'s content path) compare every byte of a candidate before reusing it, so a collision only costs a miss. A graphics stage's c0 segment holds only its storage buffers and the base instance, so the stage's last one is reused, without building it, when those compare equal. Long inputs use a four-lane hash so the replay thread does not wait on one dependent multiply chain.
 - **Hash only.** Two paths reuse on a 64-bit hash alone, to avoid collecting or building anything:
   - a stage set found again by its bindings (`rmemo_take`, keyed by order-free hashes of the stage's slots, the shader and its constant buffers' buffers);
   - a c2 driver segment found by the hash of its slots (`drv_shared` with `DM_VK_C2_FAST`).

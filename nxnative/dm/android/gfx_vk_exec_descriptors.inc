@@ -283,7 +283,7 @@ static size_t set_key(uint64_t key[SET_KEY_WORDS], VkDescriptorSetLayout layout,
     }
     return n;
 }
-uint64_t g_c2_hit, g_c2_put, g_drv_content;   // driver segments found by the slots' hash, built for that path, and built for the content-hashed path (DM_LOG_FPS line)
+uint64_t g_c2_hit, g_c2_put, g_drv_content, g_c0_hit;   // driver segments found by the slots' hash, built for that path, and built for the content-hashed path; the stage's last bank 0 again (DM_LOG_FPS line)
 static void drv_shared(int st, int bank, VkBuffer *buf, VkDeviceSize *off, int dyn) {   // the driver segment: built, then one copy per distinct content in the submission
     static struct { uint64_t h, epoch; VkBuffer b; VkDeviceSize o; const uint8_t *p; } g_c2c[1024];   // (c2 by its slots: segments by g_c2h)
     if (bank && !dyn && g_c2fast && !g_x_nodrvc) {
@@ -301,6 +301,10 @@ static void drv_shared(int st, int bank, VkBuffer *buf, VkDeviceSize *off, int d
         uint8_t *p = vk_scratch(0x1000, V.props.limits.minUniformBufferOffsetAlignment, buf, off); drv_segment(st, bank, p, 0);
         g_c2c[k].h = h; g_c2c[k].epoch = g_set_epoch; g_c2c[k].b = *buf; g_c2c[k].o = *off; g_c2c[k].p = p; g_c2_put++; return;
     }
+    // A graphics stage's bank 0 is its storage buffers and the base instance and nothing else (drv_segment). A set collected for another texture or constant buffer has
+    // the stage's last ones: that segment is found by comparing them, exactly, instead of zeroing 4 KB, building it, hashing 1.6 KB and comparing that with the copy
+    static struct { uint64_t epoch; VkBuffer b; VkDeviceSize o; uint32_t binst; p_bind_buf ssbo[16]; } c0l[5]; typeof(c0l[0]) *l = !bank && st < 5 ? &c0l[st] : NULL;
+    if (l && !g_x_nodrvc && l->epoch == g_set_epoch && l->binst == g_draw_binst && !memcmp(l->ssbo, S.ssbo[st], sizeof l->ssbo)) { *buf = l->b; *off = l->o; g_c0_hit++; return; }
     uint8_t d[0x1000]; drv_segment(st, bank, d, dyn); g_drv_content++;
     // only the bytes drv_segment can write are hashed (bank 0 ends at 0x648, the c2 table at 0x968; the rest is always zero): 4 KB was 512 hash steps a segment
     size_t n = bank ? 0x968 : 0x648;
@@ -308,10 +312,13 @@ static void drv_shared(int st, int bank, VkBuffer *buf, VkDeviceSize *off, int d
     // If different banks hash alike, include the longer live prefix so its tail
     // cannot be mistaken for the shorter bank's implicit zeros.
     size_t compare = n > g_drvc[k].n ? n : g_drvc[k].n;
-    if (g_drvc[k].epoch == g_set_epoch && g_drvc[k].h == h && !g_x_nodrvc && !memcmp(g_drvc[k].data, d, compare)) { *buf = g_drvc[k].b; *off = g_drvc[k].o; return; }
-    uint8_t *p = vk_scratch(0x1000, V.props.limits.minUniformBufferOffsetAlignment, buf, off); memcpy(p, d, sizeof d);
-    g_drvc[k].h = h; g_drvc[k].epoch = g_set_epoch; g_drvc[k].b = *buf; g_drvc[k].o = *off; g_drvc[k].n = n;
-    memcpy(g_drvc[k].data, d, n); memset(g_drvc[k].data + n, 0, sizeof g_drvc[k].data - n);
+    if (g_drvc[k].epoch == g_set_epoch && g_drvc[k].h == h && !g_x_nodrvc && !memcmp(g_drvc[k].data, d, compare)) { *buf = g_drvc[k].b; *off = g_drvc[k].o; }
+    else {
+        uint8_t *p = vk_scratch(0x1000, V.props.limits.minUniformBufferOffsetAlignment, buf, off); memcpy(p, d, sizeof d);
+        g_drvc[k].h = h; g_drvc[k].epoch = g_set_epoch; g_drvc[k].b = *buf; g_drvc[k].o = *off; g_drvc[k].n = n;
+        memcpy(g_drvc[k].data, d, n); memset(g_drvc[k].data + n, 0, sizeof g_drvc[k].data - n);
+    }
+    if (l) { l->epoch = g_set_epoch; l->b = *buf; l->o = *off; l->binst = g_draw_binst; memcpy(l->ssbo, S.ssbo[st], sizeof l->ssbo); }
 }
 // A binding that runs past its chunk's end into the pool's next chunk (pools over ZC_CHUNK come in chunks, each its own buffer, and the replay looks a binding up by its first byte):
 // the GPU would read past the buffer, and with robustBufferAccess off it saw zeros. Found with smaller chunks in a fork: Pokemon Pokopia's per-frame constants, a 64 MB ring, crossed

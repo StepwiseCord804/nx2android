@@ -43,7 +43,7 @@ static uint32_t g_dispatch[3], g_draw_binst;
 static uint64_t g_set_epoch = 1;
 static int g_x_nodrvc;
 static uint64_t g_c2h[6]; static int g_c2fast;   /* c2 by its slots: off, the content-hashed path under test (on in c2_verify) */
-static int g_c2_check; static uint64_t g_c2_checked, g_c2_bad, g_c2_hit, g_c2_put, g_drv_content;
+static int g_c2_check; static uint64_t g_c2_checked, g_c2_bad, g_c2_hit, g_c2_put, g_drv_content, g_c0_hit;
 #define VKLOG(...) ((void)0)
 enum { DRVC = 1024 };
 ''' + cache + '\n' + scratch_type + '\n' + scratch_size + r'''
@@ -272,6 +272,23 @@ static void c2_verify(void) {
     assert(same(b, c) && g_c2_bad == 1 && g_c2_checked == 2);
     g_c2fast = 0;
 }
+/* A graphics stage's bank 0 again with the same storage buffers and base instance: the stage's last segment, nothing built; any of them changed: a new one with it */
+static void c0_last(void) {
+    for (int st = 0; st < 5; st++) {
+        clean(); force_hash = 0; S.ssbo[st][3] = (p_bind_buf){st, 3, 0x1000, 0x80};
+        ref a = get(st, 0, 0); uint64_t built = g_drv_content;
+        for (int i = 0; i < 100; i++) { S.tex[st][i] = i + 1; S.ubo[st][i % 16].addr = i; assert(same(a, get(st, 0, 0))); }
+        assert(g_drv_content == built);
+        ref o = get((st + 1) % 5, 0, 0); assert(g_drv_content == built + 1 && same(a, get(st, 0, 0)) && g_drv_content == built + 1); (void)o; /* each stage has its own */
+        for (int i = 0; i < 33; i++) {
+            if (i == 32) g_draw_binst = 9; else if (i & 1) S.ssbo[st][i / 2].size += 4; else S.ssbo[st][i / 2].addr += 256;
+            built = g_drv_content; ref b = get(st, 0, 0); assert(g_drv_content == built + 1);
+            uint8_t want[0x1000]; drv_segment(st, 0, want, 0); assert(!memcmp(bytes(b), want, sizeof want));
+        }
+        built = g_drv_content; g_set_epoch++; get(st, 0, 0); assert(g_drv_content == built + 1); /* not across submissions */
+    }
+    clean(); get(5, 0, 0); g_dispatch[0] = 1; ref c = get(5, 0, 0); uint32_t v; memcpy(&v, bytes(c) + 0x200, 4); assert(v == 1); /* a dispatch's has its size too: not taken */
+}
 int main(int argc, char **argv) {
     (void)compare_bytes; assert(argc == 2); V.props.limits.minUniformBufferOffsetAlignment = 256;
     switch (atoi(argv[1])) {
@@ -287,6 +304,7 @@ int main(int argc, char **argv) {
     case 9: live_range(); break;
     case 10: c2_layout(); break;
     case 11: c2_verify(); break;
+    case 12: c0_last(); break;
     default: abort();
     }
     clean(); return 0;
@@ -346,6 +364,9 @@ class DriverCache(unittest.TestCase):
 
     def test_c2_verify_replaces_a_wrong_hash_hit(self):
         self.check_case(11)
+
+    def test_unchanged_graphics_bank_0_is_not_built_again(self):
+        self.check_case(12)
 
 
 if __name__ == '__main__':
