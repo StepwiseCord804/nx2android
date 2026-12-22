@@ -1413,6 +1413,7 @@ with open(P('fixups.tsv'), 'w') as f:
     if FS_STATE_OFF: f.write(f'# FPS_STATE_OFF\t{FS_STATE_OFF:#x}\n')   # frame step state page (FRAME_STEP): the loader writes the target fps there
     if RENDER_SCALE: f.write('# RENDER_SCALE\t1\n')   # a render-scale stub reads state +0x10 (the loader ignores the key; dm/games/settings.py offers the setting by it)
     if TARGET == 'android': f.write(f"# SLOTS\t{SLOT_OFF['K18']:#x}\n")   # the first slot's offset in a thread's block, which the code holds (SLOT_OFF): the host refuses another
+    if region_sites: f.write(f'# X18_REGIONS\t{len(region_sites):#x}\n')   # the x18 instructions in regions, for the porter's and the host's log lines
     f.write(f'# TARGET\t{TARGET}\n')   # the slot access differs per OS: the host refuses an image rewritten for the other one
     f.write(f'# BUILD_ID\t{BUILD_ID}\n')   # the host identifies the build by it: features with hard-coded addresses only run on the build they belong to
 with open(P('gates.tsv'), 'w') as f:

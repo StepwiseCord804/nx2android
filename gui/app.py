@@ -127,6 +127,7 @@ class PortTab(QWidget):
         aspect = with_info(self.aspect, 'The picture\'s aspect for a mod that makes the game draw a wider scene into its 16:9 frame (an ultrawide mod: 21:9).\n'
                                         'The pause menu\'s Display Fit and Fill keep it; Stretch fills the screen. Type W:H for another.')
         self.mt_replay = QCheckBox('Multithread replay: record the game\'s Vulkan commands on a thread of their own (faster in busy scenes; port again to turn it off)')   # porter port --mt-replay
+        self.fast_code = QCheckBox('Faster game code (experimental): rewrite the game\'s own code with fewer detours (little tested; if the game crashes, port it again without this)')   # porter port --fast-code
         self.debug = QCheckBox('Development build (debuggable, debug information, DM_CTL key presses)')
         self.experimental = QCheckBox('Experimental: try a game that is not ported to Android yet (it may not start)')
         self.experimental.toggled.connect(lambda _: self.update_port_button())
@@ -147,7 +148,7 @@ class PortTab(QWidget):
         f.addRow('Vulkan driver', path_row(self.driver, self.pick_driver))
         f.addRow('System font', path_row(self.shared_font, self.pick_shared_font))
         f.addRow('Mods', path_row(self.mods, self.pick_mod_file, self.pick_mod_folder, 'Folder…')); f.addRow('Picture aspect', aspect)
-        f.addRow('', self.fps60); f.addRow('', self.touch); f.addRow('', self.no_menu_button); f.addRow('', self.mt_replay); f.addRow('', self.debug); f.addRow('', self.experimental)
+        f.addRow('', self.fps60); f.addRow('', self.touch); f.addRow('', self.no_menu_button); f.addRow('', self.mt_replay); f.addRow('', self.fast_code); f.addRow('', self.debug); f.addRow('', self.experimental)
         scroll = FitScroll(); scroll.setWidgetResizable(True); scroll.setFrameShape(QFrame.NoFrame); scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         scroll.setMinimumHeight(120); scroll.setWidget(inner); scroll.fit()   # the options scroll only when the window is too short for them, so the tab fits a 1080p screen
         ol = QVBoxLayout(o); ol.setContentsMargins(0, 0, 0, 0); ol.addWidget(scroll)
@@ -273,6 +274,7 @@ class PortTab(QWidget):
         if self.touch.isChecked(): args.append('--touch')
         if self.no_menu_button.isChecked(): args.append('--no-menu-button')
         if self.mt_replay.isChecked(): args.append('--mt-replay')
+        if self.fast_code.isChecked(): args.append('--fast-code')
         if self.driver.text().strip(): args += ['--vulkan-driver', self.driver.text().strip()]
         if self.shared_font.text().strip(): args += ['--shared-font', self.shared_font.text().strip()]
         for m in filter(None, (x.strip() for x in self.mods.text().split(MOD_SEP.strip()))): args += ['--mod', m]

@@ -359,6 +359,21 @@ class Misc(unittest.TestCase):
         for bad in (-1, pipeline.STACK_HEADROOM_MAX + 1):
             with self.assertRaises(pipeline.BuildError): pipeline.stack_headroom_gb(bad)
 
+    def test_fast_code_option(self):   # --fast-code: the rewriter gets DM_X18_REGIONS=1, and nothing without it
+        import contextlib, io
+        from porter import cli
+        parse = cli._parser().parse_args
+        for args, want in ((['port', 'x'], None), (['port', 'x', '--fast-code'], '1')):
+            with tempfile.TemporaryDirectory() as t:
+                port = pipeline.Port.__new__(pipeline.Port); port.o = pipeline.Options.from_args(parse(args)); port.env, port.g, port.logs = {}, {}, Path(t)
+                port.aw, port.game, port.pkg_ver, port.derived, port.provisional = Path(t), Path(t), 'v0', False, False
+                def rewrite(py, repo, exe, out, env, logs, g):
+                    self.assertEqual(env.get('DM_X18_REGIONS'), want); self.assertEqual(env['DM_TARGET'], 'android')
+                    out.mkdir(); (out / 'main.fixups.tsv').write_text('# X18_REGIONS\t0x907\n# TARGET\tandroid\n' if want else '# TARGET\tandroid\n'); (out / 'rtld.fixups.tsv').write_text('# TARGET\tandroid\n')
+                said = io.StringIO()
+                with mock.patch.object(pipeline.nsp, 'rewrite', rewrite), mock.patch.object(pipeline, 'say', lambda s: said.write(s)): port.rewrite()
+                self.assertEqual(said.getvalue(), 'faster game code: main 2,311 places' if want else '')
+
     def test_mt_replay_option(self):   # --mt-replay: off unless given; the port's env rows then end with DM_VK_MT_REPLAY=1 (gfx_vk_dq.c)
         from porter import cli
         self.assertTrue(cli._parser().parse_args(['port', 'x', '--mt-replay']).mt_replay); self.assertFalse(cli._parser().parse_args(['port', 'x']).mt_replay)

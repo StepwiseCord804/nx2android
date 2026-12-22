@@ -72,6 +72,7 @@ class Options:
     pipelines: Path = None             # a starter list of pipelines (devtools/pipeline_seed.py: other devices' vk_pipelines.bin merged), packed as vk_pipelines.seed.bin
     firmware: Path = None              # the player's system content files (.nca), for the profile's sysdata titles (extract_sysdata; DM_SYSDATA, dm/host/hle_fs.c)
     mt_replay: bool = False            # multithread replay: DM_VK_MT_REPLAY=1 in env.txt (dm/android/gfx_vk_dq.c), after the profile's env rows
+    fast_code: bool = False            # experimental: the rewriter's x18 regions (DM_X18_REGIONS=1, dm/tools/x18_regions.py); in the ported code, so only a new port changes it
     touch: bool = False                # a game played by touch: the on-screen gamepad starts hidden (TOUCH_SETTINGS), so it takes none of the game's touches
     no_menu_button: bool = False       # no on-screen menu button: DM_MENU_BUTTON=0 in env.txt (dm/android/front_android.c g_menu_btn); Back opens the menu (issue #397)
     native_keyboard: bool = False      # optional Unicode Android IME (requires SDK/JDK)
@@ -282,6 +283,11 @@ def inspect(folder, keys=None):
     if pack not in builds:
         info['reason'] = (info['reason'] + '; ' if info['reason'] else '') + f'{pack} is not a version the profile was brought up on ({", ".join(builds)}): it is packed from a derived profile, without that version\'s fixes'
     return info
+
+
+def x18_regions(fixups):
+    """How many x18 instructions the rewriter put into regions in a module (its fixups.tsv; no row: none)"""
+    return next((int(l.split('\t')[1], 16) for l in Path(fixups).read_text().splitlines() if l.startswith('# X18_REGIONS\t')), 0)
 
 
 class Port:
@@ -1129,7 +1135,10 @@ class Port:
     # ---- rewrite: patch_nso.py for the Android host's thread slots ----
     def rewrite(self):
         self.patched = self.aw / f'patched_{self.pkg_ver}'   # beside, not over, an iOS build's patched_<version>: the rewrite's reuse key does not include the target
-        nsp.rewrite(PY, NXNATIVE, self.game / 'ExeFS', self.patched, dict(self.env, DM_TARGET='android'), self.logs, self.g)
+        nsp.rewrite(PY, NXNATIVE, self.game / 'ExeFS', self.patched, dict(self.env, DM_TARGET='android', **({'DM_X18_REGIONS': '1'} if self.o.fast_code else {})), self.logs, self.g)
+        if self.o.fast_code:   # what it did, module by module (fixups.tsv X18_REGIONS)
+            n = {f.name.removesuffix('.fixups.tsv'): x18_regions(f) for f in sorted(self.patched.glob('*.fixups.tsv'))}
+            say('faster game code: ' + (', '.join(f'{m} {k:,} places' for m, k in n.items() if k) or 'nothing to change in this game (no such code, or its modules are too large)'))
         if self.derived or self.provisional:   # the keys that need the rewritten modules (upstream's provisional steps)
             nsp.provisional_prep(PY, NXNATIVE, self.env, self.logs, self.g)
             self.g = nsp.refine_after_rewrite(self.g, self.game, self.patched)

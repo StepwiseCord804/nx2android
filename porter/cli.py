@@ -44,6 +44,9 @@ def _parser():
     po.add_argument('--mt-replay', action='store_true',
                     help='multithread replay: the game\'s Vulkan commands are recorded on a thread of their own (DM_VK_MT_REPLAY=1 in env.txt), for a game whose replay '
                          'thread holds its frame rate back; it needs a port again (or env.txt edited) to turn off')
+    po.add_argument('--fast-code', action='store_true',
+                    help='experimental: the game\'s code that uses register x18 is rewritten with fewer detours (DM_X18_REGIONS, nxnative/dm/tools/x18_regions.py). It is in the '
+                         'ported code, so if the game crashes, port it again without this')
     po.add_argument('--vulkan-driver', default=None, metavar='FILE',
                     help='an arm64 Vulkan driver library (.so, such as Mesa\'s Turnip for Adreno) to pack in the APK and use instead of the device\'s own driver '
                          '(DM_VK_DRIVER in env.txt); the app falls back to the device\'s driver when the library does not load. A library not named lib*.so '
