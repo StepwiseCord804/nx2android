@@ -229,6 +229,18 @@ int main(void) {
 }
 '''
 
+# A submission asks for its thread's kernel time twice. On Android the answer was always 0 and took a /proc file: nothing may be asked there
+KERNEL_TIME_MAIN = r'''
+#include <stdint.h>
+#include <stdio.h>
+typedef unsigned mach_port_t, mach_msg_type_number_t; typedef struct { struct { int seconds, microseconds; } system_time; } thread_basic_info_data_t; typedef int *thread_info_t; static int asked;
+enum { THREAD_BASIC_INFO = 3, THREAD_BASIC_INFO_COUNT = 10, KERN_SUCCESS = 0 };
+static mach_port_t mach_thread_self(void) { return 1; } static mach_port_t mach_task_self(void) { return 2; } static void mach_port_deallocate(mach_port_t a, mach_port_t b) { (void)a; (void)b; }
+static int thread_info(mach_port_t t, int f, thread_info_t o, mach_msg_type_number_t *n) { (void)t; (void)f; (void)n; asked++; ((thread_basic_info_data_t *)o)->system_time.seconds = 2; ((thread_basic_info_data_t *)o)->system_time.microseconds = 5; return 0; }
+CUT
+int main(void) { unsigned long long v = thr_sys_ns(); printf("%llu %d\n", v, asked); return 0; }
+'''
+
 
 @unittest.skipUnless(host_cc.posix(), 'a POSIX host C compiler is required')
 class NvnRecord(unittest.TestCase):
@@ -282,6 +294,11 @@ class NvnRecord(unittest.TestCase):
 
     def test_a_lent_segment_is_released_as_by_the_full_scan(self):
         self.run_c(cut.recorder() + LENT_MAIN)
+
+    def test_a_submission_asks_android_for_no_kernel_time(self):
+        code = KERNEL_TIME_MAIN.replace('CUT', csrc.function(csrc.read(cut.SRC), 'static uint64_t thr_sys_ns(void) {', cut.SRC))
+        self.assertEqual(self.run_c(code, flags=['-U__ANDROID__', '-D__ANDROID__=1']), '0 0\n')
+        self.assertEqual(self.run_c(code, flags=['-U__ANDROID__']), '2000005000 1\n')
 
 
 if __name__ == '__main__':
