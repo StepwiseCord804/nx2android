@@ -110,6 +110,7 @@ def emit(w, kind=None):
 # bionic owns tpidr_el0, so each guest thread's slot block hangs off bionic's TLS_SLOT_APP (tpidr_el0[2], reserved for app use) and the key page holds offsets
 # into that block (the Android host's dm_tsd_*): one more load per slot access. The offsets are the same in every Android host, so the code holds them itself (nso_asm.py SLOT_OFF)
 TARGET = os.environ.get('DM_TARGET', 'apple'); assert TARGET in ('apple', 'android'), f'DM_TARGET {TARGET}: apple or android'
+FAST_CODE = TARGET == 'android' and os.environ.get('DM_X18_REGIONS', '0') != '0'   # the porter's --fast-code: shorter thread pointer reads (site_sysreg_read) and x18 in regions
 def emit_tp(t):
     if TARGET == 'android': emit(MRS_TPIDR(t)); emit(LDRX(t, t, 2))
     else: emit(MRS_TPIDRRO(t))
@@ -282,6 +283,8 @@ def site_sysreg_read(ins, kind):
     """mrs xN, tpidr_el0 / tpidrro_el0 → xN = thread slot value."""
     N = ins.bytes[0] & 31
     if N == 18: return site_slot_copy(ins, kind, 'K18')
+    if FAST_CODE:   # the slot is a load from the block at a fixed offset, so xN itself is all it takes. nn::os::Mutex, GetTlsValue and every C++ thread_local read go through here
+        start = here(); emit_tp(N); emit(LDRX(N, N, SLOT_OFF[kind] // 8)); emit(B(here(), ins.address + 4)); return start
     tmp = 16 if N != 16 else 17
     start = here()
     emit(STUR(tmp, 31, -16)); emit_tp(N); emit_slot_addr(N, tmp, kind); emit(LDRX(N, N)); emit(LDUR(tmp, 31, -16))   # tmp is saved by borrowing the red zone
@@ -1071,7 +1074,7 @@ if far_into:   # functions analysed in pieces (pieces above): their far b / bl, 
 
 # The x18 instructions a region can hold (x18_regions.py) wait until everything else is in the image. Not on Apple, whose output stays as it was, and not for a text that ends near a
 # branch's reach (BIG_TEXT), where a stub's place in the patch area has to follow its site's. Only with DM_X18_REGIONS=1 when porting (no game has run with it on a device yet); else a stub for each instruction
-X18_REGIONS = TARGET == 'android' and not BIG_TEXT and os.environ.get('DM_X18_REGIONS', '0') != '0'
+X18_REGIONS = FAST_CODE and not BIG_TEXT
 region_sites = {}
 def put_branch(at, to): struct.pack_into('<I', IMG, at, B(at, to))
 for wseg in windows:

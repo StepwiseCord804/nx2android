@@ -305,7 +305,9 @@ GUI's Faster game code box; `DM_X18_REGIONS=1` for the rewriter; Android, off by
 has run with it on a device yet) the rewriter copies the code between x18 instructions to the patch area with x18 in a register that
 code leaves free (`dm/tools/x18_regions.py`): the slot is read once on the way in and written
 once on the way out. `<module>.x18.tsv` maps the copies back to the game's addresses (copy,
-original, instructions), for a crash or a profile that points into the patch area. It is part of
+original, instructions), for a crash or a profile that points into the patch area. The same option
+shortens the stub of every thread pointer read (`mrs xN, tpidr_el0` / `tpidrro_el0`: thread-local
+variables, `nn::os::Mutex`) from seven instructions to four, with nothing saved below sp. It is part of
 the rewrite's cache key, so changing it makes the modules again.
 
 Shader reuse checks the generated bundle against its receipt. Windows uses size

@@ -21,10 +21,10 @@ KEY_OFF = {'K18': 8, 'KTLS': 16, 'KTLR': 24, 'KGATE': 32}      # what the loader
 md = Cs(CS_ARCH_ARM64, CS_MODE_ARM); md.detail = True
 
 
-def build(word, target):
+def build(word, target, fast=False):
     """The rewrite block for the instruction word at SITE → its words"""
     scope = {k: getattr(nso_asm, k) for k in dir(nso_asm) if k.isupper()}
-    scope.update(struct=struct, patch=bytearray(), fix=[], PATCH_OFF=PATCH_OFF, KEY_PAGE_OFF=KEY_PAGE_OFF, KEY_INDEX=KEY_INDEX, TARGET=target)
+    scope.update(struct=struct, patch=bytearray(), fix=[], PATCH_OFF=PATCH_OFF, KEY_PAGE_OFF=KEY_PAGE_OFF, KEY_INDEX=KEY_INDEX, TARGET=target, FAST_CODE=fast)
     tree = ast.parse((TOOLS / 'patch_nso.py').read_text())
     exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in NAMES], type_ignores=[]), 'patch_nso.py', 'exec'), scope)
     (ins,) = md.disasm(struct.pack('<I', word), SITE)
@@ -90,6 +90,19 @@ class X18ThreadPointer(unittest.TestCase):
                     self.assertEqual((reg[f'x{n}'], slots, back), (SLOTS['KTLS'], SLOTS, SITE + 4))
                     reg, slots, back = run(build(MSR_TPIDR | n, target), target, dict(SLOTS))
                     self.assertEqual((slots, back), ({**SLOTS, 'KTLS': 0x1000 + n}, SITE + 4))
+
+    def test_fast_code_reads_touch_nothing_else(self):
+        """--fast-code: a thread pointer read is the two loads and the jump back, with no register borrowed and nothing written below sp"""
+        for n in [r for r in range(31) if r != 18]:
+            for word, kind in ((MRS_TPIDR, 'KTLS'), (MRS_TPIDRRO, 'KTLR')):
+                with self.subTest(n=n, kind=kind):
+                    words = build(word | n, 'android', fast=True); self.assertEqual(len(words), 4)
+                    self.assertFalse([w for w in words if md.disasm(struct.pack('<I', w), 0).__next__().mnemonic.startswith('st')])
+                    reg, slots, back = run(words, 'android', dict(SLOTS))
+                    self.assertEqual((slots, back), (SLOTS, SITE + 4))
+                    self.assertEqual(reg, {**{f'x{i}': 0x1000 + i for i in range(31)}, 'x18': 0x5c5c5c5c, 'sp': SP, f'x{n}': SLOTS[kind]})
+        self.assertEqual(build(MRS_TPIDR | 18, 'android', fast=True), build(MRS_TPIDR | 18, 'android'))   # into x18: slot to slot as before
+        self.assertGreater(len(build(MRS_TPIDR, 'android')), 4)   # without the option the code is as it was
 
 
 if __name__ == '__main__':
