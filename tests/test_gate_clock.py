@@ -210,7 +210,7 @@ class GuestClock(unittest.TestCase):
         e = {k: v for k, v in os.environ.items() if not k.startswith('DM_')}
         r = subprocess.run([str(self.exe), *map(str, args)], capture_output=True, text=True, timeout=120, env={**e, **env}); self.assertEqual(r.returncode, 0, r.stderr[-3000:]); return r.stdout
 
-    def test_freezes(self):
+    def test_freezes_and_where_a_gate_puts_the_value(self):
         for hz in (19200000, 24000000, 26000000, 62500000, 1000000000): self.run_it('check', hz)
 
     def test_no_read_goes_back(self): self.run_it('race')

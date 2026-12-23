@@ -99,13 +99,17 @@ void gate_register(uint64_t ret_abs, const char *kind, int arg, uint64_t orig) {
 
 uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr);   // hle_svc.c
 
+// The guest's xN gets v. Three are not in the frame's register area: x18 is a thread slot (the gate leaves the machine's alone), and the gate block restores x29 and x30 from the pair it
+// pushed, right above the frame (patch_nso.py site_gate): a value put in the frame was lost, and the guest went on with its old one
+static void gate_give(uint64_t *regs, int n, uint64_t v) {
+    if (n == 18) dm_tsd_set(g_key18, (void *)(uintptr_t)v); else if (n == 29 || n == 30) regs[100 + n - 29] = v; else if (n < 29) regs[n] = v; }
 uint64_t gate_dispatch(uint64_t ret_addr, uint64_t *regs) {
     for (unsigned i = gate_h(ret_addr);; i = (i + 1) & ((1u << GATE_BITS) - 1)) {
         const gate_t *g = &g_gate[i];
         if (g->ret == ret_addr) switch (g->kind) {
             case G_CNTPCT: case G_CNTVCT: {
                 uint64_t t = guest_ticks();    // 19.2 MHz system counter; original instruction mrs xN, cntpct_el0, arg = N (entry.S answers most of them itself)
-                regs[g->arg] = t;
+                gate_give(regs, g->arg, t);
                 return t;
             }
             case G_OBS: if (g_obs_fn[g->arg]) g_obs_fn[g->arg](regs); return 0;   // Registers are read-only; the x0–x8 that dm_gate writes back are the original values

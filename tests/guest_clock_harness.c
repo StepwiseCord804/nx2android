@@ -63,5 +63,13 @@ int main(int argc, char **argv) {
     guest_clock_freeze_for(2, 1); guest_clock_freeze_for(0, 0); CHECK(guest_ns() == t0, "one of two reasons lifted");
     guest_clock_freeze_for(2, 0); CHECK(guest_ns() == t0, "goes on from another time: %lld ns", (long long)(guest_ns() - t0));
     g_fake += g_hz; CHECK(guest_ns() - t0 > 999999990 && guest_ns() - t0 < 1000000010, "a second is %lld ns", (long long)(guest_ns() - t0));
+    // where a gate puts the value: x18 is a slot, x29 / x30 the pair the gate block pushed above the 800-byte frame
+    for (int n = 0; n < 32; n++) {
+        uint64_t regs[102], want = guest_ticks(); for (int i = 0; i < 102; i++) regs[i] = 0xAB00 + (uint64_t)i; slot18 = (void *)0x18;
+        gate_register(0x2010 + 32 * (uint64_t)n, n & 1 ? "cntvct" : "cntpct", n, 0); gate_dispatch(0x2010 + 32 * (uint64_t)n, regs);
+        int at = n == 18 || n == 31 ? -1 : n > 28 ? 100 + n - 29 : n;
+        for (int i = 0; i < 102; i++) CHECK(regs[i] == (i == at ? want : 0xAB00 + (uint64_t)i), "mrs x%d: frame word %d", n, i);
+        CHECK((uint64_t)slot18 == (n == 18 ? want : 0x18), "mrs x%d: the x18 slot", n);
+    }
     return 0;
 }
