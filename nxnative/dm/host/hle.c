@@ -4,6 +4,7 @@
 #include <mach-o/ldsyms.h>
 #include <dlfcn.h>
 #include <time.h>
+#include <stddef.h>
 
 typedef struct { const char *name; void *fn; } hle_ent;
 
@@ -78,11 +79,13 @@ enum { G_SVC, G_CNTPCT, G_CNTVCT, G_OBS, G_SPIN };
 static void (*g_obs_fn[OBS_MAX])(const uint64_t *regs); static int g_obs_have[OBS_MAX];
 void gate_obs_set(int id, void (*fn)(const uint64_t *regs)) { if (id <= 0 || id >= OBS_MAX) die("observation gate number out of range %d", id); g_obs_fn[id] = fn; }
 int gate_obs_present(int id) { return id > 0 && id < OBS_MAX && g_obs_have[id]; }
-typedef struct { uint64_t ret; int kind, arg; uint64_t orig; } gate_t;
-#define GATE_BITS 15                     // 32768 slots, gate count ≤ 8192, load factor ≤ 1/4 (spin wait gates: Tears of the Kingdom's main has 843)
-static gate_t g_gate[1u << GATE_BITS];
+typedef dm_gate_t gate_t;
+#define GATE_BITS DM_GATE_BITS
+gate_t dm_gate_tab[(1u << GATE_BITS) + 1];   // the extra last slot stays empty: it ends entry.S's search, which does not wrap round (gate_dispatch then does)
+#define g_gate dm_gate_tab
+_Static_assert(GATE_BITS == 15 && sizeof(gate_t) == 24 && offsetof(gate_t, kind) == 8 && offsetof(gate_t, arg) == 12 && G_CNTPCT == 1 && G_CNTVCT == 2, "entry.S holds these");
 static int g_ngate;
-static inline unsigned gate_h(uint64_t a) { return (unsigned)(((a >> 2) * 0x9E3779B97F4A7C15ull) >> (64 - GATE_BITS)); }
+static inline unsigned gate_h(uint64_t a) { return (unsigned)(((a >> 2) * DM_GATE_HASH) >> (64 - GATE_BITS)); }
 
 void gate_register(uint64_t ret_abs, const char *kind, int arg, uint64_t orig) {
     int k = !strcmp(kind, "svc") ? G_SVC : !strcmp(kind, "cntpct") ? G_CNTPCT : !strcmp(kind, "cntvct") ? G_CNTVCT : !strcmp(kind, "obs") ? G_OBS : !strcmp(kind, "spin") ? G_SPIN : -1;
@@ -101,8 +104,7 @@ uint64_t gate_dispatch(uint64_t ret_addr, uint64_t *regs) {
         const gate_t *g = &g_gate[i];
         if (g->ret == ret_addr) switch (g->kind) {
             case G_CNTPCT: case G_CNTVCT: {
-                guest_clock_read_wait();
-                uint64_t t = guest_ns() * 12 / 625;    // 19.2 MHz system counter; original instruction mrs xN, cntpct_el0, arg = N
+                uint64_t t = guest_ticks();    // 19.2 MHz system counter; original instruction mrs xN, cntpct_el0, arg = N (entry.S answers most of them itself)
                 regs[g->arg] = t;
                 return t;
             }

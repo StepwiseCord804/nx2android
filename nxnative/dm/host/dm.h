@@ -110,12 +110,22 @@ enum { OBS_MOVIE_RING_LINK = 19, OBS_MOVIE_RING_UNLINK = 20,   // Metroid Dread 
        OBS_MAX = 22 };
 void gate_obs_set(int id, void (*fn)(const uint64_t *regs));
 int gate_obs_present(int id);
+// What entry.S needs to answer a counter read without leaving assembly: the gate table (hle.c) and the guest clock (hle_os.c, where the fields are explained). One cache line, read by
+// every such gate and written only when the clock stops or goes on. entry.S holds the offsets, the hash shift (64 - DM_GATE_BITS) and the entry size (24) itself
+#define DM_GATE_BITS 15                     // 32768 slots, gate count ≤ 8192, load factor ≤ 1/4 (spin wait gates: Tears of the Kingdom's main has 843)
+#define DM_GATE_HASH 0x9E3779B97F4A7C15ull
+typedef struct { uint64_t ret; int kind, arg; uint64_t orig; } dm_gate_t;
+typedef struct { _Alignas(64) _Atomic uint64_t lag; uint64_t hash, whole, frac, div625, ss; } dm_gclk_t;
+extern __attribute__((visibility("hidden"))) dm_gclk_t dm_gclk;
+extern __attribute__((visibility("hidden"))) dm_gate_t dm_gate_tab[(1u << DM_GATE_BITS) + 1];
 uint64_t now_ns(void);
+void guest_clock_init(void);          // Before the first guest instruction: the guest clock from the CPU's counter where that is right (hle_os.c, DM_FAST_CLOCK)
 uint64_t guest_ns(void);              // Guest clock (hle_os.c; does not advance while frozen, guest_clock_freeze)
 int dm_detclock_enabled(void);
 void dm_guest_clock_advanced(void);
 void guest_clock_freeze(int on);
 void guest_clock_freeze_for(int reason, int on);   // Freeze by reason (1 background, 2 system keyboard); see hle_os.c
+uint64_t guest_ticks(void);           // A guest read of the system counter, 19.2 MHz (hle_os.c)
 void guest_clock_read_wait(void);     // A guest read of the system counter: waits while the app is in the background (hle_os.c)
 void dm_guest_frame_tick(void);        // Called on every present (hle_nvn.c): when DM_DETCLOCK is on, advances the guest clock by one fixed step
 uint64_t dm_nvn_frame_count(void);

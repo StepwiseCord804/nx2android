@@ -4,6 +4,7 @@
 #include "hle.h"
 #include <mach/mach_time.h>
 #include <stdatomic.h>
+#include <stddef.h>
 
 // ---------- Side table ----------
 #define OM_SIZE (1u << 18)
@@ -52,12 +53,78 @@ static int detclock_cfg(void) {
     static int c = -1; if (c < 0) { const char *e = getenv("DM_DETCLOCK"); g_gdet_step = e ? strtoull(e, 0, 0) : 0; c = g_gdet_step > 0; }
     return c;
 }
-static uint64_t wall_guest_ns(void) { return atomic_load(&g_gfz) ? atomic_load(&g_gfrozen) : now_ns() - atomic_load(&g_glag); }
+// The clock read straight from the CPU's counter (Android, DM_FAST_CLOCK). A guest clock read used to be a full gate (every register saved and given back) around clock_gettime. The
+// vDSO behind that reads this same counter, so once guest_clock_init has checked it the guest clock is (cntvct_el0 - lag) in nanoseconds everywhere: in guest_ns, and in the few
+// instructions entry.S runs for a gate that stands for a counter read, with the same arithmetic, so all of them agree to the tick.
+// One word holds the state, so a reader never sees half of a change: dm_gclk.lag, in counts, with bit 63 set while the counter is not to be used (not checked, DM_DETCLOCK, or the
+// clock is frozen, when a read also has to wait: guest_clock_read_wait). A reader takes it before and after the counter and starts over (entry.S: goes to C) if it changed
+#if defined(DM_CLK_TEST)
+static uint64_t clk_count(void); static uint64_t clk_lag_after(uint64_t c); static uint64_t clk_hz(void); static int clk_ss(void);   // tests/guest_clock_harness.c
+#define CLK_FAST 1
+#elif defined(__ANDROID__) && defined(__aarch64__)
+#include <sys/auxv.h>
+#define CLK_FAST 1
+static inline uint64_t clk_count(void) {   // in program order, as clock_gettime reads it
+    uint64_t c; if (dm_gclk.ss) __asm__ volatile("mrs %0, S3_3_C14_C0_6" : "=r"(c) :: "memory");   // cntvctss_el0
+    else __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(c) :: "memory");
+    return c; }
+// dm_gclk.lag again, not before the counter was read: its address depends on the count (as the kernel's vDSO orders its second look)
+static inline uint64_t clk_lag_after(uint64_t c) { uint64_t v; __asm__ volatile("eor %0, %1, %1\n\tldr %0, [%2, %0]" : "=&r"(v) : "r"(c), "r"(&dm_gclk.lag) : "memory"); return v; }
+static uint64_t clk_hz(void) { uint64_t f; __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(f)); return f; }
+static int clk_ss(void) { return getauxval(AT_HWCAP2) >> 19 & 1; }   // HWCAP2_ECV: cntvctss_el0, the counter read in program order without an isb
+#endif
+#define CLK_OFF (1ull << 63)
+dm_gclk_t dm_gclk = {.lag = CLK_OFF, .hash = DM_GATE_HASH, .div625 = 0x346DC5D63886594Bull};   // x / 625 = the high half of x * div625, >> 7 (exact below 2^66)
+_Static_assert(offsetof(dm_gclk_t, lag) == 0 && offsetof(dm_gclk_t, hash) == 8 && offsetof(dm_gclk_t, whole) == 16 && offsetof(dm_gclk_t, frac) == 24 && offsetof(dm_gclk_t, div625) == 32
+               && offsetof(dm_gclk_t, ss) == 40, "entry.S reads these");
+#ifdef CLK_FAST
+static _Atomic int g_clk_on; static uint64_t g_clk_frozen, g_clk_hz;   // the counter is the guest clock's source; the count it is frozen at (under g_gfz_mu)
+static uint64_t clk_ns(uint64_t c) { return c * dm_gclk.whole + (uint64_t)((unsigned __int128)c * dm_gclk.frac >> 64); }
+static uint64_t clk_of_ns(uint64_t ns) { return (uint64_t)((unsigned __int128)ns * g_clk_hz / 1000000000u) + 1; }   // clk_ns of it is not below ns
+static uint64_t clk_guest_ns(void) {
+    for (;;) {
+        uint64_t w = atomic_load(&dm_gclk.lag);
+        if (!(w & CLK_OFF)) { uint64_t c = clk_count(); if (clk_lag_after(c) == w) return clk_ns(c - w); }
+        else if (atomic_load(&g_gfz)) return atomic_load(&g_gfrozen);
+    }   // (neither: a freeze or its end is a few instructions from done)
+}
+// The counter and CLOCK_MONOTONIC at one moment: the counter first, so that the clock made from the pair is never behind the one it replaces. The closest of a few tries (a thread
+// switch can fall between the two)
+static void clk_pair(uint64_t *c, uint64_t *ns) {
+    uint64_t best = ~0ull;
+    for (int i = 0; i < 16; i++) { uint64_t a = clk_count(), t = now_ns(), b = clk_count(); if (b - a < best) { best = b - a; *c = a; *ns = t; } }
+}
+static _Atomic int g_clk_seen;   // dm_guest_frame_tick has a pair of the two clocks from this side of the last freeze
+static void clk_freeze(int on) {
+    if (on) {   // stop the readers first, then take the time: none has read a later one
+        uint64_t w = atomic_fetch_or(&dm_gclk.lag, CLK_OFF);
+#if defined(__aarch64__)
+        __asm__ volatile("dsb ish" ::: "memory");
+#endif
+        g_clk_frozen = clk_count() - w; atomic_store(&g_gfrozen, clk_ns(g_clk_frozen)); atomic_store(&g_gfz, 1);
+    } else { atomic_store(&dm_gclk.lag, clk_count() - g_clk_frozen); atomic_store(&g_gfz, 0); atomic_store(&g_clk_seen, 0); }
+}
+#endif
+static uint64_t wall_guest_ns(void) {
+#ifdef CLK_FAST
+    if (atomic_load_explicit(&g_clk_on, memory_order_acquire)) return clk_guest_ns();
+#endif
+    return atomic_load(&g_gfz) ? atomic_load(&g_gfrozen) : now_ns() - atomic_load(&g_glag); }
 uint64_t guest_ns(void) { return atomic_load(&g_gdet_on) ? atomic_load(&g_gdet) : wall_guest_ns(); }
 int dm_detclock_enabled(void) { return detclock_cfg() && atomic_load(&g_gdet_on); }
 void dm_guest_frame_tick(void) {
     crash_watch_frame();
-    atomic_fetch_add(&g_guest_frame, 1);
+    uint64_t frame = atomic_fetch_add(&g_guest_frame, 1);
+#ifdef CLK_FAST
+    // The counter goes on while the device is suspended, CLOCK_MONOTONIC does not: no difference to the guest, whose clock is frozen by then (front_android.c hold_sync). Looked at once
+    // in a while, so that a log shows it if the device ever slept with the clock running, or if the kernel's clock runs at another rate
+    if (!(frame & 1023) && atomic_load(&g_clk_on)) {
+        static int64_t base; static int said; uint64_t c, t; clk_pair(&c, &t); int64_t d = (int64_t)(clk_ns(c) - t);
+        if (atomic_exchange(&g_clk_seen, 1) && llabs(d - base) > 5000000 && said++ < 8) LOG("guest clock: the counter and CLOCK_MONOTONIC moved %+.1f ms apart in 1024 frames", (double)(d - base) / 1e6);
+        base = d; }
+#else
+    (void)frame;
+#endif
     if (!detclock_cfg()) return;
     if (!atomic_load(&g_gdet_on)) {
         atomic_store(&g_gdet, wall_guest_ns()); atomic_store(&g_gdet_on, 1);
@@ -66,6 +133,9 @@ void dm_guest_frame_tick(void) {
     if (!atomic_load(&g_gfz)) { atomic_fetch_add(&g_gdet, g_gdet_step); dm_guest_clock_advanced(); }
 }
 static void guest_clock_freeze_apply(int on) {
+#ifdef CLK_FAST
+    if (atomic_load(&g_clk_on)) { if (on != atomic_load(&g_gfz)) clk_freeze(on); return; }
+#endif
     if (on && !atomic_load(&g_gfz)) { atomic_store(&g_gfrozen, now_ns() - atomic_load(&g_glag)); atomic_store(&g_gfz, 1); }
     else if (!on && atomic_load(&g_gfz)) { atomic_store(&g_glag, now_ns() - atomic_load(&g_gfrozen)); atomic_store(&g_gfz, 0); }
 }
@@ -83,6 +153,19 @@ void guest_clock_read_wait(void) {
     while (g_gfz_reasons & 2u) pthread_cond_wait(&g_gfz_cv, &g_gfz_mu);
     pthread_mutex_unlock(&g_gfz_mu);
 }
+static __attribute__((noinline)) uint64_t ticks_slow(void) { guest_clock_read_wait(); return guest_ns() * 12 / 625; }   // (apart, so that the read below needs no stack frame)
+// A guest read of the system counter, in the Switch's 19.2 MHz ticks: every kind of read ends here or, for a gate, in entry.S with the same arithmetic
+uint64_t guest_ticks(void) {
+#ifdef CLK_FAST
+    uint64_t w = atomic_load_explicit(&dm_gclk.lag, memory_order_acquire);
+    if (!(w & CLK_OFF)) { uint64_t c = clk_count(); if (clk_lag_after(c) == w) return clk_ns(c - w) * 12 / 625; }
+#endif
+    return ticks_slow();
+}
+#ifdef CLK_FAST
+// The import itself: the SDK's function is one mrs, which costs a rewrite stub and a gate; its callers' relocations come straight here (the SDK's own direct calls still take the gate)
+HLE_FORCE_IF("!DM_FAST_CLOCK", "_ZN2nn2os13GetSystemTickEv", "the system counter without a gate", uint64_t, h_os_GetSystemTick, void) { return guest_ticks(); }
+#endif
 void guest_clock_freeze_for(int reason, int on) {
     pthread_mutex_lock(&g_gfz_mu);
     if (on) g_gfz_reasons |= 1u << reason; else g_gfz_reasons &= ~(1u << reason);
@@ -92,6 +175,27 @@ void guest_clock_freeze_for(int reason, int on) {
     pthread_mutex_unlock(&g_gfz_mu);
 }
 void guest_clock_freeze(int on) { guest_clock_freeze_for(0, on); }
+// Before the first guest instruction: use the counter for the guest clock if its stated frequency is the rate it runs at (measured over 5 ms, within 0.5%: a Mac's cntfrq_el0 is not,
+// see nvn_entry.S, and boot firmware can leave a wrong one). The clock goes on from the value it has
+void guest_clock_init(void) {
+#ifdef CLK_FAST
+    const char *e = getenv("DM_FAST_CLOCK"); if (atomic_load(&g_clk_on)) return;
+    if (e && *e && !atoi(e)) { LOG("guest clock: clock_gettime (DM_FAST_CLOCK=0)"); return; }
+    if (detclock_cfg()) return;
+    uint64_t hz = clk_hz(), c0, c1, t0, t1; struct timespec ts = {0, 5000000};
+    clk_pair(&c0, &t0); nanosleep(&ts, 0); clk_pair(&c1, &t1);
+    double rate = t1 > t0 ? (double)(c1 - c0) * 1e9 / (double)(t1 - t0) : 0;
+    if (hz < 1000000 || rate < (double)hz * 0.995 || rate > (double)hz * 1.005) { LOG("guest clock: clock_gettime (the counter says %llu Hz and runs at %.0f)", (unsigned long long)hz, rate); return; }
+    pthread_mutex_lock(&g_gfz_mu);
+    g_clk_hz = hz; dm_gclk.whole = 1000000000u / hz; dm_gclk.frac = (uint64_t)(((unsigned __int128)(1000000000u % hz) << 64) / hz); dm_gclk.ss = clk_ss();
+    int frozen = atomic_load(&g_gfz); clk_pair(&c1, &t1);
+    uint64_t at = clk_of_ns(frozen ? atomic_load(&g_gfrozen) : t1 - atomic_load(&g_glag)), ok = c1 >= at && !((c1 - at) & CLK_OFF);
+    if (ok) { g_clk_frozen = at; if (!frozen) atomic_store(&dm_gclk.lag, c1 - at); atomic_store(&g_clk_on, 1); }
+    pthread_mutex_unlock(&g_gfz_mu);
+    if (ok) LOG("guest clock: the CPU's counter, %llu Hz (measured %.0f)%s", (unsigned long long)hz, rate, dm_gclk.ss ? ", self-synchronized reads" : "");
+    else LOG("guest clock: clock_gettime (the counter is behind CLOCK_MONOTONIC)");
+#endif
+}
 // Entropy source: true random by default (arc4random); with DM_DETCLOCK on it becomes a fixed-seed splitmix64 stream (so that replay pictures are byte-for-byte comparable, the camp blue fire particles differed between two passes).
 // The two outlets (libc getentropy, svc GetInfo RandomEntropy) share one stream; the call count is reported in the log (first call and every 1000 calls)
 static _Atomic uint64_t g_detrng = 0x5357444554524e47ull; static _Atomic uint64_t g_detrng_n;
