@@ -151,6 +151,7 @@ DM_NVN_HILITE	str		debug,ios	?	nvn_mtl.m
 DM_NVN_IXCLOG	int		debug,ios	?	nvn_mtl.m	
 DM_NVN_KEYDUMP	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_LAZY_CLEAR	str		debug,ios	?	nvn_mtl.m	
+DM_NVN_LEAF	bool	1	profile	start	hle_nvn.c	`0`: the NVN functions that only read or write the object they are given (buffer addresses, texture handles, state objects, texture and view queries) go through the big stack's entry again, as before; by default they run on the caller's stack, about 90 instructions less a call
 DM_NVN_LOADPROBE	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_LOG	str		debug	?	hle_nvn.c	
 DM_NVN_MAGSCAN	str		debug,ios	?	nvn_mtl.m	

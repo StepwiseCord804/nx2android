@@ -105,8 +105,9 @@ static void nvn_prof_install(void) {
         if (nvn_slot[i].fn != (void *)nvn_unimpl_entry && strcmp(nvn_names[i], "nvnQueuePresentTexture")) { nvn_real[i] = nvn_slot[i].fn; nvn_slot[i].fn = (void *)nvn_prof_entry; }
     LOG("[nvn] DM_NVN_PROF: timing wrappers on every implemented function");
 }
+static void nvn_leaf_install(void);
 static void *nvn_lookup(const char *name) {
-    nvn_init_slots(); nvn_prof_install();
+    nvn_init_slots(); nvn_leaf_install(); nvn_prof_install();
     for (unsigned i = 0; i < NVN_NFUNC; i++)
         if (!strcmp(nvn_names[i], name)) return nvn_thunk[i];
     LOG("[RED] NVN address lookup of an unknown name: %s", name ? name : "(null)");
@@ -1486,9 +1487,11 @@ NVN(nvnDepthStencilStateSetStencilOp, void, NVNdepthStencilState *s, NVNface f, 
     if (f & NVN_FACE_BACK) { o->fail_b = fail; o->zfail_b = zfail; o->zpass_b = zpass; }
 }
 NVN(nvnVertexAttribStateSetDefaults, void, NVNvertexAttribState *s) { *ST(va_st, s) = (va_st){0, 0, 0}; }
+uint64_t dm_bigstack_call(uint64_t (*fn)(void *), void *arg);   // hle_bigstack.c
+static uint64_t va_off_red(void *off) { LOG("[RED] vertex attribute offset %td exceeds the packed range", (ptrdiff_t)off); return 0; }
 NVN(nvnVertexAttribStateSetFormat, void, NVNvertexAttribState *s, NVNformat f, ptrdiff_t off) {
-    if (off < 0 || off >= (1 << 19)) LOG("[RED] vertex attribute offset %td exceeds the packed range", off);
     ST(va_st, s)->fmt = f; ST(va_st, s)->offset = (uint32_t)off;
+    if (__builtin_expect(off < 0 || off >= (1 << 19), 0)) dm_bigstack_call(va_off_red, (void *)off);   // (a leaf, see g_leaf: only the log needs the big stack)
 }
 NVN(nvnVertexAttribStateSetStreamIndex, void, NVNvertexAttribState *s, int i) { ST(va_st, s)->stream = i; }
 NVN(nvnVertexStreamStateSetDefaults, void, NVNvertexStreamState *s) { *ST(vs_st, s) = (vs_st){0, 0}; }
@@ -1739,6 +1742,42 @@ static const char *const g_nops[] = {
     "nvnCommandBufferWaitEvent",
     "nvnWindowFinalize",
 };
+// Functions that only read and write the object they are given (or their arguments): no call, no lock, no log, no stack of their own (tests/test_nvn_leaf.py). They run on the caller's
+// stack instead of going through the big stack's entry, which saves and restores every argument register and looks the thread's stack up (about 100 instructions around the 1 to 20 of
+// these) and itself puts 0xa0 bytes and two calls on the game's stack. Engines call them for every draw: buffer addresses, texture handles, state objects, texture and view queries
+// (Monster Hunter Rise reads its stream states back 24,000 times in its character creation). DM_NVN_LEAF=0: all of them on the big stack, as before
+static const char *const g_leaf[] = {
+    "nvnDeviceGetTextureHandle", "nvnDeviceGetTexelFetchHandle", "nvnDeviceGetImageHandle", "nvnDeviceGetSeparateTextureHandle", "nvnDeviceGetSeparateSamplerHandle",
+    "nvnBufferGetAddress", "nvnBufferMap", "nvnBufferGetSize", "nvnBufferGetMemoryPool", "nvnBufferGetMemoryOffset", "nvnBufferFlushMappedRange", "nvnBufferInvalidateMappedRange",
+    "nvnBufferBuilderSetDefaults", "nvnBufferBuilderSetDevice", "nvnBufferBuilderSetStorage", "nvnBufferFinalize",
+    "nvnMemoryPoolGetBufferAddress", "nvnMemoryPoolMap", "nvnMemoryPoolGetSize", "nvnMemoryPoolGetFlags", "nvnMemoryPoolInvalidateMappedRange",
+    "nvnTexturePoolGetSize", "nvnTexturePoolGetMemoryPool", "nvnTexturePoolGetMemoryOffset", "nvnSamplerPoolGetSize", "nvnSamplerPoolGetMemoryPool", "nvnSamplerPoolGetMemoryOffset",
+    "nvnTextureGetWidth", "nvnTextureGetHeight", "nvnTextureGetDepth", "nvnTextureGetLevels", "nvnTextureGetFormat", "nvnTextureGetTarget", "nvnTextureGetFlags", "nvnTextureGetSamples",
+    "nvnTextureGetStride", "nvnTextureGetStorageSize", "nvnTextureGetMemoryPool", "nvnTextureGetMemoryOffset", "nvnTextureGetTextureAddress",
+    "nvnTextureViewSetDefaults", "nvnTextureViewSetLevels", "nvnTextureViewSetLayers", "nvnTextureViewSetFormat", "nvnTextureViewSetTarget", "nvnTextureViewSetDepthStencilMode",
+    "nvnTextureViewGetLevels", "nvnTextureViewGetLayers", "nvnTextureViewGetFormat", "nvnTextureViewGetTarget",
+    "nvnSamplerBuilderSetDevice", "nvnSamplerBuilderSetMinMagFilter", "nvnSamplerBuilderSetWrapMode", "nvnSamplerBuilderSetLodClamp",
+    "nvnSamplerBuilderSetLodBias", "nvnSamplerBuilderSetCompare", "nvnSamplerBuilderSetMaxAnisotropy",
+    "nvnBlendStateSetDefaults", "nvnBlendStateSetBlendTarget", "nvnBlendStateSetBlendFunc", "nvnBlendStateSetBlendEquation",
+    "nvnColorStateSetDefaults", "nvnColorStateSetBlendEnable", "nvnColorStateSetAlphaTest", "nvnColorStateSetLogicOp",
+    "nvnChannelMaskStateSetDefaults", "nvnChannelMaskStateSetChannelMask",
+    "nvnMultisampleStateSetDefaults", "nvnMultisampleStateSetMultisampleEnable", "nvnMultisampleStateSetSamples", "nvnMultisampleStateSetAlphaToCoverageEnable",
+    "nvnPolygonStateSetDefaults", "nvnPolygonStateSetCullFace", "nvnPolygonStateSetFrontFace", "nvnPolygonStateSetPolygonMode", "nvnPolygonStateSetPolygonOffsetEnables",
+    "nvnDepthStencilStateSetDefaults", "nvnDepthStencilStateSetDepthTestEnable", "nvnDepthStencilStateSetDepthWriteEnable", "nvnDepthStencilStateSetDepthFunc",
+    "nvnDepthStencilStateSetStencilTestEnable", "nvnDepthStencilStateSetStencilFunc", "nvnDepthStencilStateSetStencilOp",
+    "nvnVertexAttribStateSetDefaults", "nvnVertexAttribStateSetFormat", "nvnVertexAttribStateSetStreamIndex", "nvnVertexAttribStateGetFormat", "nvnVertexAttribStateGetStreamIndex",
+    "nvnVertexStreamStateSetDefaults", "nvnVertexStreamStateSetStride", "nvnVertexStreamStateSetDivisor", "nvnVertexStreamStateGetStride", "nvnVertexStreamStateGetDivisor",
+    "nvnEventGetValue", "nvnEventSignal",
+};
+static uint8_t g_is_leaf[NVN_NFUNC];
+static void nvn_big(unsigned i) { nvn_big_real[i] = nvn_slot[i].fn; nvn_slot[i].fn = (void *)nvn_big_entry; }
+// DM_NVN_LEAF=0 at the first name lookup (on Android env.txt is read after the constructors run), before the timing wrappers go in
+static void nvn_leaf_install(void) {
+    static int done; if (done) return; done = 1;
+    const char *e = getenv("DM_NVN_LEAF"); if (!e || atoi(e)) return;
+    unsigned n = 0; for (unsigned i = 0; i < NVN_NFUNC; i++) if (g_is_leaf[i]) { nvn_big(i); n++; }
+    LOG("[nvn] DM_NVN_LEAF=0: %u state and query functions go through the big stack again", n);
+}
 __attribute__((constructor)) static void nvn_nops_register(void) {
     // Empty implementations overwrite the unimplemented stubs after the slot table is initialized; a misspelled name (not in main's name table) reports a failure and aborts at startup
     nvn_init_slots();
@@ -1750,12 +1789,17 @@ __attribute__((constructor)) static void nvn_nops_register(void) {
         nvn_slot[i].fn = (void *)nvn_nop;
     }
     unsigned nnop = sizeof g_nops / sizeof *g_nops;
-    // Implemented functions other than command recording (nvnCommandBuffer*, tens of thousands per frame, where the host only appends records) run on the big host stack: submit / present / object creation do Metal work, and a game thread's stack may be too small (see nvn_entry.S nvn_big_entry)
+    // Implemented functions other than command recording (nvnCommandBuffer*, tens of thousands per frame, where the host only appends records) and the leaves (g_leaf) run on the big host stack: submit / present / object creation do Metal work, and a game thread's stack may be too small (see nvn_entry.S nvn_big_entry)
+    for (unsigned k = 0; k < sizeof g_leaf / sizeof *g_leaf; k++) {
+        unsigned i = 0;
+        while (i < NVN_NFUNC && strcmp(nvn_names[i], g_leaf[k])) i++;
+        if (i == NVN_NFUNC || nvn_slot[i].fn == (void *)nvn_unimpl_entry) die("NVN %s is listed as a leaf and has no implementation", g_leaf[k]);
+        g_is_leaf[i] = 1;
+    }
     unsigned nbig = 0;
     for (unsigned i = 0; i < NVN_NFUNC; i++)
-        if (nvn_slot[i].fn != (void *)nvn_unimpl_entry && nvn_slot[i].fn != (void *)nvn_nop && strncmp(nvn_names[i], "nvnCommandBuffer", 16)) {
-            nvn_big_real[i] = nvn_slot[i].fn; nvn_slot[i].fn = (void *)nvn_big_entry; nbig++;
-        }
+        if (nvn_slot[i].fn != (void *)nvn_unimpl_entry && nvn_slot[i].fn != (void *)nvn_nop && strncmp(nvn_names[i], "nvnCommandBuffer", 16) && !g_is_leaf[i]) { nvn_big(i); nbig++; }
+    if (getenv("DM_NVN_LEAF")) nvn_leaf_install();   // set already (not on Android): before the timing wrappers
     nvn_prof_install();
     LOG("[nvn] null device: %u names, %u implemented (%u semantic + %u empty, %u of them on the large host stack), the other %u go to the red-reporting stub",
         NVN_NFUNC, g_nsem + nnop, g_nsem, nnop, nbig, NVN_NFUNC - g_nsem - nnop);
