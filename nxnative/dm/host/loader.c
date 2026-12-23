@@ -647,6 +647,30 @@ static void seal_text(module_t *m) {
     if (mprotect(m->base, rx, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
 }
 
+// DM_LSE: the module's atomic loops as LSE instructions (lse.h), when every core has them
+#ifdef __ANDROID__
+#include "lse.h"
+#include <sys/auxv.h>
+#include <sys/system_properties.h>
+static int lse_level(void) {
+    static int v = -1; if (v >= 0) return v;
+    const char *e = getenv("DM_LSE"); v = e && *e ? atoi(e) : 0; if (v < 1) return v = 0;
+    char a[PROP_VALUE_MAX]; int no = !(getauxval(AT_HWCAP) & 1 << 8);   // HWCAP_ATOMICS
+    if (!no && __system_property_get("ro.arch", a) > 0 && !strncmp(a, "exynos9810", 10)) no = 1;   // its kernel says yes, but only the small cores have them (as in LLVM's compiler-rt)
+    if (no) { LOG("[cpu] DM_LSE=%d: this CPU has no LSE atomics, the game keeps its own loops", v); v = 0; }
+    return v;
+}
+static void lse_module(module_t *m, uint8_t *patch, uint64_t patch_len) {
+    if (!lse_level()) return;
+    uint64_t t0 = now_ns(); lse_count n; lse_code c[2] = {{(uint32_t *)m->base, m->text_end / 4}, {(uint32_t *)patch, patch_len / 4}};
+    lse_patch(c, 2, lse_level(), &n);
+    if (!m->nro) LOG("[cpu] %s: %u of %u atomic loops on LSE (add %u, bits %u, swap %u, compare-exchange %u; %u kept for a branch into them), %.1f ms (DM_LSE=%d)", m->name,
+                     n.add + n.bits + n.swap + n.cas, n.all, n.add, n.bits, n.swap, n.cas, n.inside, (now_ns() - t0) / 1e6, lse_level());
+}
+#else
+static void lse_module(module_t *m, uint8_t *patch, uint64_t patch_len) { (void)m; (void)patch; (void)patch_len; }
+#endif
+
 static void map_image(module_t *m, const char *dir) {
     char path[1024]; snprintf(path, sizeof path, "%s/%s.patched.bin", dir, m->name);
     size_t sz; uint8_t *raw = slurp(path, &sz);
@@ -660,7 +684,7 @@ static void map_image(module_t *m, const char *dir) {
         if (a == MAP_FAILED) die("%s mmap %#llx", m->name, (unsigned long long)(pre + m->size));
         m->base = a + pre; module_slack(m);
         image_copy(m->base, raw, fl); image_copy(a, raw + fl, sz - fl); free(raw); revert_cuts(m, dir); install_key_page(m);
-        seal_text(m);
+        lse_module(m, a, sz - fl); seal_text(m);
         if (mprotect(a, m->patch_len, PROT_READ | PROT_EXEC)) die("%s mprotect patch", m->name);
         if (pre > m->patch_len && mprotect(a + m->patch_len, pre - m->patch_len, PROT_NONE)) die("%s mprotect gap", m->name);
         return;
@@ -670,7 +694,7 @@ static void map_image(module_t *m, const char *dir) {
     if (m->base == MAP_FAILED) die("%s mmap", m->name);
     module_slack(m);
     image_copy(m->base, raw, sz); free(raw); revert_cuts(m, dir); install_key_page(m);
-    seal_text(m);
+    lse_module(m, m->base + m->patch_off, sz - (uint64_t)m->patch_off); seal_text(m);
     uint64_t po = m->patch_off & ~0x3FFFull;
     if (mprotect(m->base + po, m->size - po, PROT_READ | PROT_EXEC)) die("%s mprotect patch", m->name);
 }

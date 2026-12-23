@@ -87,6 +87,7 @@ DM_LINK_VTICK	str		debug,ios	?	nvn_mtl.m
 DM_LOADHASH	str		debug	?	loader.c	
 DM_LOG_FPS	bool	0	debug	start	gfx_vk_present.c	1 = every 600 presents a line on the replay's descriptor caches: memo hits kept and missed by cause, stage sets found by their bindings (rmemo), constant buffer paths and misses, texture views
 DM_LONGFRAME	str		debug	?	hle_nvn.c	
+DM_LSE	int	0	profile	start	lse.h loader.c	the game's atomic loops (load-exclusive / store-exclusive, as compiled for the Switch) as single LSE instructions, replaced in place when the modules are loaded, on a CPU that has them (Cortex-A55 / A75 and later; an older one keeps the loops): 1 = add, or / and / xor, exchange; 2 = also compare-exchange; 0 = as compiled. Android only, needs no new port (unmeasured on a device). `[cpu] main: N of M atomic loops on LSE` after loading says how many. Risk: on a chip whose hardware buffers are uncached for the CPU, an atomic on GPU pool memory may end in a SIGBUS
 DM_MEMSTAT	str		debug,ios	?	memstat.m	
 DM_MEMSTAT_DUMP	int		debug,ios	?	memstat.m	
 DM_MEM_CAP_GB	str		debug	?	hle_nvn.c	
