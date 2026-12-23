@@ -769,10 +769,22 @@ void dm_thread_cpu(char *out, size_t n, double secs) {
 // Sleep until dl (host monotonic ns) on time: macOS nanosleep / mach_wait_until carry timer slack; measured, 33 ms sleeps take about 36.4 ms, 5 ms take 6.1 ms, 1 ms take 1.26 ms (the same at any QoS).
 // Metroid Dread's sound thread sleeps "33 ms minus this round's work" (main+0xf95b0), and on the host its period became 36.9 ms; cutscenes render a frame whenever the audio play position that thread updates moves, so they ran at about 27 fps (30 on the Switch).
 // Each step sleeps only 3/4 of the remaining time (the slack is at most about 25%, so it never oversleeps), looping until within 20 µs: a 33 ms sleep takes about 4 system calls with an error of tens of microseconds, and nothing spins
+// On Linux the slack does not grow with the sleep: a timer fires at most 50 µs late (the default timer slack) and the wake takes some tens of µs, more out of a deep idle state. So there
+// a step leaves a sixteenth of the time, but 100 µs at least: the late wake lands inside what was left, and the sleep ends as near its time with a quarter to half fewer wake-ups (x86 Linux, not
+// a phone: a 1 ms sleep 2.0 → 1.1 system calls, 5 ms 3.0 → 2.0, 16 and 33 ms 4.0 → 2.1; median lateness the same or less). Up to 0.4 ms the steps are the same.
+// DM_SLEEP_STEPS=1 (start-up): the steps of 3/4 as before
+static uint64_t sleep_left(uint64_t rem) {   // what a step leaves of the remaining time
+    uint64_t left = rem / 4;
+#ifndef __APPLE__
+    static int old = -1; if (old < 0) { const char *e = getenv("DM_SLEEP_STEPS"); int v = e && atoi(e); if (v) LOG("DM_SLEEP_STEPS=1: guest sleeps in steps of 3/4 of the remaining time"); old = v; }
+    if (!old && left > 100000) left = rem / 16 > 100000 ? rem / 16 : 100000;
+#endif
+    return left;
+}
 static void sleep_precise(uint64_t dl) {
     for (int i = 0; i < 16; i++) {
         uint64_t now = now_ns(); if (now + 20000 >= dl) return;
-        uint64_t rem = dl - now, s = rem < 100000 ? rem : rem - rem / 4;
+        uint64_t rem = dl - now, s = rem < 100000 ? rem : rem - sleep_left(rem);
         struct timespec ts = {(time_t)(s / 1000000000u), (long)(s % 1000000000u)}; nanosleep(&ts, 0);
     }
 }
