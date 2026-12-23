@@ -182,6 +182,11 @@ class GateAssembly(unittest.TestCase):
         for name, kw in cases.items():
             with self.subTest(name): self.full(**kw)
 
+    def test_fpcr_is_written_only_when_the_host_changed_it(self):
+        self.assertNotIn('msr fpcr', self.full({RET: (SVC, 1)}).log)
+        self.host = {'fpcr': 0}
+        self.assertIn('msr fpcr', self.full({RET: (SVC, 1)}).log)
+
     def test_gates_that_share_a_slot(self):
         slot = lambda a: ((a >> 2) * HASH & M64) >> (64 - BITS)
         same = [a for a in range(RET + 4, RET + (1 << 21), 4) if slot(a) == slot(RET)][:3]; self.assertEqual(len(same), 3)

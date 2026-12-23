@@ -183,7 +183,11 @@ _dm_gate:
     mov x1, sp               // regs
     bl _gate_dispatch
     ldr x9, [sp, #784]
-    msr fpcr, x9
+    mrs x10, fpcr
+    cmp x9, x10
+    b.eq 9f
+    msr fpcr, x9                     // only if the host changed it: a write can hold back every instruction after it until those before are done (the kernel's fpsimd_restore_fpcr skips it too)
+9:
     ldr x9, [sp, #776]
     msr fpsr, x9
     ldr x9, [sp, #768]

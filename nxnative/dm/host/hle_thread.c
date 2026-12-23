@@ -98,8 +98,7 @@ static pthread_mutex_t G = PTHREAD_MUTEX_INITIALIZER;
 // no spin, here or in block(); DM_SVC_SPIN_US (live, 30 by default): block()'s spin
 static int g_spin_on = 1, g_wake_late = 1; static unsigned g_spin_us = 30;
 static _Atomic uint64_t g_spin_ok, g_spin_parked;   // block()'s spins: ended by the wake, ended by the time limit
-static void spin_cfg(void) {   // every 4096th SVC reads the switches again
-    static _Atomic unsigned k; if (atomic_fetch_add(&k, 1) & 4095) return;
+static void spin_cfg(void) {   // every 4096th SVC of a thread reads the switches again (counted per thread: one counter for all was a cache line every SVC of every core fought over)
     const char *e = getenv("DM_SVC_SPIN"), *u = getenv("DM_SVC_SPIN_US"); g_spin_on = !(e && !atoi(e)); g_spin_us = u && atoi(u) >= 0 ? (unsigned)atoi(u) : 30;
     const char *l = getenv("DM_SVC_WAKE_LATE"); g_wake_late = !(l && !atoi(l));
 }
@@ -815,9 +814,9 @@ void dm_guest_sleep_ns(int64_t ns) {
     if (me) me->sleeping = 0;
 }
 int svc_thread(int num, uint64_t *regs) {
-    spin_cfg();
-    int r = svc_thread_impl(num, regs);
     thr_t *me = pthread_getspecific(g_keythr);
+    if (!me || !(me->nsvc & 4095)) spin_cfg();
+    int r = svc_thread_impl(num, regs);
     static int on = -1; if (on < 0) { const char *e = getenv("DM_PREEMPT"); on = e ? atoi(e) != 0 : DM_GAME_CORE_PREEMPT; }
     // Not only "whom did this SVC wake": when a higher-priority thread of the same core is already running (busy, not waiting, at the time of the signal), on hardware the calling thread does not get the CPU at all.
     // Metroid Dread: with the dispatcher thread busy, the main thread's "unlink the holders" request woke nobody, the object was freed right away, and the dispatcher later walked the freed holders in WaitAny and crashed
