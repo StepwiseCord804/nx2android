@@ -121,6 +121,30 @@ int main(int argc, char **argv) {
 }
 '''
 
+VIEWPORT_MAIN = COMMON + r'''
+static struct { float vp[16][4]; int has_vp; } S;
+static void read_vk(const uint8_t *a) { switch (OP_VIEWPORTS) {
+VKCASE
+} }
+static void read_mtl(const void *a) { switch (OP_VIEWPORTS) {
+MTLCASE
+} }
+int main(int argc, char **argv) {
+    static NVNcommandBuffer cb; int full = atoi(argv[1]), cases = 0; (void)argc; float v[64]; for (int i = 0; i < 64; i++) v[i] = 100.0f + i;
+    for (int n = 1; n <= 16; n++) for (int first = 0; first + n <= 16; first++, cases++) {
+        start(&cb, 0x7F); more(&cb, 0, 0, NULL); h_nvnCommandBufferBeginRecording(&cb); h_nvnCommandBufferBarrier(&cb, 1); uint8_t *p = CB(&cb)->cur; h_nvnCommandBufferSetViewports(&cb, first, n, v);
+        op_hdr h; memcpy(&h, p, 8); size_t want = full ? 8 + sizeof(p_viewports) : 16 + 24 * (size_t)n;
+        if (h.op != OP_VIEWPORTS || h.size != want || CB(&cb)->cur != p + want) return printf("n %d: %u bytes recorded, %zu expected\n", n, h.size, want), 1;
+        const p_viewports *r = (const p_viewports *)(p + 8); for (int i = 0; i < n; i++) if (r->v[i][4] || r->v[i][5]) return printf("near / far not 0\n"), 1;
+        for (int k = 0; k < 2; k++) {
+            for (int i = 0; i < 64; i++) S.vp[i / 4][i % 4] = -1;
+            if (k) read_mtl(p + 8); else read_vk(p + 8);
+            for (int i = 0; i < 64; i++) { float e = i / 4 >= first && i / 4 < first + n ? v[i - 4 * first] : -1; if (S.vp[i / 4][i % 4] != e) return printf("%s: first %d n %d: viewport %d is wrong\n", k ? "Metal" : "Vulkan", first, n, i / 4), 1; } }
+    }
+    printf("%d cases\n", cases); return 0;
+}
+'''
+
 
 @unittest.skipUnless(host_cc.posix(), 'a POSIX host C compiler is required')
 class NvnRecord(unittest.TestCase):
@@ -155,6 +179,11 @@ class NvnRecord(unittest.TestCase):
     def test_the_inline_path_writes_what_the_general_one_does(self):
         code = cut.recorder() + MODES_MAIN
         for seg in (65536, 4096, 2048): self.assertGreater(int(self.run_c(code, seg).split()[0]), 40000)
+
+    def test_viewports_read_back_by_both_replays(self):
+        case = lambda f: next(x for x in csrc.read(f).split('\n') if 'case OP_VIEWPORTS: {' in x)
+        code = cut.recorder() + VIEWPORT_MAIN.replace('VKCASE', case('nxnative/dm/android/gfx_vk_exec_walker.inc')).replace('MTLCASE', case('nxnative/dm/gfx/nvn/nvn_mtl.m'))
+        for full, env in ((0, {}), (1, {'DM_NVN_SHORT_VP': '0'}), (0, {'DM_NVN_SHORT_VP': '1'}), (0, {'DM_NVN_FAST_REC': '0'})): self.assertEqual(self.run_c(code, full, env=env), '136 cases\n')
 
 
 if __name__ == '__main__':

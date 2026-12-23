@@ -168,6 +168,7 @@ DM_NVN_SAMP_SNAP	bool		debug	live	gfx_vk_exec.c	a bound sampler ID resolves to i
 DM_NVN_SEQ	bool		debug	live	hle_nvn.c	the next N frames' submissions, fences, acquires, sync waits (with the time waited) and presents, in order, with thread and time: what the render thread waits for
 DM_NVN_SHDUMP	str		debug	?	gfx_vk_exec.c hle_nvn.c nvn_mtl.m	
 DM_NVN_SHMAP	str		debug,ios	?	nvn_mtl.m	
+DM_NVN_SHORT_VP	bool	1	profile	start	hle_nvn.c	`0`: a viewport command is recorded with room for all 16 viewports (400 bytes) again, as before; by default it takes only the viewports it sets (40 bytes for one)
 DM_NVN_SHOT	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_SHOT_OUT	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_SKIP_FS	str		debug,ios	?	nvn_mtl.m	

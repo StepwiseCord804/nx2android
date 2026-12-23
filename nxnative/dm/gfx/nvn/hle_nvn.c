@@ -1269,8 +1269,10 @@ static void caller_chain_log(const char *e, const char *what, int w, int h, uint
 NVN(nvnCommandBufferSetViewports, void, NVNcommandBuffer *c, int first, int n, const float *v) {
     if (n > 0) CALLER_CHAIN_LOG("DM_NVN_VIEWPORT_CALLER", "viewport", v[2], v[3]);
     if (n < 0 || first + n > 16) { LOG("[RED] SetViewports first=%d n=%d", first, n); return; }
-    p_viewports *r = REC(c, OP_VIEWPORTS, p_viewports); r->first = first; r->n = n;
-    for (int i = 0; i < n; i++) memcpy(r->v[i], v + 4 * i, 16);
+    // Recorded by the actual count, as the binds are (RECN): one viewport takes 40 bytes instead of the 400 of the full array, and both replays read the first n. DM_NVN_SHORT_VP=0: the full array
+    static int full = -1; if (full < 0) { const char *e = getenv("DM_NVN_SHORT_VP"); full = e && !atoi(e); }
+    p_viewports *r = full ? REC(c, OP_VIEWPORTS, p_viewports) : RECN(c, OP_VIEWPORTS, p_viewports, v, n); r->first = first; r->n = n;
+    for (int i = 0; i < n; i++) { memcpy(r->v[i], v + 4 * i, 16); r->v[i][4] = r->v[i][5] = 0; }
 }
 NVN(nvnCommandBufferSetScissor, void, NVNcommandBuffer *c, int x, int y, int w, int h) { *REC(c, OP_SCISSOR, p_scissor) = (p_scissor){x, y, w, h}; }
 NVN(nvnCommandBufferSetDepthRange, void, NVNcommandBuffer *c, float n, float f) { *REC(c, OP_DEPTH_RANGE, p_depth_range) = (p_depth_range){n, f}; }
