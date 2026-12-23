@@ -139,6 +139,7 @@ DM_NVN_DIRTY_INDEX	bool	1	debug	start	nvn_dirty.c	0 = the dirty-page tracker loo
 DM_NVN_DISPATCH_OWN	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_ENC_LABEL	bool		debug,ios	?	nvn_mtl.m	
 DM_NVN_ENC_THREAD	bool		debug	?	nvn_rec.h	
+DM_NVN_FAST_REC	bool	1	profile	start	hle_nvn.c	`0`: every recorded command takes the general path (a call, all checks) again; by default a command that fits in the segment is written in the caller. The records are the same either way
 DM_NVN_FB_SNAP	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_FLUSH_FILL	int		debug,ios	?	nvn_mtl.m	
 DM_NVN_FRAMES	int		debug	?	hle_nvn.c	

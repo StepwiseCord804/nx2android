@@ -144,7 +144,7 @@ typedef struct { int32_t first, n; vs_st st[16]; } p_bind_vstream;
 typedef struct { int32_t first, n; NVNbufferRange r[16]; } p_bind_vbuf;
 typedef struct { int32_t stage, index; uint64_t addr, size; } p_bind_buf;  // UBO / SSBO
 // defer / src: the handles of BindTexturesDeferred are read from src at execution time (h at recording time is only a fallback); the replay layer refreshes them with bh_fresh before reading the record (nvn_mtl.m)
-typedef struct { int32_t stage, first, n, defer; uint64_t src, sseq; uint64_t h[32]; } p_bind_handles; // Separate texture / sampler handles; sseq: the sampler registrations made before the bind (mtl_samp_seq)
+typedef struct { int32_t stage, first, n, defer; uint64_t src, sseq; uint64_t h[32]; } p_bind_handles; // Separate texture / sampler handles; sseq: the sampler registrations made before the bind (mtl_samp_count)
 // nvnCommandBufferBindTexture (one combined handle) is laid out as the hardware's command: the handle 16 bytes from the start of the record, where an engine that patches its recorded commands
 // in place writes a new one. Luigi's Mansion 3 takes the command memory base + GetCommandMemoryUsed before each such bind (main+0x7c8964) and stores a handle there + 0x10 every frame
 // (main+0xb7d0d4); in a p_bind_handles record that word is the count, and the replay read a handle as a count of 535 million. h is the handle as the game gives it (32 bits: texture ID |
