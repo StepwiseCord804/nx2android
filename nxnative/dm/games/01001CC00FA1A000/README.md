@@ -22,7 +22,7 @@ The profile sets these for you (`android.tsv`); a player changes the pause menu 
 | `pacing fixed60` | frame pacing preset: DM_FPS_TARGET=60, DM_ADAPTIVE_FPS=0 |
 | `DM_VK_WINDOW_GAME_RATE=1` | 1 = the display rate vote follows the game's rate |
 | `DM_NVN_ASYNC=1` | asynchronous replay: submissions and presents run on a replay thread, syncs wait for the job's replay and then its GPU fence |
-| `DM_YIELD_BACKOFF=100:250` | back off after this many ms of repeated yields (ms[:start ms]); 0 = plain spin |
+| `DM_YIELD_BACKOFF=100:250` | how long repeated yields sleep: at most this many µs[:after this many µs of yields[:at most, once a thread has only polled for 50 ms]]; without the third part … |
 
 Read the profile's porting log in the comment header of [`android.tsv`](android.tsv). Back to the [games list](../../../../README.md#games).
 <!-- end of the game facts -->

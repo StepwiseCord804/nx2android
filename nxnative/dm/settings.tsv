@@ -486,5 +486,5 @@ DM_WATCH_SAMPLE	str		debug	?	crash.c	Mac diagnostics: when stuck, sample itself 
 DM_WATCH_STALL	bool		debug	?	crash.c	
 DM_WINDOW	str		debug,ios	?	front_mac.m	
 DM_XV_FILE	str		debug,ios	?	nvn_mtl.m	
-DM_YIELD_BACKOFF	str	250	profile	start	hle_thread.c	back off after this many ms of repeated yields (ms[:start ms]); 0 = plain spin
+DM_YIELD_BACKOFF	str	250:2000:1000	profile	start	hle_thread.c	how long repeated yields sleep: at most this many µs[:after this many µs of yields[:at most, once a thread has only polled for 50 ms]]; without the third part a long poll keeps the first cap; 0 = plain spin
 DM_YIELD_WATCH	str		debug	start	hle_thread.c	yield watchdog, also in release builds: a guest thread that yields this many times a second or more (default 12000, above the busiest normal yielder seen) for 30 s logs a `[RED] yield watchdog` line with its backtrace and every guest thread's wait and backtrace (as the `threads` ctl line), again aft

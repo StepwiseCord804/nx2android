@@ -74,6 +74,7 @@ typedef struct thr {
     uint64_t cpu_seen_us;                     // CPU time (µs) at the last power report (dm_thread_cpu)
     uint64_t ywin_t0, ywin_n; int ywin_hot;   // Yield watchdog (yield_watch): start of the current 10 s window, nyield then, and windows in a row at the watch rate or above
     uint64_t yrun_svc, yrun_t0, yrun_sig;     // Current run of yields: nsvc of the last yield, when the run began, and the caller's x19–x28 at the last yield (a run lasts while no other SVC comes between two yields and those registers stay the same, thr_yield)
+    uint64_t yret, yidle_t0;                  // When the last yield returned, and since when the thread has done nothing but yield (thr_yield, the long back-off)
     mach_port_t mport;         // Host thread port (to get CPU time)
     _Atomic int qos_pending;   // SetThreadPriority from another thread changed prio: the thread applies the new class at its next SVC (only a thread can set its own QoS)
     uint32_t qos;
@@ -643,15 +644,22 @@ static int svc_thread_impl(int num, uint64_t *regs);
 // frame's critical path). A sleep that overran the moment the workers finished pushed frames past 33 ms, and the game then drops itself to present interval 3 (20 fps) for a while:
 // Mac frame p95 34.5 → 41 ms with 7 drops per 300 frames; on the iPhone the threads also looked idle to the performance controller, which kept them on efficiency cores at 1.5 GHz.
 // Waits under 2 ms are handoffs between threads that do work; waits beyond it are limiters and idle polls. Returns the sleep for a yield whose run started `run_ns` ago (0 = plain yield).
-// DM_YIELD_BACKOFF=0 turns it off; DM_YIELD_BACKOFF=<cap µs>[:<start µs>] sets the cap and the run length after which it starts (default 250:2000)
-static uint64_t yield_backoff_ns(uint64_t run_ns) {
-    static int64_t cap = -1, start = 2000000;
+// A thread that has done nothing but poll for LONG_IDLE_NS (idle_ns: every gap between two of its yields under SPIN_GAP_NS, so no job was picked up in between) sleeps longer, a
+// hundredth of the idle time and at most 1 ms: a pool thread with nothing to do woke 3,000 times a second and more for as long as the game ran, and each wake takes its core out of
+// idle. 50 ms is three frames at 60 fps: a frame limiter's wait and a worker that gets a job every frame keep the cap above, and the first job after such a pause starts at most 1% late.
+// DM_YIELD_BACKOFF=0 turns it off; DM_YIELD_BACKOFF=<cap µs>[:<start µs>[:<long µs>]] sets the cap, the run length after which it starts and the cap of a long idle poll
+// (default 250:2000:1000; a value with no third part has no long cap, as before)
+#define SPIN_GAP_NS 20000
+#define LONG_IDLE_NS 50000000
+static uint64_t yield_backoff_ns(uint64_t run_ns, uint64_t idle_ns) {
+    static int64_t cap = -1, start = 2000000, lng = 1000000;
     if (cap < 0) { const char *e = getenv("DM_YIELD_BACKOFF"); cap = 250000;
-        if (e && *e) { cap = atoll(e) * 1000; const char *c = strchr(e, ':'); if (c) start = atoll(c + 1) * 1000; }
+        if (e && *e) { cap = atoll(e) * 1000; lng = 0; const char *c = strchr(e, ':'); if (c) { start = atoll(c + 1) * 1000; if ((c = strchr(c + 1, ':'))) lng = atoll(c + 1) * 1000; } }
         if (!cap) LOG("DM_YIELD_BACKOFF=0: no back-off on repeated yields (plain sched_yield spin)"); else if (e && *e) LOG("DM_YIELD_BACKOFF: back off after %lld µs of repeated yields, sleeping at most %lld µs at a time", (long long)(start / 1000), (long long)(cap / 1000)); }
     if (!cap || run_ns < (uint64_t)start) return 0;
-    uint64_t s = run_ns / 8; if (s < 10000) s = 10000;
-    return s < (uint64_t)cap ? s : (uint64_t)cap;
+    uint64_t s = run_ns / 8, c = (uint64_t)cap; if (s < 10000) s = 10000;
+    if (idle_ns >= LONG_IDLE_NS && lng > cap) { c = idle_ns / 100; if (c > (uint64_t)lng) c = (uint64_t)lng; if (c < (uint64_t)cap) c = (uint64_t)cap; }
+    return s < c ? s : c;
 }
 // Yield watchdog, on in release builds too (they take no DM_CTL, so no "threads" line): a thread that yields at DM_YIELD_WATCH times a second or more (start-up; default 12000,
 // 0 = off) through three 10 s windows in a row logs a [RED] line with its backtrace and every guest thread's wait and backtrace (svc_thread_dump), and once more after 5 minutes
@@ -677,8 +685,8 @@ static void yield_watch(thr_t *me, uint64_t now, uint64_t fp, uint64_t site) {
     pthread_mutex_unlock(&mu);
 }
 // sched_yield, or a short sleep once the wait has lasted run_ns past the back-off's start
-static void yield_for(thr_t *me, uint64_t run_ns) {
-    uint64_t bo = yield_backoff_ns(run_ns);
+static void yield_for(thr_t *me, uint64_t run_ns, uint64_t idle_ns) {
+    uint64_t bo = yield_backoff_ns(run_ns, idle_ns);
     if (bo) { me->nbackoff++; me->sleeping = 1; struct timespec ts = {0, (long)bo}; nanosleep(&ts, 0); me->sleeping = 0; }
     else sched_yield();
 }
@@ -700,9 +708,11 @@ static void thr_yield(thr_t *me, const uint64_t *regs) {
     for (int i = 19; i <= 28; i++) sig = (sig ^ regs[i]) * 0x100000001b3ull;
     int moved = me->yrun_svc + 1 == me->nsvc && me->yrun_sig != sig;   // the loop moved on since its last yield
     me->nyield++; if (me->yrun_svc + 1 != me->nsvc || moved) me->yrun_t0 = y0; me->yrun_svc = me->nsvc; me->yrun_sig = sig;
-    if (!moved) yield_for(me, y0 - me->yrun_t0);
+    if (me->yrun_t0 == y0 || y0 - me->yret > SPIN_GAP_NS) me->yidle_t0 = y0;   // a new run, or the thread did something since its last yield: a job it ran without an SVC, its registers back where they were
+    if (!moved) yield_for(me, y0 - me->yrun_t0, y0 - me->yidle_t0);
     yield_watch(me, y0, regs[29], regs[30]);
-    if (me->handle == 0x1001) { g_main_yield_ns += now_ns() - y0; g_main_yield_n++; }
+    me->yret = now_ns();
+    if (me->handle == 0x1001) { g_main_yield_ns += me->yret - y0; g_main_yield_n++; }
 }
 // Spin waits (patch_nso.py "Spin waits"): a guest loop that polls memory with no SVC, which the rewriter has made go through a spin gate on every pass after the first. On the Switch
 // such a poll costs nothing while another thread of its core has work (a higher-priority one preempts it); here it takes a host core from the threads doing the work: Paper Mario:
@@ -711,7 +721,6 @@ static void thr_yield(thr_t *me, const uint64_t *regs) {
 // and at most SPIN_GAP_NS of guest work between two) therefore polls on for its first DM_SPIN_POLL µs (2000, the yield back-off's start), and then sleeps as a run of yields does
 // (yield_backoff_ns, DM_YIELD_BACKOFF), which leaves the core to the threads doing the work. A sched_yield on every pass instead (DM_SPIN_POLL=0) raised the Mac's frame p95 by 2-5 ms,
 // as a yield there hands the core to other processes. DM_SPIN=0: no sleeps either. gate = the gate's address, site = the loop head (module offset)
-#define SPIN_GAP_NS 20000
 void dm_spin_wait(uint64_t gate, uint64_t site) {
     static int on = -1; static uint64_t poll_ns;
     if (on < 0) { const char *e = getenv("DM_SPIN"), *p = getenv("DM_SPIN_POLL"); poll_ns = (p && *p ? strtoull(p, 0, 10) : 2000) * 1000; on = !(e && *e && atoi(e) == 0);
@@ -723,7 +732,7 @@ void dm_spin_wait(uint64_t gate, uint64_t site) {
     if (me->srun_svc != me->nsvc || now - me->spin_ret > SPIN_GAP_NS) me->srun_t0 = now;   // a new wait
     me->srun_svc = me->nsvc; me->nspin++;
     if (site != me->spin_site || !me->spin_mod) { const module_t *m = module_of((void *)gate); me->spin_mod = m ? m->name : "?"; me->spin_site = site; }
-    if (on && now - me->srun_t0 >= poll_ns) { me->nyield++; yield_for(me, now - me->srun_t0); yield_watch(me, now, 0, gate); }
+    if (on && now - me->srun_t0 >= poll_ns) { me->nyield++; yield_for(me, now - me->srun_t0, now - me->srun_t0); yield_watch(me, now, 0, gate); }   // (a gap over SPIN_GAP_NS begins a new wait: the whole wait is idle)
     me->spin_ret = now_ns();
 }
 // The threads that yielded or passed through spin waits most since the last call (the power line every 300 frames, hle_nvn.c): "handle name N (back-off sleeps M)", at most two,
