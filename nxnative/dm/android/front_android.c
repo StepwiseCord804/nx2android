@@ -1502,13 +1502,30 @@ static void ext_touch_drain(void) {
 // 250 ms because a 180-degree flip in sensorLandscape sends no configuration change), angular velocity in revolutions / s and gravity's direction in G (the opposite sign of
 // Android's). The same mapping as yuzu's Android front end (EmulationActivity: rotation 270 = (y, -x, z), 90 = (-y, x, z); yuzu divides by 6 for 2 pi). DM_MOTION=0 turns it off
 // (the sensor at rest, as before); DM_MOTION_LOG=1 logs the mapped values once a second. Off in the background with the accelerometer
+// Both sensors stay off until the game starts or reads its six-axis sensor (dm_motion_wanted, hle_hid.c), as only that shows a turn or a shake: they sent up to 400 events a second
+// to the input thread, each through Android's sensor service, for the whole of every game, whether it ever looked or not. DM_MOTION_LAZY=0: on from the start, as before
 static ASensorEventQueue *g_sq; static const ASensor *g_accel, *g_gyro;
-static void shake_sensor(int on) {
+static _Atomic int g_six_wanted, g_six_new;   // the game uses the sensor; the input thread has not seen it yet
+static int motion_lazy(void) { static int v = -1; if (v < 0) { const char *e = getenv("DM_MOTION_LAZY"); v = !(e && *e && !atoi(e)); } return v; }
+void dm_motion_wanted(void) {   // a game thread, with a small stack: the input thread does the work
+    atomic_store(&g_six_wanted, 1); atomic_store(&g_six_new, 1);
+    ALooper *l = __atomic_load_n(&g_ilooper, __ATOMIC_SEQ_CST); if (l) ALooper_wake(l);   // (none yet: shake_start looks at g_six_wanted itself)
+}
+static void shake_sensor(int on) {   // the activity's thread (background, front) and the input thread
+    static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER; static int cur, said;
     if (!g_sq || !g_accel) return;
+    pthread_mutex_lock(&mu);
+    int may = atomic_load(&g_six_wanted) || !motion_lazy();
+    if (!may && !said) { said = 1; LOG("front end: motion sensors off until the game uses its six-axis sensor"); }
+    on = on && may && !atomic_load(&g_bg);
+    if (on == cur) { pthread_mutex_unlock(&mu); return; }
+    cur = on;
     // the rate goes with the registration: enableSensor + setEventRate left it at the default 200 ms on the Y700 (dumpsys sensorservice), too slow for a flick.
     // 200 Hz with the gyroscope (its samples carry the latest acceleration), 60 Hz for shaking alone
     if (on) ASensorEventQueue_registerSensor(g_sq, g_accel, g_gyro ? 5000 : 16667, 0); else ASensorEventQueue_disableSensor(g_sq, g_accel);
     if (g_gyro) { if (on) ASensorEventQueue_registerSensor(g_sq, g_gyro, 5000, 0); else ASensorEventQueue_disableSensor(g_sq, g_gyro); }
+    pthread_mutex_unlock(&mu);
+    LOG("front end: motion sensors %s", !on ? "off" : atomic_load(&g_six_wanted) ? "on: the game uses the six-axis sensor" : "on (DM_MOTION_LAZY=0)");
 }
 static JNIEnv *g_ienv; static jobject g_display; static jmethodID g_mRotation;   // the input thread's JNI: Display.getRotation
 static int g_rot;   // the display's rotation, Surface.ROTATION_0..270 = 0..3
@@ -1581,7 +1598,7 @@ static void shake_start(void) {
     ASensorManager *m = ASensorManager_getInstanceForPackage(NULL);
     g_accel = m ? ASensorManager_getDefaultSensor(m, ASENSOR_TYPE_ACCELEROMETER) : NULL;
     if (!g_accel) { LOG("front end: no accelerometer, shaking the device does nothing"); return; }
-    g_sq = ASensorManager_createEventQueue(m, g_ilooper, 2, on_sensor, NULL);
+    ASensorEventQueue *q = ASensorManager_createEventQueue(m, g_ilooper, 2, on_sensor, NULL);
     const char *e = getenv("DM_SHAKE_G"), *mo = getenv("DM_MOTION");
     if (!(mo && !atoi(mo))) {
         g_gyro = ASensorManager_getDefaultSensor(m, ASENSOR_TYPE_GYROSCOPE);
@@ -1590,6 +1607,7 @@ static void shake_start(void) {
     } else LOG("front end: DM_MOTION=0: using accelerometer-only shake");
     if (g_gyro && motion_raw()) LOG("front end: DM_MOTION_RAW=1: raw device motion without automatic shake override");
     else LOG("front end: shaking the device shakes the controller (threshold %.2f G)", e && atof(e) > 0 ? atof(e) : 1.5);
+    g_sq = q;   // last: a return to the front before this registers nothing (shake_sensor), and both sensors are known when it does
     shake_sensor(!atomic_load(&g_bg));
 }
 static void *input_thread(void *a) {
@@ -1606,11 +1624,12 @@ static void *input_thread(void *a) {
             (*E)->DeleteLocalRef(E, c);
         }
     }
-    g_ilooper = ALooper_prepare(0);
+    __atomic_store_n(&g_ilooper, ALooper_prepare(0), __ATOMIC_SEQ_CST);
     shake_start();
     uint64_t prev = 0, latched = 0, sample = 0; int64_t since = 0;
     for (;;) {
         ALooper_pollOnce(latched ? 10 : -1, NULL, NULL, NULL);
+        if (atomic_exchange(&g_six_new, 0)) shake_sensor(1);
         ext_touch_drain();
         if (!dm_external_active()) { prev = latched = 0; atomic_store(&g_ext_presses, 0); atomic_store(&g_ext_touch_enabled, 0); continue; }
         if (atomic_load(&g_ext_touch_enabled)) continue;

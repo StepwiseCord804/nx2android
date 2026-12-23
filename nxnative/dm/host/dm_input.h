@@ -27,6 +27,7 @@ int dm_player_seen_as(int player);    // the player the game sees player p + 1's
 // acc: gravity's direction in G (lying flat face up: 0, 0, -1, the opposite sign of Android's accelerometer); gyro: angular velocity in revolutions / s, counter-clockwise
 // positive (right-hand rule, as Android's gyroscope); t_ns: the sample's time (any monotonic clock, for the integration). A front end that never calls it keeps the sensor at rest
 void dm_motion_set(const float acc[3], const float gyro[3], int64_t t_ns);
+void dm_motion_wanted(void);   // the front end's (optional): called once, on a game thread, when the game first starts or reads a six-axis sensor. Until then nothing reads the motion or a shake
 
 // Optional diagnostic DM_HID_RECEIPT_LOG=<writable JSONL path>: received samples of real GetNpadState returns.
 // Fields read_start_ns/time_ns use the same host now_ns(); the front-end publish window must use the same helper, and a read interval that spans a publish must not be force-matched.
