@@ -72,13 +72,13 @@ static void fslog_init(void) { static pthread_once_t once = PTHREAD_ONCE_INIT; p
 
 // Packed RomFS files (Android, a profile's android.tsv romfs zstd, porter/romfs_pack.py; DM_ROMFS_ZSTD=1 in env.txt): a file of a read-only mount that starts with 'NXZR' is the original
 // file in zstd blocks: header {'NXZR', u32 1, u64 raw size, u32 block size, u32 block count n, u64 0}, u64 offsets[n + 1], then each block, stored as it is when as long as its raw
-// bytes, else one zstd frame. Its handle reads, sizes and lists as the original file; a read decompresses only the blocks it covers (the last partial block stays cached per file,
-// in a buffer made at the file's first partial-block read). Decoders and their input buffers come from a small pool (zdec_get), not from each thread: a game that starts loader
+// bytes, else one zstd frame. Its handle reads, sizes and lists as the original file; a read decompresses only the blocks it covers: whole blocks straight into the game's buffer, several of
+// them on helper threads too (zjob), partly read ones into a small cache all files share (zc_*). Decoders and their input buffers come from a small pool (zdec_get), not from each thread: a game that starts loader
 // threads again and again would otherwise leave one of each behind per thread.
 // Cardfight!! Vanguard Dear Days 2's RomFS went from 29.9 to 19.7 GB (7,456 of its 40,848 files packed); on the Odin 2 it boots, loads saves and fights from it
 #if defined(__ANDROID__)
 #include "zstd.h"
-typedef struct { uint64_t raw; uint32_t bs, n; uint64_t *off; pthread_mutex_t mu; int64_t cblk; uint8_t *cbuf; } zfile_t;
+typedef struct { uint64_t raw; uint32_t bs, n; uint64_t *off; dev_t dev; ino_t ino; } zfile_t;
 static zfile_t *g_zf[65536];
 static int zon(void) { static _Atomic int on = -1; if (on < 0) { const char *e = getenv("DM_ROMFS_ZSTD"); on = e && atoi(e) > 0; if (on) LOG("fs: packed RomFS files read back (DM_ROMFS_ZSTD)"); } return on; }
 typedef struct { char m[4]; uint32_t ver; uint64_t raw; uint32_t bs, n; uint64_t z; } zhdr_t;
@@ -86,14 +86,14 @@ _Static_assert(sizeof(zhdr_t) == 32, "packed RomFS header");
 static int zhdr(int fd, zhdr_t *h) {   // 1: a valid packed file's header
     return pread(fd, h, sizeof *h, 0) == (ssize_t)sizeof *h && !memcmp(h->m, "NXZR", 4) && h->ver == 1 && h->bs >= 4096 && h->bs <= (1u << 24) && h->n == (h->raw + h->bs - 1) / h->bs;
 }
-static zfile_t *zf_open(int fd) {
+static zfile_t *zf_open(int fd, const struct stat *st) {
     zhdr_t h; if (!zhdr(fd, &h)) return NULL;
     zfile_t *z = calloc(1, sizeof *z); uint64_t *off = malloc(8 * ((size_t)h.n + 1));
     if (!z || !off || pread(fd, off, 8 * ((size_t)h.n + 1), sizeof h) != (ssize_t)(8 * ((size_t)h.n + 1))) { free(z); free(off); LOG("[RED] fs: a packed RomFS file's block table could not be read (fd %d)", fd); return NULL; }
-    z->raw = h.raw; z->bs = h.bs; z->n = h.n; z->off = off; z->cbuf = NULL; z->cblk = -1; pthread_mutex_init(&z->mu, NULL);
+    z->raw = h.raw; z->bs = h.bs; z->n = h.n; z->off = off; z->dev = st->st_dev; z->ino = st->st_ino;
     return z;
 }
-static void zf_close(int fd) { zfile_t *z = g_zf[fd & 0xffff]; if (!z) return; g_zf[fd & 0xffff] = NULL; pthread_mutex_destroy(&z->mu); free(z->off); free(z->cbuf); free(z); }
+static void zf_close(int fd) { zfile_t *z = g_zf[fd & 0xffff]; if (!z) return; g_zf[fd & 0xffff] = NULL; free(z->off); free(z); }
 // The decoder pool: up to ZDEC_KEEP idle decoders (a ZSTD_DCtx and an input buffer of up to one block) are kept for the next read; a read that finds none makes one, and one
 // returned beyond that is freed, so the memory stays bounded whatever the number of threads that ever read
 enum { ZDEC_KEEP = 8 };
@@ -117,19 +117,84 @@ static int zf_block(const zfile_t *z, int fd, uint32_t b, uint8_t *out) {   // b
     zdec_put(d);
     return bad ? -1 : 0;
 }
-static int zf_read(zfile_t *z, int fd, uint64_t off, uint8_t *dst, size_t n, size_t *got) {   // as pread, short only at the end of the file
+// The last ZC_N blocks read in part, of all files, by file and block (read-only files: a block never changes, and one stays useful after its file is closed and opened again). Each file kept only
+// its last block, under a lock held while it decompressed: two threads that read one archive in small pieces threw out each other's block at every read, and each open file held 256 KB.
+// A block is decompressed by one thread with no lock held; others that want it wait for it, and reads of other blocks go on
+enum { ZC_N = 16 };
+typedef struct { dev_t dev; ino_t ino; uint32_t b; int state, refs; uint64_t used; uint8_t *buf; size_t cap; } zc_t;   // state: 0 empty, 1 being decompressed, 2 ready; refs: readers (and the thread that fills it)
+static zc_t g_zc[ZC_N]; static uint64_t g_zc_tick; static pthread_mutex_t g_zc_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_zc_cv = PTHREAD_COND_INITIALIZER;
+static int zc_read(const zfile_t *z, int fd, uint32_t b, size_t bo, uint8_t *dst, size_t n) {   // n bytes at bo of block b; 0 = done
+    zc_t *c; pthread_mutex_lock(&g_zc_mu);
+    for (;;) {
+        zc_t *old = NULL; c = NULL;
+        for (int i = 0; i < ZC_N; i++) { zc_t *k = &g_zc[i];
+            if (k->state && k->b == b && k->ino == z->ino && k->dev == z->dev) { c = k; break; }
+            if (!k->refs && (!old || k->used < old->used)) old = k; }
+        if (c && c->state == 2) { c->refs++; break; }
+        if (!c && old) {   // not there: this thread decompresses it
+            c = old; c->dev = z->dev; c->ino = z->ino; c->b = b; c->state = 1; c->refs = 1; pthread_mutex_unlock(&g_zc_mu);
+            int bad = 0;
+            if (c->cap < z->bs) { free(c->buf); c->buf = malloc(z->bs); c->cap = c->buf ? z->bs : 0; bad = !c->buf; }
+            bad = bad || zf_block(z, fd, b, c->buf);
+            pthread_mutex_lock(&g_zc_mu); c->state = bad ? 0 : 2; if (bad) { c->refs = 0; c->used = 0; }
+            pthread_cond_broadcast(&g_zc_cv);
+            if (bad) { pthread_mutex_unlock(&g_zc_mu); return -1; }
+            break;
+        }
+        pthread_cond_wait(&g_zc_cv, &g_zc_mu);   // another thread is decompressing it, or every slot is in use
+    }
+    c->used = ++g_zc_tick; pthread_mutex_unlock(&g_zc_mu);
+    memcpy(dst, c->buf + bo, n);
+    pthread_mutex_lock(&g_zc_mu); if (!--c->refs) pthread_cond_broadcast(&g_zc_cv); pthread_mutex_unlock(&g_zc_mu);
+    return 0;
+}
+// A read of several whole blocks (a game that loads a level reads MBs at once): DM_ROMFS_ZSTD_THREADS helper threads (2; 0 = none, as before) take blocks beside the reading thread, which
+// waits only for blocks already begun. The helpers sleep between such reads; the first one starts them
+typedef struct zjob { struct zjob *next; const zfile_t *z; int fd; uint32_t b0, n; uint8_t *dst; _Atomic uint32_t at; _Atomic int bad; int busy; } zjob;
+static zjob *g_zj; static int g_zj_threads = -1; static pthread_mutex_t g_zj_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_zj_work = PTHREAD_COND_INITIALIZER, g_zj_done = PTHREAD_COND_INITIALIZER;
+static void zjob_run(zjob *j) { for (uint32_t i; !j->bad && (i = atomic_fetch_add(&j->at, 1)) < j->n;) if (zf_block(j->z, j->fd, j->b0 + i, j->dst + (size_t)i * j->z->bs)) j->bad = 1; }
+static void *zjob_main(void *a) {
+    (void)a; pthread_mutex_lock(&g_zj_mu);
+    for (;;) {
+        zjob *j = g_zj; while (j && (j->bad || j->at >= j->n)) j = j->next;
+        if (!j) { pthread_cond_wait(&g_zj_work, &g_zj_mu); continue; }
+        j->busy++; pthread_mutex_unlock(&g_zj_mu); zjob_run(j); pthread_mutex_lock(&g_zj_mu);
+        if (!--j->busy) pthread_cond_broadcast(&g_zj_done);   // j is its reader's again
+    }
+    return NULL;
+}
+static int zf_blocks(const zfile_t *z, int fd, uint32_t b, uint32_t n, uint8_t *dst) {   // n full-size blocks from b; 0 = done
+    zjob j = {.z = z, .fd = fd, .b0 = b, .n = n, .dst = dst}; int help = 0;
+    if (n > 1) {
+        pthread_mutex_lock(&g_zj_mu);
+        if (g_zj_threads < 0) {
+            const char *e = getenv("DM_ROMFS_ZSTD_THREADS"); int want = e && *e ? atoi(e) : 2; g_zj_threads = 0;
+            pthread_attr_t at; pthread_attr_init(&at); pthread_attr_setdetachstate(&at, PTHREAD_CREATE_DETACHED);
+            for (int i = 0; i < want && i < 8; i++) { pthread_t t; if (pthread_create(&t, &at, zjob_main, NULL)) break; g_zj_threads++; }
+            pthread_attr_destroy(&at); LOG("fs: %d helper threads unpack large reads of packed RomFS files (DM_ROMFS_ZSTD_THREADS)", g_zj_threads);
+        }
+        if ((help = g_zj_threads > 0)) { j.next = g_zj; g_zj = &j; pthread_cond_broadcast(&g_zj_work); }
+        pthread_mutex_unlock(&g_zj_mu);
+    }
+    zjob_run(&j);
+    if (help) {
+        pthread_mutex_lock(&g_zj_mu); zjob **p = &g_zj; while (*p != &j) p = &(*p)->next;
+        *p = j.next; while (j.busy) pthread_cond_wait(&g_zj_done, &g_zj_mu);
+        pthread_mutex_unlock(&g_zj_mu);
+    }
+    return j.bad ? -1 : 0;
+}
+static int zf_read(const zfile_t *z, int fd, uint64_t off, uint8_t *dst, size_t n, size_t *got) {   // as pread, short only at the end of the file
     *got = 0; if (off >= z->raw) return 0;
     if (n > z->raw - off) n = (size_t)(z->raw - off);
     while (*got < n) {
         uint64_t p = off + *got; uint32_t b = (uint32_t)(p / z->bs); size_t bo = (size_t)(p % z->bs), blen = b + 1 < z->n ? z->bs : (size_t)(z->raw - (uint64_t)b * z->bs), take = blen - bo;
         if (take > n - *got) take = n - *got;
-        if (!bo && take == blen) { if (zf_block(z, fd, b, dst + *got)) return -1; }   // a whole block: straight into the destination
-        else {
-            pthread_mutex_lock(&z->mu);
-            if (!z->cbuf && !(z->cbuf = malloc(z->bs))) { pthread_mutex_unlock(&z->mu); return -1; }   // the first partial-block read of this file
-            int bad = z->cblk != (int64_t)b && zf_block(z, fd, b, z->cbuf); if (!bad) { z->cblk = b; memcpy(dst + *got, z->cbuf + bo, take); } else z->cblk = -1;
-            pthread_mutex_unlock(&z->mu); if (bad) return -1;
-        }
+        if (!bo && take == blen) {   // whole blocks: straight into the destination (the file's last, shorter block alone)
+            uint32_t k = blen == z->bs ? (uint32_t)((n - *got) / z->bs) : 1;
+            if (zf_blocks(z, fd, b, k, dst + *got)) return -1;
+            take = (size_t)k * blen;
+        } else if (zc_read(z, fd, b, bo, dst + *got, take)) return -1;
         *got += take;
     }
     return 0;
@@ -748,7 +813,7 @@ HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Re
     g_fmode[fd] = (uint8_t)mode; *out = (uint64_t)fd;
     const mount_t *m = mount_of(path); g_fsave[fd] = m && m->commit[0] != 0;
 #if defined(__ANDROID__)
-    if (zon()) { zf_close(fd); if (ro && !(mode & (MODE_WRITE | MODE_APPEND))) ZF(fd) = zf_open(fd); }   // a packed RomFS file (see zf_open)
+    if (zon()) { zf_close(fd); if (ro && !(mode & (MODE_WRITE | MODE_APPEND))) ZF(fd) = zf_open(fd, &st); }   // a packed RomFS file (see zf_open)
 #endif
     fslog_init();
     if (g_fslog && fd < 4096) { pthread_mutex_lock(&g_fslog_lock); free(g_fdpath[fd]); g_fdpath[fd] = strdup(path); pthread_mutex_unlock(&g_fslog_lock); }
