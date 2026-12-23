@@ -170,21 +170,18 @@ static void hint_init(int64_t target) {
 // thread alone (AYN Thor: every port's log said "ADPF session open" and never listed threads): there a session with the new threads replaces the old one (made
 // first, so a refusal keeps the old), only when a busy thread is missing from it or one of its threads ended. A new session starts the hint's history again,
 // so a thread that went idle stays in until then. DM_ADPF_BUSY=<percent> (start-up) sets the share of a core that makes a thread busy (default 15; a lower one shows the thread changes on a light title screen)
-static uint64_t task_ticks(int tid) {
-    char p[64], b[512]; snprintf(p, sizeof p, "/proc/self/task/%d/stat", tid);
-    FILE *f = fopen(p, "r"); if (!f) return 0;
-    size_t n = fread(b, 1, sizeof b - 1, f); fclose(f); b[n] = 0;
-    char *c = strrchr(b, ')'); if (!c) return 0;
-    unsigned long long ut = 0, st = 0; int field = 2;
-    for (char *t = c + 1; *t && field < 15; t++) if (*t == ' ') { field++; if (field == 14) ut = strtoull(t + 1, NULL, 10); else if (field == 15) st = strtoull(t + 1, NULL, 10); }
-    return ut + st;
+// A thread's CPU time is read from the kernel's own clock of that thread, one system call and no file. The scan runs on the presenting thread, in a frame's time, and it used to open
+// and parse /proc/self/task/<tid>/stat for each thread: 670 us for 120 threads on x86 Linux (not measured on a phone), against 90 us with the clocks, 50 of them the list
+static uint64_t task_cpu_ns(int tid) {   // user and system time, as utime + stime; 0 when the thread is gone
+    struct timespec ts; if (clock_gettime((clockid_t)((~(unsigned)tid << 3) | 6), &ts)) return 0;   // (6: CPUCLOCK_PERTHREAD_MASK | CPUCLOCK_SCHED, as pthread_getcpuclockid makes it)
+    return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
 }
 static void hint_threads_scan(int32_t self) {
-    static struct { int tid; uint64_t ticks; } prev[512]; static int np; static int64_t last;
+    static struct { int tid; uint64_t ns; } prev[512]; static int np; static int64_t last;
     int64_t now = perf_now(); double secs = last ? (now - last) / 1e9 : 0; last = now;
     DIR *d = opendir("/proc/self/task"); if (!d) return;
     struct { int tid; uint64_t used; } cur[512]; int nc = 0; struct dirent *e;
-    while ((e = readdir(d)) && nc < 512) { int tid = atoi(e->d_name); if (tid <= 0) continue; cur[nc].tid = tid; cur[nc].used = task_ticks(tid); nc++; }
+    while ((e = readdir(d)) && nc < 512) { int tid = atoi(e->d_name); if (tid <= 0) continue; cur[nc].tid = tid; cur[nc].used = task_cpu_ns(tid); nc++; }
     closedir(d);
     // The other threads seen presenting (the last 3) stay in while they live: Pokémon Sword / Shield present from three threads in turn, and with only the one
     // presenting at the scan the set changed every 10-60 s (Android 13 made the session again each time, and one of them at a time had the hint)
@@ -194,13 +191,13 @@ static void hint_threads_scan(int32_t self) {
     for (int j = 0; j < 4; j++) { if (!pres[j] || pres[j] == self) continue; for (int i = 0; i < nc; i++) if (cur[i].tid == pres[j]) { pick[npick++] = pres[j]; break; } }
     if (secs > 0) {
         static double busy = -1; if (busy < 0) { const char *e = getenv("DM_ADPF_BUSY"); double v = e ? atof(e) : 0; busy = v > 0 && v <= 100 ? v / 100 : 0.15; }
-        long hz = sysconf(_SC_CLK_TCK); double need = busy * secs * (double)(hz > 0 ? hz : 100);
+        double need = busy * secs * 1e9;
         for (int k = 0; k < 5; k++) {   // the busiest first
             int best = -1; uint64_t bu = 0;
             for (int i = 0; i < nc; i++) {
                 if (cur[i].tid == self) continue;
                 int taken = 0; for (int j = 0; j < npick; j++) taken |= pick[j] == cur[i].tid; if (taken) continue;
-                uint64_t was = 0; for (int j = 0; j < np; j++) if (prev[j].tid == cur[i].tid) { was = prev[j].ticks; break; }
+                uint64_t was = 0; for (int j = 0; j < np; j++) if (prev[j].tid == cur[i].tid) { was = prev[j].ns; break; }
                 uint64_t u = cur[i].used > was ? cur[i].used - was : 0;
                 if (was && u >= need && u > bu) { bu = u; best = i; }
             }
@@ -208,7 +205,7 @@ static void hint_threads_scan(int32_t self) {
             pick[npick++] = cur[best].tid;
         }
     }
-    np = 0; for (int i = 0; i < nc; i++) { prev[np].tid = cur[i].tid; prev[np].ticks = cur[i].used; np++; }
+    np = 0; for (int i = 0; i < nc; i++) { prev[np].tid = cur[i].tid; prev[np].ns = cur[i].used; np++; }
     if (!g_hint || (!H.set_threads && (!H.close || !g_hint_mgr))) return;
     int same = npick == g_hint_n; for (int i = 0; same && i < npick; i++) { int in = 0; for (int j = 0; j < g_hint_n; j++) in |= g_hint_tids[j] == pick[i]; same = in; }
     if (same) return;
