@@ -11,6 +11,7 @@
 #include <mach-o/ldsyms.h>
 #include "hle.h"
 #include "thp.h"
+#include "host_mem.h"
 
 module_t g_mod[MAX_MOD];
 int g_nmod;
@@ -337,6 +338,8 @@ static uint64_t bind_sym(module_t *m, const Elf64_Sym *s, int *other, int *weak0
     const char *nm = m->strtab + s->st_name;
     *weak0 = !v && !s->st_shndx && ELF64_ST_BIND(s->st_info) == STB_WEAK && !loaded_sym(nm) && !hle_implements(nm);
     if (!v && !*weak0) v = resolve_sym(m, nm);
+    int hm = host_mem_index(nm);   // DM_HOST_MEMCPY (host_mem.h): only the SDK's own definition, not one the game brings
+    if (hm >= 0) { const module_t *d = module_of((void *)v); if (d && !strcmp(d->name, "sdk")) v = (uint64_t)host_mem_bind(hm, (void *)v); }
     return v;
 }
 
@@ -701,6 +704,7 @@ void load_modules(const char *dir, const char **names, int n) {
     force_init();
     t = now_ns(); for (int i = 0; i < g_nmod; i++) relocate(&g_mod[i]); tr = now_ns() - t;
     force_check();
+    host_mem_log();
     preload_nros(dir);   // mapped now, relocated when the game loads them (hle_ro.c)
     { void hlecount_seal(void); hlecount_seal(); }   // DM_HLECOUNT: relocation done, seal the counting stub pages as read-only executable
     if (getenv("DM_SYMCHECK")) LOG("DM_SYMCHECK: %lu symbol lookups at load time, hash and linear disagree %lu", g_symchk_n, g_symchk_bad);
