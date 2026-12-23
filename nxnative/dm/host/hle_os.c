@@ -153,18 +153,18 @@ void guest_clock_read_wait(void) {
     while (g_gfz_reasons & 2u) pthread_cond_wait(&g_gfz_cv, &g_gfz_mu);
     pthread_mutex_unlock(&g_gfz_mu);
 }
-static __attribute__((noinline)) uint64_t ticks_slow(void) { guest_clock_read_wait(); return guest_ns() * 12 / 625; }   // (apart, so that the read below needs no stack frame)
+static __attribute__((noinline)) uint64_t ticks_slow(uint64_t from) { guest_clock_read_wait(); if (from) dm_tick_nap(from); return guest_ns() * 12 / 625; }   // (apart, so that the read below needs no stack frame)
 // A guest read of the system counter, in the Switch's 19.2 MHz ticks: every kind of read ends here or, for a gate, in entry.S with the same arithmetic
-uint64_t guest_ticks(void) {
+uint64_t guest_ticks(uint64_t from) {
 #ifdef CLK_FAST
     uint64_t w = atomic_load_explicit(&dm_gclk.lag, memory_order_acquire);
     if (!(w & CLK_OFF)) { uint64_t c = clk_count(); if (clk_lag_after(c) == w) return clk_ns(c - w) * 12 / 625; }
 #endif
-    return ticks_slow();
+    return ticks_slow(from);
 }
 #ifdef CLK_FAST
 // The import itself: the SDK's function is one mrs, which costs a rewrite stub and a gate; its callers' relocations come straight here (the SDK's own direct calls still take the gate)
-HLE_FORCE_IF("!DM_FAST_CLOCK", "_ZN2nn2os13GetSystemTickEv", "the system counter without a gate", uint64_t, h_os_GetSystemTick, void) { return guest_ticks(); }
+HLE_FORCE_IF("!DM_FAST_CLOCK", "_ZN2nn2os13GetSystemTickEv", "the system counter without a gate", uint64_t, h_os_GetSystemTick, void) { return guest_ticks(1); }   // (1: one place for DM_TICK_NAP, as the SDK's one gate was)
 #endif
 void guest_clock_freeze_for(int reason, int on) {
     pthread_mutex_lock(&g_gfz_mu);
@@ -182,6 +182,7 @@ void guest_clock_init(void) {
     const char *e = getenv("DM_FAST_CLOCK"); if (atomic_load(&g_clk_on)) return;
     if (e && *e && !atoi(e)) { LOG("guest clock: clock_gettime (DM_FAST_CLOCK=0)"); return; }
     if (detclock_cfg()) return;
+    e = getenv("DM_TICK_NAP"); if (e && atoi(e) > 0) { LOG("guest clock: clock_gettime (DM_TICK_NAP counts the reads)"); return; }
     uint64_t hz = clk_hz(), c0, c1, t0, t1; struct timespec ts = {0, 5000000};
     clk_pair(&c0, &t0); nanosleep(&ts, 0); clk_pair(&c1, &t1);
     double rate = t1 > t0 ? (double)(c1 - c0) * 1e9 / (double)(t1 - t0) : 0;

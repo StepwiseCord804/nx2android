@@ -220,6 +220,11 @@ class GuestClock(unittest.TestCase):
 
     def test_no_read_goes_back(self): self.run_it('race')
 
+    def test_tick_nap_still_sees_every_read(self):   # DM_TICK_NAP (hle.c): a thread that waits by the clock sleeps between its reads, through a gate or the import; without it none sleeps
+        r = subprocess.run([str(self.exe), 'nap'], capture_output=True, text=True, timeout=60, env={**os.environ, 'DM_TICK_NAP': '500'})
+        self.assertEqual(r.returncode, 0, r.stderr[-2000:])
+        for n in r.stdout.split(): self.assertGreater(int(n), 10, r.stdout)
+
     def test_a_counter_at_another_rate_is_not_used(self):
         self.assertEqual(self.run_it('rate', 19200000), 'counter\n')
         self.assertEqual(self.run_it('rate', 1000000000, 24000000), 'clock_gettime\n')

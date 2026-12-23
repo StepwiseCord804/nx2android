@@ -125,7 +125,8 @@ int dm_detclock_enabled(void);
 void dm_guest_clock_advanced(void);
 void guest_clock_freeze(int on);
 void guest_clock_freeze_for(int reason, int on);   // Freeze by reason (1 background, 2 system keyboard); see hle_os.c
-uint64_t guest_ticks(void);           // A guest read of the system counter, 19.2 MHz (hle_os.c)
+uint64_t guest_ticks(uint64_t from);  // A guest read of the system counter, 19.2 MHz (hle_os.c); from: which read, for DM_TICK_NAP (0 = never naps)
+void dm_tick_nap(uint64_t from);      // hle.c
 void guest_clock_read_wait(void);     // A guest read of the system counter: waits while the app is in the background (hle_os.c)
 void dm_guest_frame_tick(void);        // Called on every present (hle_nvn.c): when DM_DETCLOCK is on, advances the guest clock by one fixed step
 uint64_t dm_nvn_frame_count(void);
