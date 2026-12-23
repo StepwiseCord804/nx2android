@@ -1534,7 +1534,7 @@ static pthread_mutex_t g_sub_mu = PTHREAD_MUTEX_INITIALIZER;
 // Whatever else touches the replay's state from the game's threads (memory pools made and destroyed, CPU texel readback) takes g_sub_mu, which the replay thread holds per job
 enum { JOB_SUBMIT, JOB_PRESENT }; enum { JOB_RING = 4096 };
 #define ASYNC_FENCE (1ull << 63)
-typedef struct { int kind, n; uint64_t *h; NVNqueue *q; const tex_t *tex; double period; int crop[4]; uint64_t *ticket; uint64_t t_enq; } nvn_job;
+typedef struct { int kind, n; uint64_t *h; NVNqueue *q; const tex_t *tex; double period; int crop[4]; uint64_t *ticket; uint64_t t_enq; uint8_t *copy; } nvn_job;   // copy: the records of JOB_SUBMIT (rec_copy)
 // The frame's timeline under asynchronous replay, logged every 300 waits: from a sync wait's return to the next submission (the game), the job's wait in the queue,
 // its replay, and what the GPU still had to do after it (Xenoblade Chronicles 3 waits for each frame's GPU work before submitting the next, so its frame is all four)
 static uint64_t g_tl_enq, g_tl_start, g_tl_end, g_tl_wret, g_tl_sum[4], g_tl_n, g_tl_jobs, g_tl_lastjob;
@@ -1545,6 +1545,7 @@ static pthread_mutex_t g_job_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond
 static int nvn_async(void) { static int on = -1; if (on < 0) { const char *e = getenv("DM_NVN_ASYNC"); on = e && atoi(e); } return on; }
 static void submit_now(NVNqueue *q, int n, const NVNcommandHandle *h);
 static _Atomic uint64_t g_fs_replay_ns;   // replay time accrued between JOB_PRESENTs so fstep_tick sees replay-thread saturation even when pq_ns hides it
+static void copy_put(uint8_t *m);
 static void *replay_main(void *arg) {
     (void)arg; pthread_setname_np("nvn replay"); dm_perf_replay_thread();   // Darwin's form (one argument); dm/android/compat/include/darwin_compat.h maps it to the caller for the Android build
     uint64_t fs_racc = 0;
@@ -1552,7 +1553,7 @@ static void *replay_main(void *arg) {
         pthread_mutex_lock(&g_job_mu); while (!g_njob) pthread_cond_wait(&g_job_cv, &g_job_mu);
         nvn_job j = g_jobs[0]; pthread_mutex_unlock(&g_job_mu);
         if (j.kind == JOB_SUBMIT) { uint64_t ts = now_ns(); __atomic_store_n(&g_replaying, g_job_done + 1, __ATOMIC_RELAXED); submit_now(j.q, j.n, (const NVNcommandHandle *)j.h); __atomic_store_n(&g_replaying, 0, __ATOMIC_RELAXED);
-            static nvn_job prev; if (prev.h) { for (int i = 0; i < prev.n; i++) free((void *)(uintptr_t)prev.h[i]); free(prev.h); }   // the copies (rec_copy) go one submission later
+            static nvn_job prev; if (prev.h) { copy_put(prev.copy); free(prev.h); }   // the copies (rec_copy) go one submission later
             prev = j; uint64_t te = now_ns(); fs_racc += te - ts; g_tl_enq = j.t_enq; g_tl_start = ts; g_tl_end = te; }
         else { dm_perf_replay_thread();   // (again while its cores were refused: perf_android.c)
             gfx_enter(); uint64_t t0 = now_ns(); uint64_t tk = mtl_present(j.tex, j.period, j.crop); __atomic_store_n(j.ticket, tk, __ATOMIC_RELEASE); gfx_leave(); uint64_t dt = now_ns() - t0; atomic_fetch_add(&g_nvn_ns, dt); atomic_store(&g_fs_replay_ns, fs_racc + dt); fs_racc = 0; }
@@ -1606,34 +1607,79 @@ static void replay_lock(void) { if (nvn_async()) pthread_mutex_lock(&g_sub_mu); 
 static void replay_unlock(void) { if (nvn_async()) pthread_mutex_unlock(&g_sub_mu); }
 // Under asynchronous replay the game may record into its command memory again before the replay thread reaches what it submitted (Unicorn Overlord's skipped
 // scenes: the replay read overwritten records, "unknown record op", and drew nothing while the sound went on). So each submitted handle is copied whole when it
-// is submitted: JUMPs followed, CALLs inlined, and the pointers a record keeps to its own texture snapshots (tex_snap) moved with it. out NULL: only the size
-static size_t rec_flat(const uint8_t *p, uint8_t *out, size_t at, size_t cap, int depth) {
-    for (;;) {
+// is submitted: JUMPs followed, CALLs inlined, and the pointers a record keeps to its own texture snapshots (tex_snap) moved with it.
+// The game's thread pays for it, so the records are walked once, by their headers, into runs of neighbouring bytes, and each run is copied in one go; only the records that can hold
+// such pointers (rec_snaps) are looked through for them. Every record used to be read twice, copied on its own and searched word by word
+typedef struct { const uint8_t *p; size_t n; int snap; } flat_run;   // snap: one record with texture snapshots
+typedef struct { flat_run *v; size_t n, cap, bytes; flat_run first[128]; } flat_list;
+static int rec_snaps(uint32_t op) { return op == OP_SET_RT || op == OP_COPY_B2T || op == OP_COPY_T2B || op == OP_COPY_T2T || op == OP_CLEAR_TEX; }   // the records made with REC_SNAP
+static void flat_add(flat_list *l, const uint8_t *p, size_t n, int snap) {
+    if (!n) return;
+    if (l->n == l->cap) {
+        flat_run *v = malloc(2 * l->cap * sizeof *v); if (!v) die("submission copy: out of memory (%zu runs)", 2 * l->cap);
+        memcpy(v, l->v, l->n * sizeof *v); if (l->v != l->first) free(l->v);
+        l->v = v; l->cap *= 2;
+    }
+    l->v[l->n++] = (flat_run){p, n, snap}; l->bytes += n;
+}
+static void rec_flat(const uint8_t *p, flat_list *l, int depth) {
+    for (const uint8_t *s = p;;) {   // s: where the run in hand starts
         op_hdr hd; memcpy(&hd, p, sizeof hd);
-        if (hd.op == OP_END) return at;
-        if (hd.op == OP_JUMP) { memcpy(&p, p + 8, 8); continue; }
-        if (hd.op == OP_CALL && depth < 8) { uint64_t t; memcpy(&t, p + 8, 8); at = rec_flat((const uint8_t *)(uintptr_t)t, out, at, cap, depth + 1); p += hd.size; continue; }
-        if (hd.size < 8 || hd.size & 7) { LOG("[RED] submission copy: a record of size %u (op %u): copied up to it", hd.size, hd.op); return at; }
-        if (out) {
-            if (at + hd.size > cap) return at;   // (the game changed the records between the two walks)
-            uint8_t *d = out + at; memcpy(d, p, hd.size);
-            for (uint32_t k = 8; k + 8 <= hd.size; k += 8) { uint64_t v; memcpy(&v, d + k, 8);
-                if (v >= (uintptr_t)p && v < (uintptr_t)p + hd.size) { v += (uintptr_t)d - (uintptr_t)p; memcpy(d + k, &v, 8); } }
-        }
-        at += hd.size; p += hd.size;
+        if (hd.op == OP_END) { flat_add(l, s, (size_t)(p - s), 0); return; }
+        if (hd.op == OP_JUMP) { flat_add(l, s, (size_t)(p - s), 0); memcpy(&p, p + 8, 8); s = p; continue; }
+        if (hd.op == OP_CALL && depth < 8) { flat_add(l, s, (size_t)(p - s), 0); uint64_t t; memcpy(&t, p + 8, 8); rec_flat((const uint8_t *)(uintptr_t)t, l, depth + 1); s = p += hd.size; continue; }
+        if (hd.size < 8 || hd.size & 7) { LOG("[RED] submission copy: a record of size %u (op %u): copied up to it", hd.size, hd.op); flat_add(l, s, (size_t)(p - s), 0); return; }
+        if (rec_snaps(hd.op)) { flat_add(l, s, (size_t)(p - s), 0); flat_add(l, p, hd.size, 1); s = p += hd.size; continue; }
+        p += hd.size;
     }
 }
+// The copies' memory goes round: a submission's records can take megabytes, and fresh pages for each one are zeroed by the kernel on the game's thread, one fault a page.
+// At most 4 buffers of up to 4 MB are kept; larger ones (loading) go back to malloc. DM_NVN_COPY_REUSE=0: none is kept, every copy is a malloc and a free as before
+enum { COPY_KEEP = 4, COPY_KEEP_MAX = 4 << 20 };
+typedef struct { size_t cap; uint64_t pad; } copy_hdr;   // before each buffer's records
+static copy_hdr *g_copy_free[COPY_KEEP]; static pthread_mutex_t g_copy_mu = PTHREAD_MUTEX_INITIALIZER;
+static uint8_t *copy_get(size_t n) {
+    copy_hdr *h = NULL; int at = -1;
+    pthread_mutex_lock(&g_copy_mu);
+    for (int i = 0; i < COPY_KEEP; i++) if (g_copy_free[i] && g_copy_free[i]->cap >= n && (at < 0 || g_copy_free[i]->cap < g_copy_free[at]->cap)) at = i;   // the smallest that holds n
+    if (at >= 0) { h = g_copy_free[at]; g_copy_free[at] = NULL; }
+    pthread_mutex_unlock(&g_copy_mu);
+    if (!h) { size_t cap = n + n / 4 + 4096; h = malloc(sizeof *h + cap); if (!h) die("submission copy: out of memory (%zu bytes)", n); h->cap = cap; }
+    return (uint8_t *)(h + 1);
+}
+static void copy_put(uint8_t *m) {
+    if (!m) return;
+    static int keep = -1; copy_hdr *h = (copy_hdr *)m - 1; int at = 0;
+    pthread_mutex_lock(&g_copy_mu);
+    if (keep < 0) { const char *e = getenv("DM_NVN_COPY_REUSE"); keep = !(e && !atoi(e)); }
+    if (keep && h->cap <= COPY_KEEP_MAX) {   // in an empty place, else in the smallest one's
+        for (int i = 0; i < COPY_KEEP; i++) { if (!g_copy_free[i]) { at = i; break; } if (g_copy_free[i]->cap < g_copy_free[at]->cap) at = i; }
+        if (!g_copy_free[at] || g_copy_free[at]->cap < h->cap) { copy_hdr *o = g_copy_free[at]; g_copy_free[at] = h; h = o; }
+    }
+    pthread_mutex_unlock(&g_copy_mu);
+    free(h);
+}
 static uint64_t g_flat_bytes;
-static uint64_t rec_copy(uint64_t h) {
-    const uint8_t *p = (const uint8_t *)(uintptr_t)h; size_t n = rec_flat(p, NULL, 0, 0, 0) + 8;
-    uint8_t *c = malloc(n); if (!c) die("submission copy: out of memory (%zu bytes)", n);
-    size_t at = rec_flat(p, c, 0, n - 8, 0); op_hdr e = {OP_END, 8}; memcpy(c + at, &e, 8);
-    g_flat_bytes += n; return (uint64_t)(uintptr_t)c;
+// Copy n handles' records into one buffer (→ it, for copy_put); out[i]: the copy of h[i]
+static uint8_t *rec_copy(const NVNcommandHandle *h, int n, uint64_t *out) {
+    static const op_hdr end = {OP_END, 8};
+    flat_list l; l.v = l.first; l.cap = sizeof l.first / sizeof *l.first; l.n = l.bytes = 0;
+    for (int i = 0; i < n; i++) { out[i] = l.bytes; rec_flat((const uint8_t *)(uintptr_t)h[i], &l, 0); flat_add(&l, (const uint8_t *)&end, sizeof end, 0); }
+    uint8_t *c = copy_get(l.bytes), *d = c;
+    for (size_t k = 0; k < l.n; k++) {
+        const uint8_t *p = l.v[k].p; size_t m = l.v[k].n; memcpy(d, p, m);
+        if (l.v[k].snap) for (size_t j = 8; j + 8 <= m; j += 8) { uint64_t v; memcpy(&v, d + j, 8);
+            if (v >= (uintptr_t)p && v < (uintptr_t)p + m) { v += (uintptr_t)d - (uintptr_t)p; memcpy(d + j, &v, 8); } }
+        d += m;
+    }
+    if (l.v != l.first) free(l.v);
+    for (int i = 0; i < n; i++) out[i] += (uint64_t)(uintptr_t)c;
+    g_flat_bytes += l.bytes; return c;
 }
 NVN(nvnQueueSubmitCommands, void, NVNqueue *q, int n, const NVNcommandHandle *h) {
-    if (nvn_async()) { uint64_t *c = malloc(sizeof *c * (size_t)(n > 0 ? n : 1)); for (int i = 0; i < n; i++) c[i] = rec_copy(h[i]); ((queue_t *)q)->submits++;
+    if (nvn_async()) { uint64_t *c = malloc(sizeof *c * (size_t)(n > 0 ? n : 1)); uint8_t *m = rec_copy(h, n, c); ((queue_t *)q)->submits++;
         static uint64_t ns, last; if (++ns % 600 == 0) { LOG("[nvn] submissions copied for the replay thread: %.2f MB each (last 600)", (g_flat_bytes - last) / 600.0 / 1048576); last = g_flat_bytes; }
-        job_push((nvn_job){JOB_SUBMIT, n, c, q}); return; }
+        job_push((nvn_job){JOB_SUBMIT, n, c, q, .copy = m}); return; }
     submit_now(q, n, h);
 }
 static void submit_now(NVNqueue *q, int n, const NVNcommandHandle *h) {

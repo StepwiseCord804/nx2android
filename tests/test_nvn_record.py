@@ -145,6 +145,68 @@ int main(int argc, char **argv) {
 }
 '''
 
+COPY_MAIN = COMMON + r'''
+static size_t old_flat(const uint8_t *p, uint8_t *out, size_t at, int depth) {   // the copy as it was: record by record, every word looked at
+    for (;;) { op_hdr hd; memcpy(&hd, p, 8);
+        if (hd.op == OP_END) return at; if (hd.op == OP_JUMP) { memcpy(&p, p + 8, 8); continue; }
+        if (hd.op == OP_CALL && depth < 8) { uint64_t t; memcpy(&t, p + 8, 8); at = old_flat((const uint8_t *)(uintptr_t)t, out, at, depth + 1); p += hd.size; continue; }
+        uint8_t *d = out + at; memcpy(d, p, hd.size); for (uint32_t k = 8; k + 8 <= hd.size; k += 8) { uint64_t v; memcpy(&v, d + k, 8); if (v >= (uintptr_t)p && v < (uintptr_t)p + hd.size) { v += (uintptr_t)d - (uintptr_t)p; memcpy(d + k, &v, 8); } }
+        at += hd.size; p += hd.size; }
+}
+static uint32_t rs = 5; static uint32_t rnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
+static NVNcommandBuffer cb, cb2; static uint8_t g_old[8 << 20];
+int main(void) {
+    const NVNtexture *ct[2] = {(NVNtexture *)&g_tex[0], (NVNtexture *)&g_tex[1]}; NVNcopyRegion cr = {1, 2, 3, 4, 5, 6}; float f[4] = {1}; size_t bytes = 0, moved = 0;
+    for (int round = 0; round < 40; round++) {
+        g_seg = round & 1 ? 2048 : 65536; start(&cb, 0xA5); h_nvnCommandBufferInitialize(&cb2, NULL); h_nvnCommandBufferSetMemoryCallback(&cb2, more); NVNcommandHandle sub[5], h[3]; uint64_t out[3];
+        for (int i = 0; i < 5; i++) { h_nvnCommandBufferBeginRecording(&cb2); for (int k = 0; k < i; k++) h_nvnCommandBufferBindUniformBuffer(&cb2, 1, k, i, k); if (i) h_nvnCommandBufferCallCommands(&cb2, 1, &sub[i - 1]); if (i == 3) h_nvnCommandBufferClearTexture(&cb2, ct[0], NULL, &cr, f, 15); sub[i] = h_nvnCommandBufferEndRecording(&cb2); }
+        for (int i = 0; i < 3; i++) { h_nvnCommandBufferBeginRecording(&cb); int n = (int)(rnd() % 900) * (i != 1);
+            for (int k = 0; k < n; k++) switch (rnd() % 8) {
+                case 0: h_nvnCommandBufferSetRenderTargets(&cb, 2, ct, NULL, ct[0], NULL); break; case 1: h_nvnCommandBufferCopyTextureToTexture(&cb, ct[0], NULL, &cr, ct[1], NULL, &cr, 0); break;
+                case 2: h_nvnCommandBufferCallCommands(&cb, 1, &sub[rnd() % 5]); break; case 3: h_nvnCommandBufferCopyBufferToTexture(&cb, 9, ct[0], NULL, &cr, 0); break; case 4: h_nvnCommandBufferCopyTextureToBuffer(&cb, ct[1], NULL, &cr, 9, 0); break;
+                case 5: h_nvnCommandBufferUpdateUniformBuffer(&cb, 1, 2, 3, 64, g_ub); break; default: h_nvnCommandBufferBindTexture(&cb, 1, k & 7, k); }
+            h[i] = h_nvnCommandBufferEndRecording(&cb); }
+        uint8_t *m = rec_copy(h, 3, out);
+        for (int i = 0; i < 3; i++) { size_t n = old_flat((const uint8_t *)(uintptr_t)h[i], g_old, 0, 0); uint8_t *a = (uint8_t *)(uintptr_t)out[i]; op_hdr e; memcpy(&e, a + n, 8);
+            if (e.op != OP_END || e.size != 8) return printf("round %d handle %d: no END after %zu bytes\n", round, i, n), 1;
+            for (size_t k = 0; k < n; k += 8) { uint64_t x, y; memcpy(&x, a + k, 8); memcpy(&y, g_old + k, 8); int px = x >= (uintptr_t)a && x < (uintptr_t)a + n; if (px) { x -= (uintptr_t)a; y -= (uintptr_t)g_old; moved++; } if (x != y) return printf("round %d handle %d: byte %zu differs\n", round, i, k), 1; }
+            bytes += n; }
+        copy_put(m);
+    }
+    printf("%zu bytes, %zu pointers\n", bytes, moved); return !moved;
+}
+'''
+
+# The real queue and replay thread. Each submission's records carry its number; submit_now, on the replay thread, reads all of them, and those of the submission before (the copies live
+# one submission longer), while the game thread records over the same command memory and copies the next. Two more threads take and give back buffers
+REUSE_MAIN = r'''
+#define pthread_setname_np(n) ((void)0)
+static void dm_perf_replay_thread(void) {} static void gfx_enter(void) {} static void gfx_leave(void) {} static uint64_t now_ns(void) { return 1; } static uint64_t mtl_last_fence(void) { return 0; }
+uint64_t mtl_present(const tex_t *t, double p, const int c[4]) { (void)t; (void)p; (void)c; return 0; } static _Atomic uint64_t g_nvn_ns;
+QUEUE
+static void check(const uint8_t *p, uint32_t id, const char *what) {
+    uint32_t n = 0; for (;;) { op_hdr h; memcpy(&h, p, 8); if (h.op == OP_END) break; if (h.op != OP_UPDATE_UB || h.size != 24 + 1024) { printf("submission %u (%s): record %u overwritten\n", id, what, n); exit(1); }
+        for (uint32_t k = 24; k < h.size; k += 4) { uint32_t v; memcpy(&v, p + k, 4); if (v != id) { printf("submission %u (%s): record %u holds %u's data\n", id, what, n, v); exit(1); } } p += h.size; n++; }
+    if (n != 40 + id % 7 * 40) { printf("submission %u (%s): %u records\n", id, what, n); exit(1); }
+}
+static uint32_t g_done;
+static void submit_now(NVNqueue *q, int n, const NVNcommandHandle *h) { (void)q; (void)n; static uint64_t before; uint32_t id = ++g_done; check((const uint8_t *)(uintptr_t)h[0], id, "in replay"); if (before) check((const uint8_t *)(uintptr_t)before, id - 1, "the one before"); before = h[0]; }
+static void *churn(void *arg) { uint32_t me = (uint32_t)(uintptr_t)arg; for (uint32_t i = 0; i < 3000; i++) { size_t n = 1000 + (i * 7919 + me) % 200000; uint8_t *m = copy_get(n); memset(m, (int)(me + i), n); if (i % 64 == 0) sched_yield(); for (size_t k = 0; k < n; k += 61) if (m[k] != (uint8_t)(me + i)) { puts("a buffer was given out twice"); exit(1); } copy_put(m); } return NULL; }
+#include <sched.h>
+int main(void) {
+    static NVNcommandBuffer cb; static queue_t q; uint32_t d[256]; pthread_t t[2]; start(&cb, 0); more(&cb, 0, 0, NULL); g_seg = 1 << 20;
+    for (uintptr_t i = 0; i < 2; i++) pthread_create(&t[i], NULL, churn, (void *)(i + 1));
+    for (uint32_t id = 1; id <= 400; id++) {
+        for (int i = 0; i < 256; i++) d[i] = id; h_nvnCommandBufferAddCommandMemory(&cb, (NVNmemoryPool *)&g_pool, 0, 1 << 20);   // the same memory again, as the game that led to the copies
+        h_nvnCommandBufferBeginRecording(&cb); for (uint32_t k = 0; k < 40 + id % 7 * 40; k++) h_nvnCommandBufferUpdateUniformBuffer(&cb, k, 0, 0, sizeof d, d);
+        NVNcommandHandle h = h_nvnCommandBufferEndRecording(&cb); h_nvnQueueSubmitCommands((NVNqueue *)&q, 1, &h); if (id % 16 == 0) job_wait(id - 3, ~0ull);
+    }
+    job_wait(400, ~0ull); for (int i = 0; i < 2; i++) pthread_join(t[i], NULL);
+    size_t kept = 0; int n = 0; for (int i = 0; i < COPY_KEEP; i++) if (g_copy_free[i]) { n++; kept += g_copy_free[i]->cap; if (g_copy_free[i]->cap > COPY_KEEP_MAX) return puts("too large a buffer kept"), 1; }
+    printf("400 submissions, %d buffers kept\n", n); return 0;
+}
+'''
+
 
 @unittest.skipUnless(host_cc.posix(), 'a POSIX host C compiler is required')
 class NvnRecord(unittest.TestCase):
@@ -184,6 +246,17 @@ class NvnRecord(unittest.TestCase):
         case = lambda f: next(x for x in csrc.read(f).split('\n') if 'case OP_VIEWPORTS: {' in x)
         code = cut.recorder() + VIEWPORT_MAIN.replace('VKCASE', case('nxnative/dm/android/gfx_vk_exec_walker.inc')).replace('MTLCASE', case('nxnative/dm/gfx/nvn/nvn_mtl.m'))
         for full, env in ((0, {}), (1, {'DM_NVN_SHORT_VP': '0'}), (0, {'DM_NVN_SHORT_VP': '1'}), (0, {'DM_NVN_FAST_REC': '0'})): self.assertEqual(self.run_c(code, full, env=env), '136 cases\n')
+
+    def test_the_submission_copy_is_the_old_one(self):
+        for env in ({}, {'DM_NVN_COPY_REUSE': '0'}): self.run_c(cut.recorder() + cut.copy() + COPY_MAIN, env=env)
+
+    def test_no_copy_is_reused_while_the_replay_reads_it(self):
+        code = cut.recorder() + COMMON + REUSE_MAIN.replace('QUEUE', cut.replay_queue())
+        for flag in (None, 'address', 'thread'):
+            if flag and not host_cc._builds('int main(void) { return 0; }\n', f'-fsanitize={flag}'): continue
+            for env in ({}, {'DM_NVN_COPY_REUSE': '0'}):
+                out = self.run_c(code, flags=[f'-fsanitize={flag}', '-g'] if flag else [], env=env | {'DM_NVN_ASYNC': '1', 'ASAN_OPTIONS': 'detect_leaks=0'})
+                self.assertRegex(out, r'400 submissions, [1-4] buffers kept' if not env else '400 submissions, 0 buffers kept')
 
 
 if __name__ == '__main__':

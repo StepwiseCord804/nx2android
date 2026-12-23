@@ -128,6 +128,7 @@ DM_NVN_CBDUMP_KEY	str		debug,ios	?	nvn_mtl.m
 DM_NVN_CBLOG	str		debug	?	hle_nvn.c	
 DM_NVN_CLEARLOG	str		debug,ios	?	nvn_mtl.m	
 DM_NVN_CMDSTAT	str		debug	?	hle_nvn.c	
+DM_NVN_COPY_REUSE	bool	1	profile	start	hle_nvn.c	with `DM_NVN_ASYNC=1`, `0`: each submission's copy of its commands is a new allocation again; by default up to 4 buffers of at most 4 MB go round
 DM_NVN_CPU_NO_ACCESS_IMAGE_FIRST_USE	bool	0	profile	start	gfx_vk_tex.c	1 = upload initial data for uncompressed 2D colour IMAGE textures in CPU_NO_ACCESS storage once, unless a GPU-written image overlaps them
 DM_NVN_CPU_TEX2D_FIRST_USE	bool	0	profile	start	gfx_vk_tex.c	1 = 2D textures the CPU writes are uploaded at their first use, not at creation
 DM_NVN_CUT	int		debug,ios	?	nvn_mtl.m	
