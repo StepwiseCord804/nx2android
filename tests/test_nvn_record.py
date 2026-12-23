@@ -207,6 +207,28 @@ int main(void) {
 }
 '''
 
+# Every range the game gives out, against the scan of all segments the function used to make
+LENT_MAIN = COMMON + r'''
+static uint32_t rs = 9; static uint32_t rnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
+int main(void) {
+    static uint8_t want[1 << 16]; int skips = 0, freed = 0; uintptr_t base = 0x100000;
+    for (int step = 0; step < 60000; step++) {
+        uint32_t r = rnd();
+        if (r % 3 == 0) {   // a recording at some guest address overflows: a segment of its origin (or, one in 16, of unknown origin)
+            cmd_t o = {.recording = 1}; o.begin = (uint8_t *)(base + (rnd() % 4096) * 64); o.cur = o.begin + (rnd() % 64) * 8; if (rnd() % 16 == 0) o.recording = 0;
+            uint8_t *m = hostseg_take(r % 64 ? &o : NULL, HOSTSEG_MIN); for (int i = 0; i < g_nhostseg; i++) if (g_hostseg[i].mem == m) { if (want[i]) return puts("a busy segment was given out"), 1; want[i] = 1; }
+        } else {
+            uintptr_t lo = base - 8192 + (rnd() % 5000) * 64, hi = lo + 16 + rnd() % (r % 7 ? 2048 : 65536); if (rnd() % 500 == 0) { lo = 0; hi = UINTPTR_MAX; }
+            if (g_hostseg_hi <= lo || g_hostseg_lo >= hi) skips++;
+            for (int i = 0; i < g_nhostseg; i++) if (want[i] && g_hostseg[i].org_hi > lo && g_hostseg[i].org_lo < hi) { want[i] = 0; freed++; }
+            hostseg_release(lo, hi);
+        }
+        for (int i = 0; i < g_nhostseg; i++) if (g_hostseg[i].busy != want[i]) return printf("step %d: segment %d is %s, the full scan says %s\n", step, i, g_hostseg[i].busy ? "busy" : "free", want[i] ? "busy" : "free"), 1;
+    }
+    printf("%d released, %d skipped\n", freed, skips); return !(freed > 1000 && skips > 1000);
+}
+'''
+
 
 @unittest.skipUnless(host_cc.posix(), 'a POSIX host C compiler is required')
 class NvnRecord(unittest.TestCase):
@@ -257,6 +279,9 @@ class NvnRecord(unittest.TestCase):
             for env in ({}, {'DM_NVN_COPY_REUSE': '0'}):
                 out = self.run_c(code, flags=[f'-fsanitize={flag}', '-g'] if flag else [], env=env | {'DM_NVN_ASYNC': '1', 'ASAN_OPTIONS': 'detect_leaks=0'})
                 self.assertRegex(out, r'400 submissions, [1-4] buffers kept' if not env else '400 submissions, 0 buffers kept')
+
+    def test_a_lent_segment_is_released_as_by_the_full_scan(self):
+        self.run_c(cut.recorder() + LENT_MAIN)
 
 
 if __name__ == '__main__':

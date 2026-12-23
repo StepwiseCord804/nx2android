@@ -1014,6 +1014,10 @@ uint64_t dm_nvn_frame_count(void);
 typedef struct { uint8_t *mem; uint64_t frame; int busy; uintptr_t org_lo, org_hi; uint32_t sz; } hostseg_t;   // org: the guest range of the recording it hangs off (0 = unknown, never reclaimed)
 static hostseg_t *g_hostseg; static int g_nhostseg, g_caphostseg; static uint64_t g_hostseg_bytes;
 static pthread_mutex_t g_hostseg_mu = PTHREAD_MUTEX_INITIALIZER;
+// The guest range every busy segment's origin lies in (empty when none is busy), so that a grant of other memory needs neither the lock nor the walk: games grant command memory for every
+// command buffer. Written under g_hostseg_mu, read without it (hostseg_release)
+static uintptr_t g_hostseg_lo = UINTPTR_MAX, g_hostseg_hi;
+static void hostseg_span(uintptr_t lo, uintptr_t hi) { __atomic_store_n(&g_hostseg_lo, lo, __ATOMIC_RELAXED); __atomic_store_n(&g_hostseg_hi, hi, __ATOMIC_RELAXED); }
 // Take a segment of sz bytes: origin = the current recording's guest bytes [BEGIN, end of JUMP); if the write pointer is already in a host segment (overflowing again), keep that segment's origin
 static uint8_t *hostseg_take(const cmd_t *o, uint32_t sz) {
     static unsigned total; uint64_t f = dm_nvn_frame_count(); uint8_t *m = NULL;
@@ -1030,6 +1034,7 @@ static uint8_t *hostseg_take(const cmd_t *o, uint32_t sz) {
         m = malloc(sz); g_hostseg_bytes += sz;
         g_hostseg[g_nhostseg++] = (hostseg_t){ m, f, 1, lo, hi, sz };
     }
+    if (m && hi) hostseg_span(lo < g_hostseg_lo ? lo : g_hostseg_lo, hi > g_hostseg_hi ? hi : g_hostseg_hi);
     unsigned t = ++total; int n = g_nhostseg; unsigned mb = (unsigned)(g_hostseg_bytes >> 20);
     pthread_mutex_unlock(&g_hostseg_mu);
     if (!m) die("NVN command memory: the game's pool is empty and host-lent segments reached %u MB without being reclaimed by the game's blocks", HOSTSEG_CAP >> 20);
@@ -1038,8 +1043,16 @@ static uint8_t *hostseg_take(const cmd_t *o, uint32_t sz) {
 }
 // The game gives out [lo, hi): segments whose recording's guest bytes overlap it are dead, reclaim them
 static void hostseg_release(uintptr_t lo, uintptr_t hi) {
+    // A game gives out memory again only after it knows the recording there is dead, so the segment taken for that recording was taken before this, and its origin is in both bounds
+    // whatever other threads take or release meanwhile: they only leave out segments that are no longer busy
+    if (__atomic_load_n(&g_hostseg_hi, __ATOMIC_RELAXED) <= lo || __atomic_load_n(&g_hostseg_lo, __ATOMIC_RELAXED) >= hi) return;
     pthread_mutex_lock(&g_hostseg_mu);
-    for (int i = 0; i < g_nhostseg; i++) if (g_hostseg[i].busy && g_hostseg[i].org_hi > lo && g_hostseg[i].org_lo < hi) g_hostseg[i].busy = 0;
+    uintptr_t l = UINTPTR_MAX, h = 0;
+    for (int i = 0; i < g_nhostseg; i++) if (g_hostseg[i].busy) {
+        if (g_hostseg[i].org_hi > lo && g_hostseg[i].org_lo < hi) g_hostseg[i].busy = 0;
+        else if (g_hostseg[i].org_hi) { if (g_hostseg[i].org_lo < l) l = g_hostseg[i].org_lo; if (g_hostseg[i].org_hi > h) h = g_hostseg[i].org_hi; }
+    }
+    hostseg_span(l, h);
     pthread_mutex_unlock(&g_hostseg_mu);
 }
 NVN(nvnCommandBufferAddCommandMemory, void, NVNcommandBuffer *c, const NVNmemoryPool *p, ptrdiff_t off, size_t n) {
